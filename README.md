@@ -132,10 +132,13 @@ arrg-prep run --sra SRR10971019 --preset auto \
 
 ---
 
-## Authors & Correspondence
+## Author & Correspondence
 
 - **Christopher J. Grassa** *(Corresponding Author)* — Semivara LLC, St. Augustine, FL, USA (`c.j.grassa@gmail.com`)
-- **Antigravity** *(AI Coding & Documentation Assistant)*
+
+## Acknowledgments & AI Assistance Disclosure
+
+Antigravity (Google DeepMind's agentic AI coding and documentation assistant) assisted with software implementation, testing, and documentation drafting under the author's direction. The author reviewed all code and text and retains sole responsibility for the scientific design, correctness, and content of this repository.
 
 ---
 

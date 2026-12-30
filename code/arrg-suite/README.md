@@ -28,8 +28,9 @@ cargo build --release --bin arrg --bin arrg-prep
 cargo test --workspace
 ```
 
-## Authors & License
+## Author, Acknowledgments & License
 - **Christopher J. Grassa** *(Corresponding Author)* — Semivara LLC, St. Augustine, FL, USA (`c.j.grassa@gmail.com`)
-- **Antigravity**
+
+**AI Assistance Disclosure:** Antigravity (Google DeepMind) assisted with software implementation, testing, and documentation under the author's direction.
 
 Free for non-commercial use with attribution; commercial licenses available from Semivara LLC. See [../../LICENSE](../../LICENSE) and [../../THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).

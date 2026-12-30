@@ -8,7 +8,6 @@ version = "0.1.0"
 description = "Python SDK, TreeEngine adapters, and sim-bench harness for arrg-suite"
 authors = [
     { name = "Christopher J. Grassa", email = "c.j.grassa@gmail.com" },
-    { name = "Antigravity" },
 ]
 maintainers = [
     { name = "Christopher J. Grassa", email = "c.j.grassa@gmail.com" },
