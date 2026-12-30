@@ -1,0 +1,9 @@
+segment_id,stable_uid,tskit_left,tskit_right,length_kb,role,repeat_risk,asm_coord_primary
+SEG_1,uid_seg_1_22b660,0,150000,150.0,colinear,0.08,chr1:1000-151000
+SEG_2,uid_seg_2_7103de,150000,320000,170.0,inverted,0.14,chr1:151000-321000
+SEG_3,uid_seg_3_fb079b,320000,480000,160.0,inverted,0.12,chr1:321000-481000
+SEG_4,uid_seg_4_cc079a,480000,620000,140.0,colinear,0.09,chr1:481000-621000
+SEG_5,uid_seg_5_342a74,620000,760000,140.0,colinear,0.1,chr1:621000-761000
+SEG_6,uid_seg_6_975991,760000,890000,130.0,translocated,0.18,chr1:761000-891000
+SEG_7,uid_seg_7_99c99f,890000,1000000,110.0,translocated,0.21,chr1:891000-1001000
+SEG_ins,uid_seg_ins_7f2904,1000000,1050000,50.0,insertion,0.35,chr1:481000_ins

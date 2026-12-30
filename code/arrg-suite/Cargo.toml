@@ -1,0 +1,73 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/arrg-core",
+    "crates/arrg-store",
+    "crates/arrg-kmer",
+    "crates/arrg-polarize",
+    "crates/arrg-ls",
+    "crates/arrg-cbc",
+    "crates/arrg-graphmark",
+    "crates/arrg-tree",
+    "crates/arrg-reconcile",
+    "crates/arrg-rmap",
+    "crates/arrg-epoch",
+    "crates/arrg-prep",
+    "crates/arrg-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+authors = ["ARRG Suite Contributors"]
+
+[workspace.dependencies]
+anyhow = "1.0"
+approx = "0.5"
+arrow = { version = "54", default-features = false, features = ["prettyprint"] }
+bitvec = "1.0"
+bytemuck = { version = "1.21", features = ["derive"] }
+cc = "1.2"
+clap = { version = "4.5", features = ["derive"] }
+crossbeam-channel = "0.5"
+flate2 = "1.1"
+indexmap = { version = "2.7", features = ["serde"] }
+md-5 = "0.10"
+memmap2 = "0.9"
+noodles = { version = "0.94", features = ["vcf", "bcf", "fasta", "fastq", "bgzf", "bed", "gff", "sam", "bam", "core"] }
+parking_lot = "0.12"
+parquet = { version = "54", default-features = false, features = ["arrow", "zstd", "snap"] }
+rand = "0.9"
+rand_chacha = "0.9"
+rand_distr = "0.5"
+rayon = "1.10"
+rusqlite = { version = "0.33", features = ["bundled"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+smallvec = { version = "1.13", features = ["serde"] }
+tempfile = "3.15"
+thiserror = "2.0"
+ureq = { version = "2.12", default-features = false, features = ["tls", "json"] }
+xxhash-rust = { version = "0.8", features = ["xxh3", "xxh64"] }
+zstd = "0.13"
+
+# Internal workspace crates
+arrg-core = { path = "crates/arrg-core" }
+arrg-store = { path = "crates/arrg-store" }
+arrg-kmer = { path = "crates/arrg-kmer" }
+arrg-polarize = { path = "crates/arrg-polarize" }
+arrg-ls = { path = "crates/arrg-ls" }
+arrg-cbc = { path = "crates/arrg-cbc" }
+arrg-graphmark = { path = "crates/arrg-graphmark" }
+arrg-tree = { path = "crates/arrg-tree" }
+arrg-reconcile = { path = "crates/arrg-reconcile" }
+arrg-rmap = { path = "crates/arrg-rmap" }
+arrg-epoch = { path = "crates/arrg-epoch" }
+arrg-prep = { path = "crates/arrg-prep" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+opt-level = 3

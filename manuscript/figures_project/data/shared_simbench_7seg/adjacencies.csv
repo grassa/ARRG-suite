@@ -1,0 +1,9 @@
+karyotype,ext_a,ext_b,post_support,adj_class
+Standard,SEG_1:tail,SEG_2:head,1.0,colinear
+Standard,SEG_3:tail,SEG_4:head,1.0,colinear
+Standard,SEG_4:tail,SEG_5:head,0.6,colinear_empty
+Inverted,SEG_1:tail,SEG_3:tail,0.96,inv_bp_left
+Inverted,SEG_2:head,SEG_4:head,0.95,inv_bp_right
+Insertion,SEG_4:tail,SEG_ins:head,0.94,ins_left
+Insertion,SEG_ins:tail,SEG_5:head,0.94,ins_right
+Translocated,SEG_5:tail,chr2:head,0.91,trx_bp

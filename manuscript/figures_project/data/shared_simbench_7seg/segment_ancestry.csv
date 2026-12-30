@@ -1,0 +1,6 @@
+segment_id,parent_state,child_state,transition,time_gen
+SEG_2,root,inv_clade,inversion_flip,420.0
+SEG_3,root,inv_clade,inversion_flip,420.0
+SEG_ins,de_novo,ins_clade,single_origin_gain,260.0
+SEG_6,root,trx_clade,translocation_move,610.0
+SEG_7,root,trx_clade,translocation_move,610.0

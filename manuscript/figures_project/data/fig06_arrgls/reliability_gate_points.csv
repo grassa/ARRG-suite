@@ -1,0 +1,5 @@
+cohort,delta_gate,alpha
+In-panel low-cov WGS,2.4,0.9512002770012
+Historic herbarium (in-clade),1.35,0.7751285533173565
+Admixed target,0.35,0.3983128198171432
+Unsampled / contaminated outlier,-1.8,0.018706509954354612

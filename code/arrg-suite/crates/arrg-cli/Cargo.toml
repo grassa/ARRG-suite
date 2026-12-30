@@ -1,0 +1,33 @@
+[package]
+name = "arrg-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "arrg"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+arrg-cbc.workspace = true
+arrg-core.workspace = true
+arrg-epoch.workspace = true
+arrg-graphmark.workspace = true
+arrg-kmer.workspace = true
+arrg-ls.workspace = true
+arrg-polarize.workspace = true
+arrg-prep.workspace = true
+arrg-reconcile.workspace = true
+arrg-rmap.workspace = true
+arrg-store.workspace = true
+arrg-tree.workspace = true
+clap.workspace = true
+flate2.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+
+[dev-dependencies]
+zstd.workspace = true

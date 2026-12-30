@@ -1,0 +1,31 @@
+node_id,label,tier,scope,state,sha256_prev,sha256_curr
+res_2,"Residual
+Assembly",Streaming,beta_2,dirty,4bc66f6a4247,cf1483ac690c
+cdbg_2,"cDBG
+Component",Streaming,beta_2,dirty,00dc604aa564,fc4bdea7af2d
+blk_1,Block beta_1,Per-Block,beta_1,cached,a714e4af9d96,a714e4af9d96
+blk_2,Block beta_2,Per-Block,beta_2,dirty,4626910c0399,8b7542bcbe44
+blk_3,Block beta_3,Per-Block,beta_3,cached,607506d090bf,607506d090bf
+blk_4,Block beta_4,Per-Block,beta_4,cached,c7dd4b39399a,c7dd4b39399a
+blk_5,Block beta_5,Per-Block,beta_5,cached,71e1440c317a,71e1440c317a
+mkr_1,Marker m1,Per-Block,beta_1,cached,0e5d2c1b60a3,0e5d2c1b60a3
+mkr_2,Marker m2*,Per-Block,beta_2,dirty,66783488bfd3,1ff232f3c607
+mkr_3,Marker m3,Per-Block,beta_3,cached,37e2a2a65c1e,37e2a2a65c1e
+mkr_4,Marker m4,Per-Block,beta_4,cached,e4b4033f6287,e4b4033f6287
+mkr_5,Marker m5,Per-Block,beta_5,cached,b88f33ca01a5,b88f33ca01a5
+gl_1,GL(beta_1),Per-Block,beta_1,cached,43fe89481b61,43fe89481b61
+gl_2,GL(beta_2),Per-Block,beta_2,dirty,ee254f5bbb76,22a2aa8b9b07
+gl_3,GL(beta_3),Per-Block,beta_3,cached,cbe3bfe5beb1,cbe3bfe5beb1
+gl_4,GL(beta_4),Per-Block,beta_4,cached,623d89d073e1,623d89d073e1
+gl_5,GL(beta_5),Per-Block,beta_5,cached,7ee47f85beb4,7ee47f85beb4
+gp_1,GP / T(beta_1),Per-Block,beta_1,cached,ebef2a10363e,ebef2a10363e
+gp_2,GP / T(beta_2),Per-Block,beta_2,dirty,d4e460db1ce2,8d7ba9e2972b
+gp_3,GP / T(beta_3),Per-Block,beta_3,cached,0cd2932977ce,0cd2932977ce
+gp_4,GP / T(beta_4),Per-Block,beta_4,cached,8c6ab6676492,8c6ab6676492
+gp_5,GP / T(beta_5),Per-Block,beta_5,cached,588697ead5ac,588697ead5ac
+bp_c1,"Breakpoint Cluster c1
+(+/- 3 l_out)",Neighborhood,c_1,dirty,09a2b2224c9f,c68f15acd367
+bp_c2,"Breakpoint Cluster c2
+(+/- 3 l_out)",Neighborhood,c_2,cached,443db2f4f643,443db2f4f643
+glob_rmap,"Global rmap & Nuisance
+(drift < tol -> skip)",Global,global,cached,e5a2ed8eea56,e5a2ed8eea56

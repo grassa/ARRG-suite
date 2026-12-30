@@ -1,0 +1,13 @@
+label,cost_usd,eig_nats,rationale,is_best,utility_eig_per_usd
+"Herbarium Inv.
++ 3x Skim WGS",22.0,0.78,"Top U(i,a): resolves event age",True,0.035454545454545454
+"Ambiguous Het.
++ Long Reads",145.0,1.32,Spans SEG_2-3 breakpoint,False,0.00910344827586207
+"PAV Carrier
++ Targeted Junction",14.0,0.36,Cheap Z_ins confirmation,False,0.025714285714285714
+"Translocation Line
++ Hi-C Proximity",210.0,1.18,Long-range cis/trans phase,False,0.005619047619047619
+"Herbarium Inv.
++ Deep Assembly",620.0,0.92,"High cost, damaged DNA penalty",False,0.0014838709677419356
+"Well-Resolved Line
++ 30x Deep WGS",95.0,0.14,Low marginal EIG (already phased),False,0.0014736842105263158

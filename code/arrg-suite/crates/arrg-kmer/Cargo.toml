@@ -1,0 +1,28 @@
+[package]
+name = "arrg-kmer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+arrg-core.workspace = true
+bitvec.workspace = true
+bytemuck.workspace = true
+flate2.workspace = true
+indexmap.workspace = true
+memmap2.workspace = true
+noodles.workspace = true
+parking_lot.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+smallvec.workspace = true
+tempfile.workspace = true
+xxhash-rust.workspace = true
+zstd.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

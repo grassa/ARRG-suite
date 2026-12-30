@@ -1,0 +1,130 @@
+{
+  "project": "arrg-suite-figures",
+  "target_width_mm": 180.0,
+  "target_width_in": 7.09,
+  "single_col_mm": 88.0,
+  "png_dpi": 300,
+  "font_family": "Helvetica",
+  "typography": {
+    "panel_tag_pt": 11.5,
+    "title_pt": 9.5,
+    "axis_title_pt": 8.5,
+    "tick_pt": 7.5,
+    "annotation_pt": 7.2
+  },
+  "colors": {
+    "standard": "#1B4F72",
+    "standard_mid": "#2E86C1",
+    "standard_fill": "#D6EAF8",
+    "inverted": "#D95F02",
+    "inverted_mid": "#E67E22",
+    "inverted_fill": "#FDEBD0",
+    "insertion": "#1B9E77",
+    "insertion_fill": "#D1F2EB",
+    "dirty_damage": "#C0392B",
+    "dirty_damage_fill": "#FADBD8",
+    "cached_neutral": "#7F8C8D",
+    "cached_light": "#95A5A6",
+    "cached_fill": "#EAECEE",
+    "accent_purple": "#6C3483",
+    "accent_purple_fill": "#EBDEF0",
+    "ink": "#1C2833",
+    "ink_muted": "#566573",
+    "grid": "#E5E8E8",
+    "white": "#FFFFFF",
+    "amber_warn": "#B7791F",
+    "amber_warn_fill": "#FEF3C7"
+  },
+  "simbench_segments": [
+    {"id": "SEG_1", "left_kb": 0, "right_kb": 150, "role": "colinear"},
+    {"id": "SEG_2", "left_kb": 150, "right_kb": 320, "role": "inverted"},
+    {"id": "SEG_3", "left_kb": 320, "right_kb": 480, "role": "inverted"},
+    {"id": "SEG_4", "left_kb": 480, "right_kb": 620, "role": "colinear"},
+    {"id": "SEG_5", "left_kb": 620, "right_kb": 760, "role": "colinear"},
+    {"id": "SEG_6", "left_kb": 760, "right_kb": 890, "role": "translocated"},
+    {"id": "SEG_7", "left_kb": 890, "right_kb": 1000, "role": "translocated"},
+    {"id": "SEG_ins", "left_kb": 1000, "right_kb": 1050, "role": "insertion"}
+  ],
+  "figures": [
+    {
+      "id": "fig01",
+      "slug": "fig01_concept_architecture",
+      "number": 1,
+      "display_label": "Fig. 1",
+      "is_supplementary": false,
+      "section": "Sec. 1 & 2.1",
+      "claim_status": "Architectural / Conceptual Schematic",
+      "title": "Two-Layer ARRG Concept & Modular Suite Architecture"
+    },
+    {
+      "id": "fig02",
+      "slug": "fig02_graphmark",
+      "number": 2,
+      "display_label": "Fig. 2",
+      "is_supplementary": false,
+      "section": "Sec. 2.2 & Alg. 1",
+      "claim_status": "Methodological Schematic & Algorithmic Trace",
+      "title": "Multi-k cDBG Color Assignment & Two-Stage CELF Signature Selection"
+    },
+    {
+      "id": "fig03",
+      "slug": "fig03_cbc_axis",
+      "number": 3,
+      "display_label": "Fig. 3",
+      "is_supplementary": false,
+      "section": "Sec. 2.3 & 2.5",
+      "claim_status": "Methodological Schematic",
+      "title": "Graph-Native Colinear Block Segmentation & Split-Only Homology Axis"
+    },
+    {
+      "id": "fig04",
+      "slug": "fig04_flagship_arrg",
+      "number": 4,
+      "display_label": "Fig. 4",
+      "is_supplementary": false,
+      "section": "Sec. 2.4 & 2.8",
+      "claim_status": "Illustrative Single-Realization sim-bench Example",
+      "title": "Coupled Sequence Genealogies & Genome Architecture Across a Complex Locus"
+    },
+    {
+      "id": "fig05",
+      "slug": "fig05_epoch_dag",
+      "number": 5,
+      "display_label": "Fig. 5",
+      "is_supplementary": false,
+      "section": "Sec. 2.5",
+      "claim_status": "Architectural Schematic & Simulated LOO Gate",
+      "title": "Dependency-Driven Epoch Admission Gate: Fast-Lane vs. Slow-Lane Routing"
+    },
+    {
+      "id": "fig06",
+      "slug": "fig06_arrgls",
+      "number": 6,
+      "display_label": "Fig. 6",
+      "is_supplementary": false,
+      "section": "Sec. 2.6 & App. A-B",
+      "claim_status": "Methodological Schematic & Exact Numerical Verification",
+      "title": "Arrangement-Class Lumpable CTMC, Reliability Gate & Dual-Decomposition Phasing"
+    },
+    {
+      "id": "fig07",
+      "slug": "fig07_rmap_eig",
+      "number": 7,
+      "display_label": "Fig. 7",
+      "is_supplementary": false,
+      "section": "Sec. 2.7, Table 2 & Sec. 4.3",
+      "claim_status": "Illustrative Multi-Modality Simulation & Decision Theory",
+      "title": "Recombination Map Identifiability & EIG-per-Cost Experimental Design"
+    },
+    {
+      "id": "figS01",
+      "slug": "figS01_epoch_dag",
+      "number": 101,
+      "display_label": "Fig. S1",
+      "is_supplementary": true,
+      "section": "Supplementary (Sec. 2.5, 2.7 & Table 3)",
+      "claim_status": "Architectural Schematic (Content-Addressed DAG)",
+      "title": "Content-Addressed Dependency DAG (G_dep) & Parallelism Tiers"
+    }
+  ]
+}

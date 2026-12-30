@@ -1,0 +1,1074 @@
+\documentclass[11pt,letterpaper]{article}
+
+% --- Encoding, Fonts, and Micro-typography ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+
+% --- Graphics and Float Management ---
+\usepackage{graphicx}
+\usepackage{placeins}
+\graphicspath{{figures_project/suite/}}
+
+% --- Mathematics and Theorems ---
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\numberwithin{equation}{section}
+
+% --- Theorem Environments and Operators for Appendices ---
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\logaddexp}{logaddexp}
+
+% --- Tables, Lists, and Captions ---
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf]{caption}
+\captionsetup[figure]{font=footnotesize,labelfont=bf,skip=5pt}
+
+% --- Algorithms ---
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% --- Colors and Links ---
+\usepackage{xcolor}
+\definecolor{linkblue}{HTML}{1B4F72}
+\definecolor{mutedgray}{HTML}{566573}
+\usepackage[
+  colorlinks=true,
+  linkcolor=linkblue,
+  citecolor=linkblue,
+  urlcolor=linkblue
+]{hyperref}
+
+% --- Custom Macros for Notation Consistency ---
+\newcommand{\suite}{\texttt{arrg-suite}}
+\newcommand{\modgm}{\texttt{graphmark}}
+\newcommand{\modcbc}{\texttt{cbc}}
+\newcommand{\modarrg}{\texttt{arrg}}
+\newcommand{\modsb}{\texttt{sim-bench}}
+\newcommand{\modrmap}{\texttt{rmap}}
+\newcommand{\modls}{\texttt{arrg-ls}}
+\newcommand{\modep}{\texttt{epoch}}
+\newcommand{\modprep}{\texttt{arrg-prep}}
+\newcommand{\modpol}{\texttt{arrg-polarize}}
+
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\GP}{\mathrm{GP}}
+\newcommand{\EIG}{\mathrm{EIG}}
+\newcommand{\Ind}{\mathbb{I}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\calA}{\mathcal{A}}
+\newcommand{\calB}{\mathcal{B}}
+\newcommand{\calC}{\mathcal{C}}
+\newcommand{\calE}{\mathcal{E}}
+\newcommand{\calG}{\mathcal{G}}
+\newcommand{\calH}{\mathcal{H}}
+\newcommand{\calS}{\mathcal{S}}
+\newcommand{\calT}{\mathcal{T}}
+\newcommand{\calV}{\mathcal{V}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% --- Title Metadata ---
+\title{\textbf{Coupled Inference of Sequence Ancestry and Genome Architecture via an Ancestral Recombination and Rearrangement Graph (\suite{})}}
+\author{Technical Whitepaper and Pre-Specified Benchmark Protocol}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Reconstructing population evolutionary history in structurally dynamic genomes---especially plants---requires jointly modeling \emph{sequence ancestry} (coalescence, recombination, gene conversion, and point mutation) and \emph{genome architecture} (insertions, deletions, inversions, translocations, duplications, and variable segment order). Existing ancestral recombination graph (ARG) engines assume structurally invariant coordinates, while pangenome graph builders and adjacency-reconciliation tools operate without recombination-aware genealogies or calibrated low-coverage genotyping. We present \suite{}, a modular computational framework organized around a single conceptual separation: \textbf{sequence ancestry and genome architecture are represented as distinct, coupled stochastic processes joined through stable homologous segment identities}. Built on an Ancestral Recombination and Rearrangement Graph (ARRG) formulation implemented across 13 Rust crates with vendored C99 \texttt{tskit}/\texttt{kastore} bindings and a Python SDK, \suite{} integrates a zero-temp-disk SRA/ENA streaming acquisition, trimming, and native Kraken~2 (\texttt{.k2d}) decontamination front end (\modprep{}), multi-$k$ reference-free marker discovery and evidence-only genotype likelihoods across Assay Tiers~1--5 (\modgm{}), graph-native colinear block extraction with repeat-knot quarantine (\modcbc{}), multi-outgroup ($1\dots M$) ancestral sequence and structural polarization (\modpol{}), coupled genealogical--structural storage and inference (\modarrg{}), dependency-driven cyclic cohort updates (\modep{}), structure-aware continuous-time haplotype copying (\modls{}), hierarchical recombination-map estimation with explicit parameter-identifiability tracking (\modrmap{}), and a simulation benchmark (\modsb{}). We detail the mathematical formulation, algorithmic boundaries between local parallel inference and global structural coupling, safeguards against circular reinforcement, and a pre-specified validation protocol distinguishing implemented and unit-tested software components from pending multi-seed empirical benchmark measurements.
+\end{abstract}
+
+\tableofcontents
+\vspace{1em}
+\hrule
+\vspace{1em}
+
+% ==============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Reconstructing evolutionary history across diverse populations requires tracking two interacting layers of genome evolution: \textbf{sequence ancestry}---coalescence, recombination, gene conversion, and nucleotide mutation---and \textbf{genome architecture}---insertions, deletions, inversions, translocations, duplications, and chromosomal rearrangements. Conventional ancestral recombination graphs (ARGs) model sequence inheritance and recombination along a fixed linear coordinate axis, implicitly assuming that homologous sequence is present across all sampled lineages and that physical coordinates remain structurally invariant. In real populations, and particularly in plants, structural evolution continually alters segment presence, copy number, orientation, and adjacency. These architectural changes modify both local genealogical leaf sets and the effective recombination rates governing linked sequence variation.
+
+Existing computational frameworks address individual facets of this problem without coupling sequence ancestry and genome architecture in a unified model:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{ARG representations and inference:} \texttt{tskit} provides an efficient tree-sequence data model with genomic intervals, nodes, edges, mutations, and extensible tables, while engines such as \texttt{Relate}, \texttt{tsinfer}/\texttt{tsdate}, \texttt{SINGER}, and \texttt{ARGweaver} infer or sample local genealogies and coalescence times. However, standard ARG frameworks do not natively track structural rearrangements, variable leaf sets induced by presence/absence polymorphisms ($Z_{i,s} \in \{0,1\}$), or recombination rates conditioned on structural karyotype ($r(x, G_i, G_j)$).
+  \item \textbf{Pangenome graphs and compacted de Bruijn graphs:} Tools such as \texttt{PGGB} and \texttt{Minigraph-Cactus} construct sequence pangenome graphs from assemblies, and \texttt{GGCAT} and \texttt{Bifrost} construct compacted colored de Bruijn graphs (cDBGs) for multi-library $k$-mer indexing. Yet raw graph nodes and bubbles frequently reflect alignment heuristics, repeat tangles, or construction artifacts rather than stable evolutionary units.
+  \item \textbf{Structural reconciliation, imputation, and rate estimation:} Ancestral genome reconstruction frameworks such as \texttt{DeCoSTAR} model adjacency evolution and reconciliation but do not integrate recombination-aware ARGs or low-coverage probabilistic genotyping. Conversely, haplotype-copying tools (\texttt{GLIMPSE}, \texttt{STITCH}, \texttt{PanGenie}) and recombination-map estimators (\texttt{LDhat}, \texttt{pyrho}, \texttt{ReLERNN}, \texttt{Ancestry\_HMM}) neither condition switching or crossover rates on structural state nor feed inferred genotypes back into a structural history.
+\end{itemize}
+
+To bridge these gaps, we developed \suite{}, built around an \textbf{Ancestral Recombination and Rearrangement Graph (ARRG)}. The central conceptual contribution of \suite{} is the explicit \textbf{separation of sequence ancestry from genome architecture, joined through stable homologous segment identities} (Figure~\ref{fig:concept-arch}A). Rather than forcing structural variation onto a single linear reference assembly---where inversions induce clipped or discordant alignments that fracture local trees and unplaced insertions appear as missing data---or conflating rearrangements with local sequence mutations, \suite{} anchors local tree sequences on a homology-indexed coordinate axis via persistent \texttt{stable\_uid} keys while tracking segment presence, copy number, orientation, adjacencies, and rearrangement events in coupled structural tables.
+
+Two architectural properties follow directly from this separation:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Dependency-driven cyclic updating:} Because homologous segment identities persist across releases, new sequencing libraries are genotyped against a frozen marker catalog in a fast path, while catalog, colinear-block, genealogical, and structural updates are triggered incrementally through a formal content-addressed dependency graph only when sequence or junction novelty warrants expansion.
+  \item \textbf{Calibrated bidirectional information flow:} Inferred ARRG genealogies, structural configurations, and structure-conditioned recombination maps supply emission-exclusive priors for low-coverage genotypes, presence/absence states, and haplotype phase; reciprocally, prior-free library genotype likelihoods and junction evidence serve as emissions for structural inference. Cross-fitting, leave-one-individual-out (LOO) panels, and quantitative reliability gates limit circular reinforcement.
+\end{enumerate}
+
+\subsection{Terminology, Notation, and Claim-Status Conventions}
+\label{sec:conventions}
+
+To maintain precision across molecular assays, statistical models, and software layers, Table~\ref{tab:conventions} defines core terms used consistently throughout this paper.
+
+\begin{table}[htbp]
+\centering
+\caption{Terminology, statistical definitions, and claim-status conventions enforced throughout this manuscript.}
+\label{tab:conventions}
+\small
+\begin{tabularx}{\textwidth}{L{3.2cm} Y}
+\toprule
+\textbf{Term} & \textbf{Definition and Scope} \\
+\midrule
+\textbf{Biological individual} ($i$) & A distinct organism (e.g., accession or germplasm line) with ploidy $p_i$, true local genotype $g_{i,m}$ at marker $m$, segment copy-number vector $C_i$, presence/absence vector $Z_i$, and structural arrangement (karyotype) $G_i$. \\
+\addlinespace[0.4em]
+\textbf{Technical sample} ($u$) & A physical tissue extraction or specimen derived from individual $i$ (potentially dated with collection age $a_u$ for historic/herbarium material); one individual may have multiple technical samples. \\
+\addlinespace[0.4em]
+\textbf{Library} ($l \in \Lambda_i$) & A single sequencing preparation from a technical sample, characterized by assay tier, sequencing error rate $e_l$, substitution/damage matrix $E_l$, contamination fraction $c_l$, overdispersion $\phi_l$, and expected depth $\mu_l$. \\
+\addlinespace[0.4em]
+\textbf{ARRG (object vs.\ schema)} & We distinguish the \emph{evolutionary object} $\calA = (\calT, Z, G, \calE, r)$---the coupled genealogy, segment states, karyotypes, rearrangement events, and recombination map---from the \emph{ARRG data representation}, which encodes $\calA$ as a \texttt{tskit} \texttt{TableCollection} paired with five Arrow/Parquet structural tables in \modarrg{}. \\
+\addlinespace[0.4em]
+\textbf{Genotype likelihood ($\GL$) vs.\ posterior ($\GP$)} & $\GL$ denotes strictly evidence-only likelihoods $\ell_i(g) = \log P(D_i \mid g)$ integrated over libraries $\Lambda_i$ with no prior. $\GP$ denotes prior-conditioned posteriors $P(g \mid D_i, \pi) \propto \exp(\ell_i(g))\,\pi(g)$, where $\pi$ is flat, population-derived, or ARRG-derived. Hard genotype calls (\texttt{GT}) are derived summaries never substituted for $\GL$ during inference. \\
+\addlinespace[0.4em]
+\textbf{Capability status} & Throughout this paper we distinguish \emph{implemented features} (code, schemas, and deterministic validators present in \suite{}), \emph{proposed capabilities} (architectural extensions formalized here for implementation), and \emph{pre-specified endpoints} (benchmark criteria in \modsb{} awaiting completed empirical runs). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==============================================================================
+\section{Materials and Methods}
+\label{sec:methods}
+
+\subsection{Suite Architecture and Hybrid Storage Model}
+\label{sec:arch}
+
+\suite{} is implemented as a self-contained 13-crate Rust workspace (with vendored C99 \texttt{tskit} and \texttt{kastore} bindings compiled via \texttt{cc}) plus Python SDK and benchmarking packages (\texttt{arrg\_py}, \modsb{}), organized into a streaming front end (\modprep{}), core storage and graph modules (\texttt{arrg-store}, \texttt{arrg-kmer}, \modgm{}, \modcbc{}, \modpol{}, \modarrg{}, \modsb{}), and coupling modules (\modrmap{}, \modls{}, \modep{}), coordinated through a hybrid relational--columnar storage layer whose end-to-end dataflow is illustrated in Figure~\ref{fig:concept-arch}B:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Provenance Registry (\texttt{registry.sqlite}):} A relational SQLite database (WAL mode) with strict foreign-key enforcement separating biological \texttt{individuals} (ploidy, population, taxon metadata) from technical \texttt{samples} (specimen ID, collection age $a_u$, tissue metadata) and sequencing \texttt{libraries} across Assay Tiers~1--5 (\texttt{T1\_hap\_asm}, \texttt{T2\_wgs}, \texttt{T3\_historic\_wgs}, \texttt{T4\_capture\_gbs}, and external callable-masked \texttt{T5\_ref\_vcf}), alongside \texttt{contam\_rate}, \texttt{damage\_profiles}, \texttt{pedigree\_edges}, \texttt{relatedness}, \texttt{color\_ontology}, \texttt{graph\_versions}, \texttt{catalog\_releases}, \texttt{pipeline\_runs}, and content-addressed artifact hashes.
+  \item \textbf{Zero-Disk Front End, Evidence, and Graph Stores:} Remote SRA/ENA accessions and local plain/gzip/Zstd FASTQ or BAM/SAM inputs stream through \modprep{} directly into \texttt{arrg-kmer}'s memory-mapped pilot-table minimal perfect hash function (\texttt{catalog.mphf}, inspired by \texttt{PTRHash}) with optional organellar/contaminant sidecars (\texttt{--organellar-fasta}, \texttt{--contaminant-fasta}). Phased assemblies and Tier~2 libraries build compacted colored cDBGs via \texttt{GGCAT} or the native in-memory builder across multi-$k$ scales, while \modcbc{} performs snarl-based knot contraction (\texttt{--repeat-fasta}), SFS-safe QC, and Linear Consensus Path (LCP) scaffolding.
+  \item \textbf{Catalog and Genotyping Tables:} Marker definitions (\texttt{markers.parquet}), multi-allelic sequence/path records (\texttt{alleles.parquet}), non-redundant genotyping signatures (\texttt{signatures.parquet}), and graph-versioned locus instances (\texttt{marker\_loci.parquet}) are stored in ZSTD-compressed Apache Parquet alongside immutable, evidence-only library-level \texttt{genotype\_evidence} and block-compacted \texttt{genotypes\_gl.parquet} tables paired with a swappable $\GP$ prior layer and mutable \texttt{color\_phase\_overlay.parquet} (Figure~\ref{fig:concept-arch}B).
+  \item \textbf{Epoch Ledger and Lineage:} An \texttt{epochs} table links each release's graph version, catalog release, ARRG data bundle, and versioned rate map to its parent epoch via \texttt{segment\_lineage} and \texttt{marker\_lineage} crosswalks, preserving stable homologous segment identities across cohort expansions under a split-only homology axis ledger.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth,height=0.56\textheight,keepaspectratio]{fig01_concept_architecture.pdf}
+  \caption{\textbf{Conceptual and architectural schematic separating sequence ancestry from genome architecture across the \suite{} pipeline.}
+  \textbf{(A)} Side-by-side comparison on a four-segment genomic slice ($\mathrm{SEG}_1$, $\mathrm{SEG}_2$, $\mathrm{SEG}_3$, and $\mathrm{SEG}_{\mathrm{ins}}$). A conventional linear-reference ancestral recombination graph (ARG) projects all haplotypes onto a single collinear coordinate axis; consequently, an inverted karyotype ($\mathrm{SEG}_3{-}$ followed by $\mathrm{SEG}_2{-}$) breaks collinearity via clipped or discordant split alignments, creating artifactual breakpoints and coordinate collisions in the inferred local trees, while an unplaced insertion ($\mathrm{SEG}_{\mathrm{ins}}$) induces spurious missing-data branches (\texttt{?}). By contrast, the two-layer Ancestral Recombination and Rearrangement Graph (ARRG) decouples Layer~1 sequence ancestry---represented as tree sequence toolkit (\texttt{tskit}) local trees along a split-only homology axis anchored by immutable stable unique identifier (\texttt{stable\_uid}) keys---from Layer~2 genome architecture, which tracks oriented segment chevrons, breakpoint-resolved \texttt{head}/\texttt{tail} adjacencies (including the \texttt{tail}--\texttt{tail} inversion junction), a branch-placed inversion event, and explicit presence/absence variation (PAV) indicator states ($Z=1$ present versus $Z=0$ absent) on $T_{\mathrm{ins}}$.
+  \textbf{(B)} Horizontal two-row \suite{} dataflow architecture. A Structured Query Language (\texttt{SQLite}) provenance database routes \texttt{individuals} (annotated with taxon and sampling date $a_u$) through \texttt{samples} (tissue and karyotype) to \texttt{libraries} across Assay Tiers~1--4: Tier~1 phased assemblies (T1) and Tier~2 modern whole-genome sequencing (WGS; T2) feed the upper spine comprising \modgm{} (multi-$k$ compacted colored de Bruijn graph, cDBG, construction and Cost-Effective Lazy Forward, CELF, signature selection), \modcbc{} (colinear block constructor with split-only unique identifiers), \modarrg{} (coupled \texttt{tskit} ARG and adjacency graph), and \modep{} (content-hash directed acyclic graph, DAG, fast/slow lane scheduling). Tier~3 historic/herbarium reads (T3) and Tier~4 targeted or restriction-site-associated DNA sequencing (RADseq; T4) stream into an immutable, data-only genotype likelihood ($\GL$) store parameterized by per-read damage likelihood $E_l$. Separating immutable $\GL$ evidence from the swappable genotype posterior ($\GP$) prior layer (flat uniform, population panel, or ARRG-derived) prevents circular prior reinforcement while coupling \modarrg{} with \modls{} (lumpable continuous-time Markov chain, CTMC, phasing with leave-one-individual-out, LOO, reliability gating), \modrmap{} (structure-conditioned recombination map $r_0(x)\kappa(x)$), and \modsb{} (seven-segment simulation ground truth).}
+  \label{fig:concept-arch}
+\end{figure}
+
+\subsection{Multi-\texorpdfstring{$k$}{k} Marker Discovery and Probabilistic Genotyping (\modgm{})}
+\label{sec:graphmark}
+
+\modgm{} discovers anchored homologous loci and computes calibrated, evidence-only genotype likelihoods without relying on a single linear reference genome (Figure~\ref{fig:graphmark}).
+
+\subsubsection{Evidence Ingestion and Tier Routing}
+Sequencing libraries are routed by assay tier (Figure~\ref{fig:graphmark}A): \textbf{Tier~1} (phased assemblies), \textbf{Tier~2} (medium-to-high-coverage modern WGS), \textbf{Tier~3} (low-coverage or damaged historic/ancient DNA with $\mathrm{C}\!\to\!\mathrm{T}$ and $\mathrm{G}\!\to\!\mathrm{A}$ damage profiles), and \textbf{Tier~4} (reduced-representation or targeted assays such as RADseq, amplicon, or probe capture). KMC counts canonical $k$-mers across libraries at multiple $k$ scales; selective unitig preassembly is restricted to Tier~1 and Tier~2 libraries to prevent coverage-biased assembly artifacts in Tier~3 data. Specifically, Tier~1 assemblies emit haplotype-specific colors directly into the cDBG, whereas Tier~2 libraries enter as collapsed diploid colors later split into phased haplotype colors via feedback from \modls{}, and Tier~3 libraries bypass graph construction entirely in favor of frozen-dictionary streaming with damage-aware likelihoods.
+
+\subsubsection{Anchor, Locus, and Path Reconciliation}
+Low-repeat unique anchors are extracted across graph resolutions and paired within bounded local neighborhoods subject to maximum locus span, branching-node limits, path caps, and beam pruning. When a short $k$-mer scale leaves a repeat tangled, local lazy $k$-escalation selectively expands flanking context (e.g., $k_1 = 31 \to k_2 = 61$; Figure~\ref{fig:graphmark}B, left) to recover unambiguous standard and inverted anchored paths. Candidate alleles are extracted from graph bubbles, branch neighborhoods, and Tier~1 haplotype contrasts, then reconciled across $k$ values by canonical sequence identity, $k$-mer overlap, and anchor context.
+
+\subsubsection{Scalable Two-Stage Signature Selection}
+At each discovered locus, candidate $k$-mers and structural/junction/path signatures $\calV$ are evaluated for informativeness $I(k) \ge 0$ (combining locus discrimination, graph/anchor uniqueness, and assay detectability) and symmetric pairwise redundancy $R(k_a, k_b) \ge 0$ (reflecting sequence overlap, co-occurrence on the same read fragment, or shared off-target hits). We seek a signature subset $S \subseteq \calV$ of size at most $M_{\max}$ maximizing the unordered-pair redundancy-penalized objective:
+\begin{equation}
+  F(S) \;=\; \sum_{k \in S} I(k) \;-\; \gamma_{\mathrm{red}} \sum_{\substack{\{k_a, k_b\} \subseteq S \\ k_a \neq k_b}} R(k_a, k_b),
+  \label{eq:marker-obj}
+\end{equation}
+where $\gamma_{\mathrm{red}} \ge 0$ governs the redundancy trade-off. Restricting the second sum to unordered distinct pairs avoids subtracting self-redundancy $R(k_a, k_a)$ and ensures that for $R(k_a, k_b) \ge 0$, the marginal gain
+\begin{equation}
+  \Delta F(k \mid S) \;=\; I(k) \;-\; \gamma_{\mathrm{red}} \sum_{k' \in S} R(k, k')
+  \label{eq:marginal-gain}
+\end{equation}
+is non-increasing in $S$ (i.e., $F$ is submodular, though potentially non-monotone when $\Delta F(k \mid S) < 0$).
+
+Evaluating all pairwise redundancies on an unpruned locus graph costs $O(|\calV|^2)$, which becomes prohibitive in complex or repeat-flanked loci. We therefore adopt a \textbf{two-stage selection procedure} (Algorithm~\ref{alg:marker-select}; Figure~\ref{fig:graphmark}B, right): Stage~1 prunes $\calV$ to a reduced candidate pool $\calV'$ via linear-time thresholds on anchor uniqueness ($\tau_{\mathrm{uniq}}$), minimum detectability ($\tau_{\mathrm{det}}$), and locus discrimination ($\tau_{\mathrm{disc}}$); Stage~2 applies \textbf{lazy-greedy (CELF) selection} using a max-heap over cached marginal gains, terminating early when $\Delta F(k^\star \mid S) \le 0$ or $|S| = M_{\max}$. Because submodularity guarantees that cached marginal gains are valid upper bounds, lazy-greedy avoids re-evaluating dominated candidates while producing the exact same solution as standard greedy selection and spacing selected markers across fragment-decorrelated locus blocks. On small synthetic and empirical graphs ($|\calV'| \le 200$), this two-stage approximate solver is benchmarked against exact quadratic integer programming to quantify approximation gap.
+
+\begin{algorithm}[htbp]
+\caption{Two-Stage Scalable Redundancy-Penalized Signature Selection (\modgm{})}
+\label{alg:marker-select}
+\begin{algorithmic}[1]
+\Require Candidate signatures $\calV$ at a locus; scores $I(k)$, uniqueness $u(k)$, detectability $d(k)$, discrimination $\delta(k)$; thresholds $(\tau_{\mathrm{uniq}}, \tau_{\mathrm{det}}, \tau_{\mathrm{disc}})$; penalty $\gamma_{\mathrm{red}} \ge 0$; budget $M_{\max}$.
+\Ensure Selected non-redundant signature set $S \subseteq \calV$ with $|S| \le M_{\max}$.
+\State \textbf{Stage 1 (Threshold Pruning):}
+\State $\calV' \gets \{ k \in \calV : u(k) \ge \tau_{\mathrm{uniq}} \;\land\; d(k) \ge \tau_{\mathrm{det}} \;\land\; \delta(k) \ge \tau_{\mathrm{disc}} \}$
+\State \textbf{Stage 2 (CELF Lazy-Greedy Selection):}
+\State $S \gets \emptyset$; initialize max-heap $\mathcal{Q}$ with entries $(I(k),\, k,\, \text{iter}=0)$ for all $k \in \calV'$
+\While{$|S| < M_{\max}$ and $\mathcal{Q}$ is non-empty}
+  \State Pop $(g_{\mathrm{ub}},\, k^\star,\, t_{\mathrm{eval}})$ from $\mathcal{Q}$
+  \If{$g_{\mathrm{ub}} \le 0$}
+    \State \textbf{break} \Comment{No remaining candidate has positive marginal gain}
+  \EndIf
+  \If{$t_{\mathrm{eval}} = |S|$}
+    \State $S \gets S \cup \{k^\star\}$ \Comment{Upper bound is exact for current $S$}
+  \Else
+    \State $g_{\mathrm{new}} \gets I(k^\star) - \gamma_{\mathrm{red}} \sum_{k' \in S} R(k^\star, k')$
+    \If{$g_{\mathrm{new}} > 0$}
+      \State Push $(g_{\mathrm{new}},\, k^\star,\, |S|)$ onto $\mathcal{Q}$
+    \EndIf
+  \EndIf
+\EndWhile
+\State \Return $S$
+\end{algorithmic}
+\end{algorithm}
+
+\subsubsection{Dual Evidence-Only Genotype Likelihood Models}
+For each library $l \in \Lambda_i$ of individual $i$ (with ploidy $p_i$), \modgm{} computes strictly prior-free genotype log-likelihoods $\ell_{i,l}(g) = \log P(D_{i,l} \mid g)$ over local genotype $g$ (biallelic dosage $g \in \{0, \dots, p_i\}$, or multiallelic haplotype configurations):
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Molecule-count Beta-Binomial model (Tier~1/2 and deep Tier~4):} Given allele counts $(n_A, n_B)$ at a biallelic marker, the expected alternate-allele observation probability $f_l(g)$ incorporates dosage $g/p_i$, sequencing error $e_l$, allelic capture/mapping bias $b$, contamination fraction $c_l$ with contaminant allele frequency $q_l$, and library-specific substitution/damage matrix $E_l$. Counts are modeled as $n_B \mid (n_A + n_B, g) \sim \mathrm{BetaBinomial}(n_A + n_B,\, \alpha_l(g),\, \beta_l(g))$ parameterized by mean $f_l(g)$ and library overdispersion $\phi_l$.
+  \item \textbf{Decorrelated signature-block detection model (low-coverage Tier~3 and fragmented libraries):} Signatures at a locus are partitioned into $U$ blocks separated by at least the library's upper fragment-length quantile (Figure~\ref{fig:graphmark}B, bottom right) so observations $Y_{u,l} \in \{A, B, AB, 0\}$ ($u=1,\dots,U$) are conditionally independent given $g$. Under allele detection probabilities $p_A(g)$ and $p_B(g)$ governed by depth-dependent sensitivity $1 - \exp(-\mu_l r_u)$ (scaled by allele dosage $g/p_i$ and $(p_i-g)/p_i$ in heterozygotes),
+  \begin{equation}
+    \ell_{i,l}(g) \;=\; \sum_{u=1}^{U} \log P(Y_{u,l} \mid g;\, \mu_l, r_u, e_l, E_l, c_l, q_l).
+  \end{equation}
+\end{enumerate}
+Individual-level genotype log-likelihoods sum across all technical samples and libraries of individual $i$:
+\begin{equation}
+  \ell_i(g) \;=\; \sum_{l \in \Lambda_i} \ell_{i,l}(g).
+  \label{eq:indiv-gl}
+\end{equation}
+Crucially, $\GL$ values ($\ell_i(g)$) are persisted strictly data-only. Prior-conditioned genotype posteriors ($\GP$), expected dosages (\texttt{DS}), and genotype qualities (\texttt{GQ}) are stored in separate derived columns for each prior family (flat, population-frequency, or ARRG-derived via \modls{}), enabling any prior to be swapped, ablated, or audited without recomputing likelihoods.
+
+\subsubsection{Frozen-Dictionary Fast Path}
+Once a catalog release is finalized, all anchor, flank, and signature $k$-mers are compiled into a static minimal perfect hash function (MPHF) dictionary with fingerprint bits (Figure~\ref{fig:graphmark}A). Incoming libraries stream once against this dictionary, emitting exact counts at catalog $k$-mers alongside a compact residual stream of high-support non-catalog $k$-mers. Full-genome $k$-mer counting and selective preassembly are invoked exclusively for Tier~1/2 libraries and for residuals flagged as novel.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth,height=0.58\textheight,keepaspectratio]{fig02_graphmark.pdf}
+  \caption{\textbf{Methodological schematic and algorithmic trace for the \modgm{} $k$-mer signature selection pipeline.}
+  \textbf{(A)} Tier-aware color assignment on a compacted colored de Bruijn graph (cDBG) of oriented unitigs ($u_1$, $u_{2a}$, $u_{2b}$, and $u_3$). Tier~1 phased assemblies emit haplotype-specific colors---haplotype~1 (\texttt{H1}) and haplotype~2 (\texttt{H2})---directly, whereas Tier~2 modern whole-genome sequencing (WGS) enters as a collapsed diploid color (\texttt{T2*}) to avoid premature phasing errors and is subsequently split into \texttt{H1}/\texttt{H2} via phase-split feedback from the Ancestral Recombination and Rearrangement Graph (ARRG) Li--Stephens phasing module (\modls{}). To prevent ancient or historic deoxyribonucleic acid (DNA) cytosine-to-thymine ($\mathrm{C}\!\leftrightarrow\!\mathrm{T}$) post-mortem deamination from corrupting reference graph topology or erasing true variation, Tier~3 historic/herbarium reads bypass cDBG construction entirely and stream against a frozen static minimal perfect hash function (MPHF) dictionary with $O(1)$ lookup into immutable damage-aware genotype likelihoods ($\GL$s), while $\mathrm{C}\!\leftrightarrow\!\mathrm{T}$ bubbles carry an explicit damage policy flagging per-read damage parameter $E_l$ as modeled rather than spectrum-corrected.
+  \textbf{(B)} Left: local lazy $k$-escalation resolves a tangled repeat $R$ (38 base pairs [bp] $> k_1 = 31$) by selectively expanding flanking context to $k_2 = 61$, recovering unambiguous standard (\texttt{Std}) and inverted (\texttt{Inv}) anchored paths. Right: synthetic algorithmic trace over $N = 120$ candidates across a $1.2$ kilobase (kb) locus ($1{,}200\;\mathrm{bp}$). Stage~1 linear threshold pruning (uniqueness threshold $\tau_{\mathrm{uniq}} = 0.55$, detectability threshold $\tau_{\mathrm{det}} = 0.52$, and discrimination threshold $\tau_{\mathrm{disc}} \ge 0.48$) reduces the candidate pool to $|\calV'| = 55$ markers. Stage~2 Cost-Effective Lazy Forward (CELF) lazy-greedy submodular optimization (redundancy penalty $\gamma_{\mathrm{red}} = 0.55$) exploits diminishing marginal gains $\Delta F(k \mid S)$ to achieve cumulative objective $F(S) = 5.9711$---within $1.2\%$ of the exact quadratic integer programming (QIP) upper bound of $6.0428$---using $133$ CELF evaluations versus $412$ naive greedy evaluations ($3.1\times$ speedup). The $M = 8$ selected markers distribute evenly across $U = 4$ decorrelated $300\;\mathrm{bp}$ genomic blocks wider than typical Tier~3 fragment lengths ($\sim 220\;\mathrm{bp}$), ensuring statistically independent fragment-level genotyping evidence.}
+  \label{fig:graphmark}
+\end{figure}
+
+\subsection{Colinear Block Catalog Extraction (\modcbc{})}
+\label{sec:cbc}
+
+\modcbc{} decomposes multi-sample colored graphs into stable, graph-native colinear blocks that serve as the structural units linking sequence ancestry to genome architecture (Figure~\ref{fig:cbc-axis}A):
+\begin{itemize}[leftmargin=1.5em]
+  \item Colored graph regions are partitioned into strictly invariant runs, structurally invariant runs (permitting small compatible bubbles), typed bubbles (SNP, indel, multi-allelic, nested, large), and complex repeat/breakpoint regions.
+  \item Functional annotations (gene bodies plus $5$--$20\,\mathrm{kb}$ flanking windows) and topological breakpoint boundaries are projected onto graph paths.
+  \item Each candidate block $\beta$ receives a composite quality score $Q(\beta)$ combining path coherence ($C_{\mathrm{path}}$), anchor consistency ($C_{\mathrm{anchor}}$), assembly synteny ($C_{\mathrm{synteny}}$), and graph informativeness ($I_{\mathrm{graph}}$), penalized for topological complexity ($R_{\mathrm{complexity}}$) and path discordance ($R_{\mathrm{discordance}}$). Global segmentation selects a partition $\calB$ via dynamic programming maximizing
+  \begin{equation}
+    \max_{\calB} \left( \sum_{\beta \in \calB} Q(\beta) \;-\; \gamma_{\mathrm{seg}} |\calB| \right),
+  \end{equation}
+  where $\gamma_{\mathrm{seg}} > 0$ controls segmentation granularity (Figure~\ref{fig:cbc-axis}A, middle).
+  \item Each block stores a dominant backbone, alternative path alleles, traversal/adjacency matrices, and a many-to-many assembly coordinate crosswalk conforming to standard 12-column \textbf{Pairwise mApping Format (PAF)} with structured SAM-style tags: block query coordinates and length (\texttt{qname}, \texttt{qlen}, \texttt{qstart}, \texttt{qend}), relative orientation (\texttt{strand} $\in \{+,-\}$), target assembly coordinates (\texttt{tname}, \texttt{tlen}, \texttt{tstart}, \texttt{tend}), residue match counts and sequence identity (\texttt{nmatch}/\texttt{alen}, \texttt{id:f}), mapping uniqueness (\texttt{MAPQ}), primary versus secondary/alternate alignment role (\texttt{tp:A:P} vs.\ \texttt{tp:A:S}), and split-mapping status (\texttt{SA:Z}) across chimeric contigs (Figure~\ref{fig:cbc-axis}A, bottom inset).
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth,height=0.51\textheight,keepaspectratio]{fig03_cbc_axis.pdf}
+  \caption{\textbf{Methodological schematic of graph-native colinear block catalog (\modcbc{}) segmentation, Pairwise mApping Format (PAF) crosswalk, and split-only homology axis stability (\modep{}).}
+  \textbf{(A)} Top: Five colored haplotype paths---standard (\texttt{Std}: \texttt{H1}, \texttt{H2}), inverted (\texttt{Inv}: \texttt{H3}, \texttt{H4}), and diverged (\texttt{Div}: \texttt{H5})---traverse a $620\;\mathrm{kb}$ pangenome variation graph. Biologically, point mutations and small structural variants create localized sequence bubbles, whereas repeat junctions and rearrangement breakpoints (BP) force haplotypes to diverge across alternative paths. Middle: The \modcbc{} dynamic programming (DP) solver evaluates the net segmentation objective $Q(\beta) - \gamma_{\mathrm{seg}}$ (with splitting penalty $\gamma_{\mathrm{seg}} = 0.42$) along the homology axis. Positive objective plateaus maintain block extension across the strictly invariant run ($\mathrm{SEG}_1$, $0$--$150\;\mathrm{kb}$), two minor single-nucleotide polymorphism (SNP) bubbles ($\mathrm{SEG}_2$, $150$--$320\;\mathrm{kb}$), and a nested insertion/deletion (indel) loop ($\mathrm{SEG}_3$, $320$--$480\;\mathrm{kb}$), because shallow local dips remain above zero. Only severe branching penalties at $150$, $320$, and $480\;\mathrm{kb}$ drive $Q(\beta) - \gamma_{\mathrm{seg}}$ below the zero split threshold, placing clean block cuts that isolate the complex repeat/BP tangle ($\mathrm{SEG}_4$, $480$--$620\;\mathrm{kb}$). Bottom inset: Many-to-many assembly crosswalk conforming to standard 12-column plus tag PAF mapping each segmented block under a content-derived stable unique identifier (\texttt{stable\_uid}). Standard PAF fields---query name and aligned span (\texttt{qname [qstart..qend)} relative to query length \texttt{qlen}), orientation (\texttt{strand}), target assembly coordinates (\texttt{tname:tstart-tend}), sequence match ratio and identity tag (\texttt{nmatch/alen} and \texttt{id:f}), mapping quality (\texttt{MAPQ}), alignment-role tag (\texttt{tp:A:P} primary vs.\ \texttt{tp:A:S} secondary), and supplementary alignment tag (\texttt{SA:Z})---natively capture alternate inverted hits onto \texttt{asm\_B\#chr1} (orange, \texttt{strand = '-'} and \texttt{tp:A:S}) and split chimeric alignments of $\mathrm{SEG}_3$ spanning \texttt{asm\_B\#chr1} and \texttt{asm\_B\#ctg9} (crimson, \texttt{SA:Z}), decoupling Ancestral Recombination and Rearrangement Graph (ARRG) coordinates from arbitrary graph-builder node identifiers.
+  \textbf{(B)} Split-only coordinate stability across genomic epochs ($E_{n-1} \to E_n$) managed by the \modep{} ledger. In $E_n$ Step~1, discovering an internal breakpoint subdivides $\mathrm{SEG}_3$ in place into $\mathrm{SEG}_{3a}$ $[320, 405)$ and $\mathrm{SEG}_{3b}$ $[405, 480)\;\mathrm{kb}$. In $E_n$ Step~2, adjacent blocks $\mathrm{SEG}_1$ and $\mathrm{SEG}_2$ are logically grouped under \texttt{group\_id = group\_12} without modifying underlying intervals, while novel sequence $\mathrm{SEG}_{\mathrm{ins}}$ $[620, 670)\;\mathrm{kb}$ is appended at the right tail via the slow-lane update path. Vertical dashed guides verify zero shift in tree sequence toolkit (\texttt{tskit}) $[\texttt{tskit\_left}, \texttt{tskit\_right})$ coordinates for all flanking blocks across epochs.}
+  \label{fig:cbc-axis}
+\end{figure}
+
+\subsection{Zero-Disk Streaming Acquisition, Trimming, and Taxonomic Partitioning (\modprep{})}
+\label{sec:prep}
+
+Classical sequencing front ends amplify disk I/O roughly $20\times$ relative to compressed archive size through serial disk stages (\texttt{prefetch} $\to$ \texttt{fasterq-dump} $\to$ \texttt{bbduk.sh} $\to$ \texttt{kraken2} $\to$ genotyper). \modprep{} eliminates intermediate FASTQ disk writes by fusing retrieval, metadata-driven trimming, and taxonomic screening inside a bounded \texttt{crossbeam\_channel} + \texttt{rayon} pipeline that operates either standalone or directly inside \texttt{arrg ingest}.
+
+Given an SRA/ENA accession, \modprep{} queries the ENA Portal API (with NCBI SDL~v2 fallback) to retrieve direct HTTPS FASTQ URLs, MD5 digests, and instrument/sample metadata. Remote files stream via parallel 2~MiB HTTP \texttt{Range} prefetch workers into a bounded reorder ring buffer (falling back to \texttt{fasterq-dump --stdout} only for VDB-only accessions), while local inputs accept plain, gzip, Zstd, stdin/FIFO, and BAM/SAM streams (restoring unmapped strand orientation via \texttt{noodles}). Metadata automatically selects one of five presets: \texttt{wgs-modern}, \texttt{capture-target}, \texttt{ancient-herbarium} (merging overlapping short inserts to prevent $k$-mer double counting while disabling 5'/3' quality clipping to preserve terminal $\mathrm{C}\!\to\!\mathrm{T}$/$\mathrm{G}\!\to\!\mathrm{A}$ deamination), \texttt{pacbio-hifi}, or \texttt{ont-longread} (both enabling $k=9$ seed-indexed banded semi-global Levenshtein adapter trimming, internal chimera splitting, and palindromic foldback detection). Two-color Illumina instruments (NovaSeq, NextSeq, MiniSeq, iSeq) automatically activate trailing poly-G trimming.
+
+Taxonomic decontamination reads stock Kraken~2 v2.1.x databases (\texttt{opts.k2d}, \texttt{taxo.k2d}, \texttt{hash.k2d}) read-only via \texttt{memmap2} without rebuilding. It reproduces Kraken~2's canonical spaced-seed minimizer extraction, MurmurHash3 (\texttt{fmix64}) hashing, double-hash probing ($s = (h \gg 8) \mid 1$) across 32- and 40-bit compact cells (including downsampled \texttt{minimum\_acceptable\_hash\_value} indexes), and \texttt{ResolveTree} confidence scoring. Because non-model focal genomes are frequently absent from standard reference databases, the default \texttt{decontaminate} policy retains unclassified reads ($\tau = 0$), focal-clade descendants, and lineage ancestors while discarding or partitioning explicit contaminant clades (default: Bacteria, Archaea, Fungi, Viruses, Human) into Zstd FASTQ buckets, emitting standard 6-column \texttt{.kreport.tsv} and \texttt{.qc.json} sidecars, and propagating the measured \texttt{contam\_rate} directly into \texttt{registry.sqlite}.
+
+\subsection{Multi-Outgroup Ancestral Polarization (\modpol{})}
+\label{sec:polarize}
+
+Ancestral state inference operates post-\modcbc{} across $1 \dots M$ outgroup genomes ordered by divergence without relying on a single linear reference. Outgroups align against the LCP consensus backbone via \texttt{minimap2 -x asm20 --cs} (or precomputed PAF crosswalks), undergo colinear chaining across \modcbc{} segments to reject paralogous WGD hits, and score every catalog bubble at the allele level (supporting SNPs, indels, and multi-allelic paths with ambiguity bitmasks). Branch lengths and transition/transversion parameters ($\kappa$) are estimated by Nelder--Mead maximum likelihood using closed-form JC69, K80, and HKY85 continuous-time Markov transition matrices inside Felsenstein pruning, coupled to an expectation--maximization (EM) empirical Bayes unfolded site frequency spectrum (SFS) prior generalized from \texttt{est-sfs}/\texttt{est-sfs-go}. Structural rearrangements (inversions, insertions, and deletions) receive analogous outgroup-informed karyotype/presence--absence polarity with explicit provenance recorded in \texttt{markers.parquet}.
+
+\subsection{Coupled ARRG Representation and Inference (\modarrg{})}
+\label{sec:arrg}
+
+We define the \textbf{evolutionary ARRG object} as the tuple $\calA = (\calT, C, Z, G, \calE, r)$, where $\calT$ is a sequence tree sequence over homologous segments $\calS_{\mathrm{seg}}$, $C_{i,s} \in \mathbb{Z}_{\ge 0}$ is the integer copy number of segment $s$ in individual $i$ (with presence/absence indicator $Z_{i,s} = \Ind[C_{i,s} > 0] \in \{0,1\}$), $G_i = ((s_1, o_1), \dots, (s_n, o_n))$ is the ordered, oriented karyotype with $o_{i,s} \in \{+1,-1,0\}$, $\calE$ is a set of branch-placed structural rearrangement events, and $r$ is the structure-conditioned recombination rate function.
+
+In software, the \textbf{ARRG data representation} extends a \texttt{tskit.TableCollection} on a synthetic homology-indexed coordinate axis for native sequence tables (\texttt{nodes}, \texttt{edges}, \texttt{sites}, \texttt{mutations}, \texttt{individuals}, \texttt{populations}, \texttt{provenances}) paired with five structural Arrow/Parquet tables (realized concretely on the 7-segment \modsb{} chromosome in Figure~\ref{fig:flagship-arrg}):
+\begin{enumerate}[leftmargin=1.5em]
+  \item \texttt{segments}: coordinate-independent homologous segment identifiers (\texttt{stable\_uid}), synthetic half-open intervals $[\texttt{tskit\_left}, \texttt{tskit\_right})$, repeat risk, and assembly-mapping summaries.
+  \item \texttt{segment\_states}: copy number $C_{i,s}$, presence/absence $Z_{i,s}$, orientation $o_{i,s}$, copy index, contig/order rank encoding $G_i$, and posterior state probabilities per node (Figure~\ref{fig:flagship-arrg}, Track~1).
+  \item \texttt{adjacencies}: oriented segment-extremity joins (\texttt{head}/\texttt{tail}) supporting \texttt{DeCoSTAR}-style structural adjacency reconciliation (Figure~\ref{fig:flagship-arrg}, Track~1 arcs and Track~4A support bars).
+  \item \texttt{rearrangements}: branch-placed structural events (insertion, deletion, inversion, translocation, duplication, gene conversion) recording event times, breakpoint coordinates, breakpoint-cluster identifiers, and event likelihoods $P(E \mid \calT, \theta)$ (Figure~\ref{fig:flagship-arrg}, Tracks~3 and~4).
+  \item \texttt{segment\_ancestry}: segment-level parent--child edges tracking vertical inheritance, \emph{de novo} gains, losses, duplications, and interlocus gene conversion tracts.
+\end{enumerate}
+
+For any segment $s$, the active local genealogy $\calT_s = \calT(\{i : Z_{i,s} = 1\})$ has a variable leaf set governed jointly with presence/absence via
+\begin{equation}
+  P(D_s, Z_s \mid \calT_s, \theta) \;=\; P(D_s \mid \calT_s, Z_s, \theta_D)\, P(Z_s \mid \calT_s, \theta_Z),
+  \label{eq:joint-pav}
+\end{equation}
+supporting Dollo dynamics for complex single-origin insertions (such as $\mathrm{SEG}_{\mathrm{ins}}$ in Figure~\ref{fig:flagship-arrg}, Track~3, where non-carriers with $Z=0$ are ghosted out of the active local tree) and reversible gain/loss or birth--death copy-number models for transposable elements and segmental duplications. Sequence recombination along the homology axis is conditioned directly on structural state via $r(x, G_i, G_j)$ (Figure~\ref{fig:flagship-arrg}, Track~2), isolating non-recombining structural clades across inversions and enabling dated historic or herbarium samples ($a_u > 0$) to place hard minimum-age bounds on structural event posteriors (Figure~\ref{fig:flagship-arrg}, Tracks~3 and~4B).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth,height=0.52\textheight,keepaspectratio]{fig04_flagship_arrg.pdf}
+  \caption{\textbf{Illustrative single-realization simulation benchmark (\modsb{}) example of coupled sequence genealogies and genome architecture across a $1{,}050\;\mathrm{kb}$ locus in the ARRG framework.}
+  \textbf{Track~1 (Genome Architecture):} Four representative karyotypes---Standard (haplotypes \texttt{H0}--\texttt{H3}), Inverted across $\mathrm{SEG}_2$--$\mathrm{SEG}_3$ (\texttt{H4}--\texttt{H7}), Insertion (\texttt{+SEG\_ins}), and Translocated across $\mathrm{SEG}_6$--$\mathrm{SEG}_7$ (\texttt{H8}--\texttt{H9} onto \texttt{chr2\_trx})---are drawn as directional chevrons on the unified $0$--$1{,}050\;\mathrm{kb}$ split-only homology axis. Explicit breakpoint (BP) adjacency arcs link tail-to-tail (\texttt{t-t}) and head-to-head (\texttt{h-h}) inversion junctions at $150$ and $480\;\mathrm{kb}$, insertion boundaries ($\mathrm{SEG}_4\text{:t} \to \text{ins:h}$ and $\text{ins:t} \to \mathrm{SEG}_5\text{:h}$), and the reciprocal translocation junction ($\texttt{chr1}\leftrightarrow\texttt{chr2\_trx}$, posterior support $0.91$) at $760\;\mathrm{kb}$, while haplotypes lacking $\mathrm{SEG}_{\mathrm{ins}}$ carry binary presence indicator $Z = 0$.
+  \textbf{Track~2 (Structure-Conditioned Recombination Rate):} Rates computed by \modrmap{} compare the homokaryotypic baseline $r_0(x)$ (grey dashed, centimorgans per megabase [$\mathrm{cM/Mb}$]) against the heterokaryotypic effective rate $r_0(x)\,\kappa(x)$ (orange/teal). Impaired meiotic synapsis near structural breakpoints sharply suppresses crossing-over ($\kappa_{\min} = 0.04$ at $150$ and $480\;\mathrm{kb}$, with a translocation [Trx] BP dip at $760\;\mathrm{kb}$), recovering exponentially inside the inversion (interior length scale $\ell_{\mathrm{in}} = 55\;\mathrm{kb}$ via rare double crossovers or gene conversion) and decaying externally across flanking colinear sequence (exterior length scale $\ell_{\mathrm{out}} = 38\;\mathrm{kb}$), whereas hemizygous $\mathrm{SEG}_{\mathrm{ins}}$ $[1{,}000, 1{,}050)\;\mathrm{kb}$ experiences zero heterokaryotypic recombination ($\kappa = 0$).
+  \textbf{Track~3 (Local Genealogies):} Four zoomed local trees in tree sequence toolkit (\texttt{tskit}) coordinates anchored by shaded homology cones to $\mathrm{SEG}_1$, $\mathrm{SEG}_2$--$\mathrm{SEG}_3$, $\mathrm{SEG}_6$--$\mathrm{SEG}_7$, and $\mathrm{SEG}_{\mathrm{ins}}$. Recombination suppression traps $\mathrm{SEG}_2$--$\mathrm{SEG}_3$ into non-recombining standard and inverted clades descending from an inversion origin at $t_{\mathrm{inv}} = 420$ generations (\texttt{gen}), with dated herbarium specimen \texttt{H7*} (sampling age $a_u = 180\;\mathrm{gen}$) enforcing a hard lower bound on inversion age and most recent common ancestor (MRCA) coalescence. $\mathrm{SEG}_6$--$\mathrm{SEG}_7$ isolates the translocated clade $\{\texttt{H8}, \texttt{H9}\}$ (origin $t_{\mathrm{trx}} = 610\;\mathrm{gen}$), and $\mathrm{SEG}_{\mathrm{ins}}$ models an irreversible Dollo single-origin presence/absence variation (PAV) insertion ($t_{\mathrm{ins}} = 260\;\mathrm{gen}$) over a variable leaf set where active carriers ($Z=1$, teal) coalesce while non-carriers ($Z=0$, grey) are ghosted.
+  \textbf{Track~4 (Posterior Support and Event-Age Narrowing):} Left (4A), posterior adjacency support across breakpoint clusters (\texttt{BC\_1}--\texttt{BC\_3}) with maximum a posteriori (MAP) origin ages and $95\%$ credible intervals (CI): \texttt{BC\_1} inversion ($0.96$, $t_{\mathrm{MAP}} = 420\;\mathrm{gen}\;[290, 560]$), \texttt{BC\_2} insertion ($0.94$, $t_{\mathrm{MAP}} = 260\;\mathrm{gen}\;[195, 340]$), and \texttt{BC\_3} translocation ($0.91$, $t_{\mathrm{MAP}} = 610\;\mathrm{gen}\;[430, 790]$). Right (4B), inversion-age posterior density showing how dated herbarium specimen \texttt{H7*} ($a_u = 180\;\mathrm{gen}$) truncates incompatible recent ages ($t < 180\;\mathrm{gen}$) and narrows the credible interval around $t_{\mathrm{MAP}} = 420\;\mathrm{gen}$.}
+  \label{fig:flagship-arrg}
+\end{figure}
+
+\subsection{Dependency-Driven Cyclic Epoch Updating (\modep{})}
+\label{sec:epoch}
+
+Each cohort release is an immutable \emph{epoch} $E_n$ linking a graph version, catalog release, ARRG data bundle, and versioned rate map to parent epoch $E_{n-1}$. Incoming libraries enter a \textbf{fast lane} in which they are streamed against the frozen dictionary, genotyped for $\GL$, and optionally scored with ARRG-derived priors without modifying graph or structural state (Figure~\ref{fig:epoch-gate}). A library is promoted to the \textbf{slow lane} if either (a) its novelty mass $\nu_i$---the fraction of high-support $k$-mers outside the catalog, calibrated against a depth- and damage-matched LOO panel null---exceeds threshold $\tau_{\nu}$, or (b) its junction evidence contradicts stored adjacencies even when $\nu_i \le \tau_\nu$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth,height=0.56\textheight,keepaspectratio]{fig05_epoch_dag.pdf}
+  \caption{\textbf{Dependency-driven epoch admission gate contrasting fast-lane streaming against slow-lane routing (architectural schematic and simulated leave-one-individual-out [LOO] novelty gate).}
+  Each incoming sequencing library is evaluated by measuring its novelty mass $\nu$---the fraction of high-support, non-catalog $k$-mers absent from the frozen reference dictionary---against a boundary-reflected kernel density estimate (KDE) of the LOO depth- and damage-matched null distribution ($n = 600$ simulated draws; blue-shaded bulk and bottom rug). The upper-tail threshold $\tau_\nu = 0.095$ ($3.5\%$ tail cutoff; vertical dashed line) separates routine streaming libraries from candidate novel variants. Two independent promotion rules route a library into the slow lane (inset callout): (1) excess novelty mass ($\nu > \tau_\nu$) or (2) junction contradiction at any $\nu$ value. Libraries remaining at or below $\tau_\nu$ without structural conflicts---exemplified by Fast-Lane Libraries~A ($\nu = 0.032$), B ($\nu = 0.048$), and C ($\nu = 0.068$)---stay in frozen-dictionary streaming mode at $O(N_{\mathrm{reads},l})$ per-library cost without invalidating downstream graph or genealogical artifacts. By contrast, the Slow-Lane Novel Outlier library ($\nu = 0.138 > \tau_\nu$; crimson triangle) crosses the novelty threshold and initiates a targeted marker edit ($m_2^*$) in colinear block $\beta_2$, whereas the Slow-Lane Junction Contradiction library ($\nu = 0.054 \le \tau_\nu$; orange diamond) is promoted despite low global novelty mass because its split-read or paired-end junction evidence conflicts with stored adjacencies in the compacted colored de Bruijn graph (cDBG). Whenever either slow-lane trigger fires, incremental propagation is executed across the content-addressed dependency directed acyclic graph (DAG) $\calG_{\mathrm{dep}}$ detailed in Supplementary Figure~\ref{fig:supp-epoch-dag}, where Secure Hash Algorithm 256-bit (SHA-256) digest checks restrict recomputation to the invalidated causal lineage while leaving unaffected blocks and global recombination rate map (\modrmap{}) hyperparameters cached when sufficient-statistic drift remains below tolerance (\texttt{tol}).}
+  \label{fig:epoch-gate}
+\end{figure}
+
+\subsubsection{Formal Dependency Graph and Content-Addressed Invalidation}
+Rather than invalidating downstream state solely by coarse genomic intervals, \modep{} maintains an explicit \textbf{directed acyclic dependency graph} $\calG_{\mathrm{dep}} = (V_{\mathrm{art}}, E_{\mathrm{dep}})$ over content-addressed intermediate artifacts (Supplementary Figure~\ref{fig:supp-epoch-dag}). Every artifact $v \in V_{\mathrm{art}}$ is keyed by a cryptographic digest
+\begin{equation}
+  h(v) \;=\; \mathrm{SHA256}\!\left(\text{input digests},\; \text{parameters},\; \text{software version},\; \text{schema version}\right).
+\end{equation}
+Directed dependency edges $u \to v \in E_{\mathrm{dep}}$ encode exact statistical lineage:
+\begin{align*}
+  \text{residual assembly} \;&\to\; \text{cDBG component} \;\to\; \text{\modcbc{} block } \beta \;\to\; \text{marker locus } m \\
+  &\to\; \text{local } \GL_{i,m} \;\to\; \text{block } \GP_{i,\beta} \;\to\; \{\text{local trees } \calT_\beta,\; \text{breakpoint cluster } c(\beta)\}.
+\end{align*}
+When an update alters a marker $m$ or adds a library within block $\beta$, invalidation propagates strictly along reachable descendants of changed digests in $\calG_{\mathrm{dep}}$ (Supplementary Figure~\ref{fig:supp-epoch-dag}): local $\GP_{i,\beta}$, neighboring local trees $\calT_\beta$, and incident breakpoint-cluster posteriors are recomputed, whereas all blocks $\beta' \notin \mathrm{Desc}_{\calG_{\mathrm{dep}}}(m)$ reuse cached content-addressed artifacts unchanged. Global parameters (e.g., library nuisance parameters or hierarchical rate-map hyperparameters) are updated only when aggregate summary statistics cross a re-estimation tolerance, making incremental runs auditable, deterministic, and directly verifiable against full from-scratch rebuilds.
+
+\subsubsection{Split-Only Coordinate Stability and Release Safeguards}
+Homology-axis stability is enforced by a \textbf{split-only coordinate rule} (Figure~\ref{fig:cbc-axis}B): existing segments may be subdivided in place on the synthetic axis (preserving all existing edge coordinates), logical merges are recorded via a \texttt{group\_id} without altering physical offsets, and genuinely novel segments are appended to the right end of the axis. Posteriors---never hard calls---propagate across epochs. Two release safeguards prevent self-reinforcement: (i) LOO panels ensure no individual contributes to its own copying prior, and (ii) automated release gates execute \modsb{} canary cohorts and held-out calibration checks prior to publishing epoch $E_n$.
+
+\subsection{Structure-Aware Haplotype Copying and Bidirectional Flow (\modls{})}
+\label{sec:arrgls}
+
+\subsubsection{Continuous-Time Copying Process on the Homology Axis}
+For target individual $i$ with ploidy $p_i$, hidden copying sources $c_t^{(a)} \in \calH_{-i}$ ($a = 1, \dots, p_i$) range over a leave-one-individual-out panel of ARRG haplotypes carrying structural profiles $(G_k, Z_k)$ across ordered homology-axis intervals $\Delta_t = [x_t, x_{t+1})$. To guarantee well-defined transition probabilities while accommodating asymmetric copying, structural incompatibility, and map uncertainty, we model transitions across interval $\Delta_t$ via an \textbf{interval-integrated continuous-time Markov chain (CTMC) generator} $\tilde{Q}_t$:
+\begin{equation}
+  \tilde{Q}_t(k, k') \;=\; \omega_t(k \to k')\,\pi_{k'} \quad (k' \neq k), \qquad
+  \tilde{Q}_t(k, k) \;=\; -\sum_{k' \neq k} \tilde{Q}_t(k, k'),
+  \label{eq:ctmc-gen}
+\end{equation}
+\begin{equation}
+  P_t \;=\; \exp(\tilde{Q}_t), \qquad
+  \omega_t(k \to k') \;=\; \tau_{\mathrm{eff}}\, \Delta M_t(G_k, G_{k'}),
+  \label{eq:ctmc-trans}
+\end{equation}
+where $\pi_{k'} > 0$ ($\sum_{k' \in \calH_{-i}} \pi_{k'} = 1$) are panel copying weights, $\tau_{\mathrm{eff}} > 0$ is a calibrated coalescent-time scaling factor (e.g., $\tau_{\mathrm{eff}} \approx 4N_e$ under the standard Li--Stephens convention, avoiding double-division by $|\calH_{-i}|$ because $\pi_{k'}$ is already normalized), and $\Delta M_t(G_k, G_{k'})$ is the structure-conditioned genetic-distance increment across $\Delta_t$ from \modrmap{} (Section~\ref{sec:rmap}). Because $\tilde{Q}_t$ is already integrated over interval $\Delta_t$, $P_t = \exp(\tilde{Q}_t)$ requires no separate $\Delta t$ multiplier, guarantees $P_t(k,k') \ge 0$ and $\sum_{k'} P_t(k,k') = 1$ for arbitrarily heterogeneous rates, and directly accommodates asymmetric switching ($\omega_t(k \to k') \neq \omega_t(k' \to k)$) as well as posterior sampling over map draws $\Delta M_t^{(s)} \sim P(\Delta M_t \mid \text{data})$.
+
+\subsubsection{Exploiting Arrangement-Class Structure for Fast Matrix Exponentials}
+Forming $P_t = \exp(\tilde{Q}_t)$ densely requires $O(|\calH_{-i}|^3)$ operations. However, in interval $\Delta_t$, structural compatibility depends on $(G_k, G_{k'})$ solely through a small number $K_t \ll |\calH_{-i}|$ of local \textbf{arrangement classes} $\calC_1, \dots, \calC_{K_t}$ (typically $K_t \in \{1,2,3\}$ at an inversion or translocation). Consequently, $\omega_t(k \to k') = \bar{\omega}_t(a, b)$ for all $k \in \calC_a$ and $k' \in \calC_b$, making $\tilde{Q}_t$ lumpable across classes (Figure~\ref{fig:arrgls}A; Appendix~\ref{app:lumpable-ctmc}): exact forward--backward transitions decompose into a diagonal within-state retention term plus a $K_t \times K_t$ class-level matrix exponential computed via cancellation-free uniformization and nonnegative scaling-and-squaring (Algorithm~\ref{alg:app-kernel}), reducing per-interval complexity from $O(|\calH_{-i}|^3)$ to $O(K_t^3 \log(1+\rho_t) + K_t^2 + |\calH_{-i}|)$ (Theorem~\ref{thm:app-expm}). Combined with per-block PBWT/tree-sequence state pruning, copying scales with active local haplotype states rather than raw panel size.
+
+Because $\Delta M_t(G_k, G_{k'})$ is suppressed when $G_k$ and $G_{k'}$ are heterokaryotypic (e.g., standard vs.\ inverted), a target copying from an inverted haplotype is strongly penalized against switching to a standard haplotype within the inverted span; karyotype thus acts as a long-range haplotype tag sharpening local priors (Figure~\ref{fig:arrgls}A, right). Emissions combine sequence alleles (with mismatch rates informed by local coalescence times in $\calT$), presence/absence $Z$ (flip rates from $\theta_Z$), orientation $o$, and junction support, always evaluated through \modgm{}'s library-level $\GL$ rather than hard calls.
+
+\subsubsection{Emission-Exclusive Priors and Quantitative Reliability Gate}
+At marker $m$, the prior returned to \modgm{} is the \textbf{emission-exclusive posterior} (Figure~\ref{fig:arrgls}B, left)
+\begin{equation}
+  \pi_i^{\mathrm{ARRG}}(g_{i,m}) \;=\; P\!\left(g_{i,m} \mid D_{i,\setminus m},\, \calH_{-i},\, \calA_{-i}\right),
+  \label{eq:excl-prior}
+\end{equation}
+which conditions on all data from individual $i$ \emph{excluding} marker $m$ and on a panel excluding $i$. Multiplying $\exp(\ell_i(g_{i,m}))$ by $\pi_i^{\mathrm{ARRG}}(g_{i,m})$ therefore never double-counts marker $m$'s evidence.
+
+To protect novel, admixed, contaminated, or deeply divergent historic individuals from biased panel pull, we define a \textbf{quantitative reliability gate} (Figure~\ref{fig:arrgls}B, right). Let $\bar{\ell}_i^{\mathrm{ARRG}}$ be individual $i$'s mean cross-fitted predictive log-likelihood per marker under the ARRG copying model and $\bar{\ell}_i^{\mathrm{null}}$ the corresponding predictive log-likelihood under a panel-calibrated null or flat baseline. The standardized fit statistic $\Delta_{\mathrm{gate}}(i) = (\bar{\ell}_i^{\mathrm{ARRG}} - \bar{\ell}_i^{\mathrm{null}})/\hat{\sigma}_{\mathrm{null}}(i)$ maps to a shrinkage weight $\alpha_i \in [0,1]$ (via a calibrated sigmoid or threshold rule with cutoff $\tau_{\mathrm{gate}}$), forming the gated prior
+\begin{equation}
+  \tilde{\pi}_i(g_{i,m}) \;=\; \alpha_i\,\pi_i^{\mathrm{ARRG}}(g_{i,m}) \;+\; (1 - \alpha_i)\,\pi_{\mathrm{flat}}(g_{i,m}).
+  \label{eq:rel-gate}
+\end{equation}
+When panel fit fails ($\alpha_i \to 0$), inference smoothly reverts to the flat prior.
+
+\subsubsection{Phasing and Cross-Fitted Coordinate Ascent}
+For unphased or collapsed individuals, phasing seeks the Viterbi path over $p_i$ copy sources minimizing recombination switches weighted by $\Delta M_t(G_k, G_{k'})$, incorporating read-backed linkage (long reads, linked reads, Hi-C pairs) via exact adjacent cis/trans factors and Lagrangian dual decomposition over long-range linkage graphs (Figure~\ref{fig:arrgls}C; Appendix~\ref{app:diploid-viterbi}); phased haplotypes are written back as haplotype-specific colors in subsequent epochs. Across modules, global inference proceeds as a \textbf{cross-fitted coordinate-ascent (generalized EM) loop} summarized in Algorithm~\ref{alg:epoch-em}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth,height=0.54\textheight,keepaspectratio]{fig06_arrgls.pdf}
+  \caption{\textbf{Methodological schematic and exact numerical verification of structure-aware haplotype copying, anti-circularity safeguards, and certified diploid phasing in \modls{}.}
+  \textbf{(A)} Arrangement-class lumpable continuous-time Markov chain (CTMC) transition kernel (left) and copying posterior (right). Because structural compatibility across a homology-axis interval depends on reference haplotype pairs $(G_k, G_{k'})$ solely through $K = 3$ local arrangement classes---Standard (\texttt{Std}, $n = 10$), Inverted (\texttt{Inv}, $n = 8$), and insertion-carrying (\texttt{SEG\_ins+}, $n = 6$)---the $N = 24$ block-structured generator $\tilde{Q}_t = -D + U\Omega V^\top$ is exactly lumpable. Its matrix exponential decomposes into diagonal within-state retention $e^{-d_a}$ plus a $K \times K$ macro-generator $Q_K$ and nonnegative jump kernel $M_K \ge 0$, collapsing per-interval forward--backward complexity from dense $O(N^3)$ to $O(K^3 + KN)$. On short intervals where class exit rates are small ($d_a \ll 1$), both $P_K(a, a)$ and $e^{-d_a}$ approach $1$, so direct subtraction $\exp(Q_K) - \exp(-D_K)$ (with diagonal exit-rate matrix $D_K$) suffers catastrophic floating-point cancellation; pairing uniformization with nonnegative semigroup scaling-and-squaring computes $M_K$ strictly via additions and multiplications of nonnegative terms. Driving Algorithm~\ref{alg:app-fb} across homologous segments $\mathrm{SEG}_1$ through $\mathrm{SEG}_4$ over $0$--$620\;\mathrm{kb}$ suppresses cross-class switching $\Delta M_t(G_k, G_{k'})$ inside the $[150, 480]\;\mathrm{kb}$ inversion span, turning karyotype into a long-range haplotype tag (right).
+  \textbf{(B)} Anti-circularity safeguards preventing confirmation bias. Conditioning target haplotype $h_i$ at marker $m^*$ on a leave-one-individual-out (LOO) panel $\calH_{-i}$ and emission-exclusive data $D_{i,\setminus m^*}$ excluding $m^*$ (Equation~\eqref{eq:excl-prior}, left) guarantees zero marker self-counting. A smooth sigmoid reliability gate $\alpha_i \in [0, 1]$ (Equation~\eqref{eq:rel-gate}, right) maps standardized cross-fitted predictive fit $\Delta_{\mathrm{gate}}(i)$ around threshold $\tau_{\mathrm{gate}} = 0.6$ to mix the copying prior with an uninformative flat prior ($\pi_{\mathrm{flat}}$): in-panel low-coverage whole-genome sequencing (WGS; $\alpha = 0.95$) and historic herbarium ($\alpha = 0.78$) samples retain panel support, whereas admixed ($\alpha = 0.40$) and unsampled or contaminated outliers ($\alpha = 0.02$) fall back smoothly toward $\pi_{\mathrm{flat}}$.
+  \textbf{(C)} Read-backed diploid phasing via Lagrangian dual decomposition (Appendix~\ref{app:diploid-viterbi}). Lagrange multipliers $\lambda_t^{(r)}$ couple Subproblem~1---an exact diploid Viterbi chain on the hidden Markov model (HMM) with adjacent allele-masked cis/trans factors $\psi_{t,t+1}$---and Subproblem~2, a panel-independent long-read plus high-throughput chromosome conformation capture (Hi-C) phase graph (left). Polyak subgradient updates tighten the dual upper bound $L(\lambda^{(r)})$ and primal lower bound $P^{(r)}$ until they meet at $\mathrm{gap} = 0$ (iteration $15$, objective $= -142.80$), certifying exact global maximum a posteriori (MAP) phasing (right).}
+  \label{fig:arrgls}
+\end{figure}
+
+\begin{algorithm}[htbp]
+\caption{Dependency-Driven Epoch Update and Cross-Fitted Coordinate Ascent (\modep{}, \modls{}, \modarrg{}, \modrmap{})}
+\label{alg:epoch-em}
+\begin{algorithmic}[1]
+\Require Parent epoch $E_{n-1}$, incoming library batch $\mathcal{L}_{\mathrm{new}}$, dependency DAG $\calG_{\mathrm{dep}}$, novelty threshold $\tau_\nu$, gate threshold $\tau_{\mathrm{gate}}$, convergence tolerance $\epsilon$.
+\Ensure Candidate epoch $E_n$ (published only upon passing release gates).
+\State \textbf{Fast Lane:} Stream every $l \in \mathcal{L}_{\mathrm{new}}$ against frozen dictionary; compute $\GL$, novelty mass $\nu_i$, and junction discordance.
+\State Partition incoming libraries into $\mathcal{L}_{\mathrm{fast}}$ and $\mathcal{L}_{\mathrm{slow}}$ (triggered if $\nu_i > \tau_\nu$ or junction contradiction).
+\If{$\mathcal{L}_{\mathrm{slow}} \neq \emptyset$}
+  \State Assemble residual non-catalog $k$-mers with anchors; update colored cDBG components.
+  \State Re-segment affected \modcbc{} components under split-only coordinate rule; update catalog and record changed artifact digests in $\calG_{\mathrm{dep}}$.
+\EndIf
+\State Identify dirty block set $\calB_{\mathrm{dirty}}$ and dirty breakpoint clusters $\calC_{\mathrm{dirty}}$ as descendants of changed digests in $\calG_{\mathrm{dep}}$.
+\Repeat \Comment{Cross-fitted coordinate ascent over dirty scope}
+  \State \textbf{Local E-like step (parallel over $\beta \in \calB_{\mathrm{dirty}}$):} Using LOO panels $\calH_{-i}$ and current $(r, \calA)$, run \modls{} via arrangement-class CTMC transitions \eqref{eq:ctmc-gen}--\eqref{eq:ctmc-trans} to compute emission-exclusive priors $\pi_i^{\mathrm{ARRG}}$, gate weights $\alpha_i$ \eqref{eq:rel-gate}, posteriors $\GP_i$, $P(Z_{i,s} \mid D)$, and phase paths.
+  \State \textbf{Local genealogical update (parallel over $\beta \in \calB_{\mathrm{dirty}}$):} Thread new haplotypes and re-infer local trees $\calT_\beta$ conditional on current structural posteriors.
+  \State \textbf{Coupled structural update (over $c \in \calC_{\mathrm{dirty}}$):} Update breakpoint-cluster rearrangements $\calE_c$, adjacencies, and segment ancestry from updated $\GL$, junction evidence, and $\calT_\beta$.
+  \State \textbf{Global parameter update (when triggered):} Update \modrmap{} posteriors $(r_0, \kappa, \eta)$ and library nuisance parameters $(E_l, c_l, e_l, \phi_l)$.
+\Until{change in held-out cross-fitted log-likelihood $< \epsilon$}
+\State Run \modsb{} canary cohorts and held-out calibration gates; commit $E_n$ if all gates pass.
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Explicit Recombination Maps and Parameter Identifiability (\modrmap{})}
+\label{sec:rmap}
+
+We factor the structure-conditioned recombination rate as
+\begin{equation}
+  r(x, G_i, G_j) \;=\; r_0(x)\,\kappa(x; G_i, G_j)\,\eta,
+  \label{eq:rmap-factor}
+\end{equation}
+where:
+\begin{itemize}[leftmargin=1.5em]
+  \item $r_0(x)$ is the homokaryotypic baseline rate, represented as genetic-distance increments $\Delta M_{0,t}$ attached directly to homologous segment interiors and \emph{adjacency intervals} rather than physical base pairs, so insertions, deletions, and translocations do not spuriously inflate genetic distance unless biologically supported.
+  \item $\kappa(x; G_i, G_j) \in [0,1]$ is the structural modifier ($\kappa = 1$ for colinear pairs; $\kappa = 0$ across hemizygous presence/absence segments). Within an inversion heterokaryotype,
+  \begin{equation}
+    \kappa(x) \;=\; \kappa_{\min} + (\kappa_{\max} - \kappa_{\min})\!\left(1 - e^{-d(x)/\ell_{\mathrm{in}}}\right),
+  \end{equation}
+  where $d(x)$ is distance to the nearest breakpoint and $\ell_{\mathrm{in}}$ controls interior recovery, relaxing smoothly to $1$ outside the breakpoints over scale $\ell_{\mathrm{out}}$. Parameters $(\kappa_{\min}, \kappa_{\max}, \ell_{\mathrm{in}}, \ell_{\mathrm{out}})$ are estimated per breakpoint cluster.
+  \item $\eta > 0$ aggregates biological scaling modifiers, including sex-specific map ratios, preferential pairing in polyploids, and inbreeding-induced reductions in effective recombination.
+\end{itemize}
+
+\subsubsection{Hierarchical Integration and Identifiability Analysis}
+A critical distinction separates \textbf{statistical estimation} (fitting parameters under a prior) from \textbf{structural identifiability} (determining which parameters are uniquely anchored by specific data modalities without confounding). Under \eqref{eq:rmap-factor}, the product $r_0 \kappa \eta$ is invariant to reciprocal rescaling unless distinct observation classes anchor individual factors. We place a hierarchical Gaussian prior $\log \Delta M_{0,s} \sim \mathcal{N}(\mu_{\mathrm{prior}}(s), \sigma_s^2)$ informed by genomic covariates (gene/TE density, centromere/telomere proximity, methylation) and integrate five likelihood sources whose identifiability roles are summarized in Table~\ref{tab:identifiability} and visually enacted across an inversion-bearing chromosome in Figure~\ref{fig:rmap-eig}A.
+
+\begin{table}[htbp]
+\centering
+\caption{Parameter-identifiability matrix for the recombination-rate factorization $r(x, G_i, G_j) = r_0(x)\,\kappa(x; G_i, G_j)\,\eta$ in \modrmap{}. Each data modality anchors distinct components while leaving specific confounders that require multi-source coupling.}
+\label{tab:identifiability}
+\small
+\begin{tabularx}{\textwidth}{L{2.9cm} L{2.6cm} L{3.1cm} Y}
+\toprule
+\textbf{Data Source} & \textbf{Primary Anchored Component} & \textbf{Secondary / Conditional Information} & \textbf{Key Confounders and Identifiability Caveats} \\
+\midrule
+\textbf{1. External genetic maps} (F2, RIL, BC, MAGIC) & Absolute scale and shape of baseline $r_0$ (in Morgans) & Flags translocations / inversions via pseudolinkage & Confounds $r_0$ with $\eta$ if cross sexes/inbreeding differ; lifting onto homology axis propagates \modcbc{} PAF mapping uncertainty. \\
+\addlinespace[0.4em]
+\textbf{2. ARG / LD genealogical exposure} ($\hat{r}(x\mid c)$) & Relative profile of $r_0(x)$ and structural modifier $\kappa$ via class-stratified branch length $L_c(x)$ & Effective population-scaled rate $4N_e r_0 \eta$ & Cannot separate $r_0$ from $N_e$ or global $\eta$ alone; requires heterokaryotype vs.\ homokaryotype exposure contrast ($L_{\mathrm{het}}$ vs.\ $L_{\mathrm{hom}}$) to identify $\kappa$. \\
+\addlinespace[0.4em]
+\textbf{3. Admixture ancestry switches} & Fine-scale shape of $r_0(x)$ and direct contrast for $\kappa$ in admixed heterokaryotypes & Aggregate rate $\propto 2 m_{\mathrm{adm}}(1-m_{\mathrm{adm}}) t_{\mathrm{adm}} \int r\,dx$ & Strictly confounds scale of $r_0$ with admixture time $t_{\mathrm{adm}}$ and pulse proportion $m_{\mathrm{adm}}$; provides shape and $\kappa$ ratio while Source~1 or~5 anchors absolute scale. \\
+\addlinespace[0.4em]
+\textbf{4. Genomic covariate prior} & Prior mean $\mu_{\mathrm{prior}}(s)$ on unmapped or marker-sparse segments & Regularizes posterior variance $\sigma_s^2$ & Non-identifiable independently; relies on transferability of relationships learned from mapped segments. \\
+\addlinespace[0.4em]
+\textbf{5. Direct pedigrees and crosses} & Direct absolute scale of $r_0$, sex-specific/ploidy $\eta$, and $\kappa$ for known parental karyotypes & Independent physical adjacency evidence via crossover suppression & Limited by family size and crossover resolution; strongest anchor when combined with ARG/LD fine-scale shape. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+In Source~2, posterior-sampled genealogies yield class-stratified estimators
+\begin{equation}
+  \hat{r}(x \mid c) \;=\; \frac{\E[N_{\mathrm{rec}}(x, c)]}{\Delta x \, \E[L_c(x)]},
+\end{equation}
+where $L_c(x)$ is total genealogical branch length in karyotype class $c$; taking the ratio between heterokaryotypic and homokaryotypic classes isolates $\kappa$ from $N_e$ and $r_0$ (Figure~\ref{fig:rmap-eig}A, track~3). In Source~3, expected ancestry switches per haplotype over an interval under a single-pulse admixture model with proportion $m_{\mathrm{adm}}$ and time $t_{\mathrm{adm}}$ scale as $2 m_{\mathrm{adm}}(1 - m_{\mathrm{adm}}) t_{\mathrm{adm}} \Delta M_t$, contributing high-resolution shape and $\kappa$ ratios once absolute scale is anchored by genetic maps or pedigrees (Figure~\ref{fig:rmap-eig}A, tracks~1, 2, and~5). Posterior means and standard deviations per interval are stored as a versioned \texttt{rate\_map}, allowing downstream modules to propagate map uncertainty by Monte Carlo sampling.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth,height=0.54\textheight,keepaspectratio]{fig07_rmap_eig.pdf}
+  \caption{\textbf{Illustrative multi-modality simulation of recombination-map structural identifiability in \modrmap{} and cost-normalized experimental design.}
+  Under the factorization $r(x, G_i, G_j) = r_0(x)\,\kappa(x; G_i, G_j)\,\eta$, the product $r_0\kappa\eta$ is invariant to reciprocal rescaling of the baseline homokaryotypic rate $r_0(x)$, structural suppression modifier $\kappa(x; G_i, G_j)$, and global biological scaling $\eta$, creating a structural identifiability problem unless distinct data modalities anchor separate factors.
+  \textbf{(A)} Five genomic tracks aligned over $0$--$760\;\mathrm{kb}$ across homologous segments $\mathrm{SEG}_1$ through $\mathrm{SEG}_5$ (with the $\mathrm{SEG}_2$--$\mathrm{SEG}_3$ inversion $[150, 480]\;\mathrm{kb}$ shaded in orange): (1) an external second-generation filial intercross (F2) or recombinant inbred line (RIL) genetic map in coarse $76\;\mathrm{kb}$ bins directly anchors the absolute Morgan scale of $r_0$ in centimorgans per megabase ($\mathrm{cM/Mb}$; right axis: bin centimorgans), though coarse resolution and cross-specific $\eta$ can confound fine structure; (2) admixture ancestry switch densities reveal the fine-scale $r_0(x)$ profile and the sharp inversion suppression dip $\kappa(x)$, while absolute magnitude remains strictly confounded by $2 m_{\mathrm{adm}}(1 - m_{\mathrm{adm}}) t_{\mathrm{adm}}$; (3) ancestral recombination graph (ARG) and linkage disequilibrium (LD) class-stratified exposure contrasts homokaryotypic (\texttt{hom}) $\hat{r}(x \mid \mathrm{hom})$ against heterokaryotypic (\texttt{het}) $\hat{r}(x \mid \mathrm{het})$, where their ratio isolates $\kappa(x)$ while absolute levels scale proportionally to four times the effective population size ($4N_e$); (4) a smooth genomic covariate prior $\mu_{\mathrm{prior}}(s) \pm \sigma_s$ regularizes marker-sparse segments without resolving $\kappa(x)$ independently; and (5) joint hierarchical inference in \modrmap{} fuses all sources into calibrated posteriors with $95\%$ credible interval (CI) ribbons recovering both ground-truth $r_0(x)$ and $r_0(x)\kappa(x)$.
+  \textbf{(B)} Sequencing prioritization under Equation~\eqref{eq:eig} plotting Expected Information Gain $\EIG(i, a)$ (expected posterior entropy reduction in nats) against assay cost $c_a$ in United States dollars (USD) on a $\log_{10}$ horizontal axis across skim whole-genome sequencing (WGS), targeted presence/absence variation (PAV) junction capture, long reads, high-throughput chromosome conformation capture (Hi-C) proximity ligation, deep WGS, and deep assembly. Because iso-utility contours $U(i, a) = \EIG(i, a) / c_a = \mathrm{constant}$ satisfy $\EIG = U \cdot c_a$, they trace exponentially rising curves on log-cost versus linear-EIG axes. Ranking by $U(i, a)$ prioritizes cost-effective informative assays over maximal raw entropy reduction: Herbarium Inverted (\texttt{Inv.}) + $3\times$ Skim WGS ($\$22\;\mathrm{USD}$, $\EIG = 0.78\;\mathrm{nats}$) attains the highest contour ($U = 0.0355\;\mathrm{nats/USD}$), outperforming higher-raw-EIG Long Reads ($1.32\;\mathrm{nats}$ at $\$145\;\mathrm{USD}$, $U = 0.0091\;\mathrm{nats/USD}$) and Deep Assembly ($0.92\;\mathrm{nats}$ at $\$620\;\mathrm{USD}$, $U = 0.0015\;\mathrm{nats/USD}$) in information gained per dollar.}
+  \label{fig:rmap-eig}
+\end{figure}
+
+\subsection{Computational Efficiency and the Local--Global Inference Boundary}
+\label{sec:efficiency}
+
+Scaling coupled structural and genealogical inference to large plant cohorts requires a sharp architectural boundary between embarrassingly parallel local computation and sparse global coupling, summarized in Table~\ref{tab:boundary} and depicted structurally across the four swimlane tiers of $\calG_{\mathrm{dep}}$ in Supplementary Figure~\ref{fig:supp-epoch-dag}.
+
+\begin{table}[htbp]
+\centering
+\caption{Computational boundary between local per-block operations and globally coupled structural/hierarchical inference across \suite{}.}
+\label{tab:boundary}
+\small
+\begin{tabularx}{\textwidth}{L{2.8cm} L{2.8cm} L{3.4cm} Y}
+\toprule
+\textbf{Computational Regime} & \textbf{Pipeline Stages} & \textbf{Coupling / Parallelism Unit} & \textbf{Dominant Complexity \& Invalidation Scope} \\
+\midrule
+\textbf{Streaming per-library} & Frozen-dictionary counting, residual capture, Tier~3 damage profiling & Independent per library $l$ & $O(N_{\mathrm{reads},l})$ time; memory bounded by static dictionary size. \\
+\addlinespace[0.4em]
+\textbf{Local per-block (embarrassingly parallel)} & Marker selection (\modgm{}), $\GL$ evaluation, local $\GP$ / PBWT indexing, within-block tree inference $\calT_\beta$ & Independent per colinear block $\beta \in \calB$ (after \modcbc{}) & Sharded across $P$ workers; invalidated only for $\beta \in \calB_{\mathrm{dirty}}$ via $\calG_{\mathrm{dep}}$ (Supplementary Figure~\ref{fig:supp-epoch-dag}). Block-cached PBWT indices persist across epochs. \\
+\addlinespace[0.4em]
+\textbf{Neighborhood-coupled} & Breakpoint-cluster event inference $\calE_c$, adjacency reconciliation, flanking suppression $\kappa(x)$ & Breakpoint cluster $c$ plus flanking windows ($\sim 3\ell_{\mathrm{out}}$) & Limited to incident blocks around $\calC_{\mathrm{dirty}}$; coarse-grained to $K_t$ arrangement classes prior to expansion. \\
+\addlinespace[0.4em]
+\textbf{Genome-wide coupled} & Long-range phasing across breakpoints, global rate-map hyperparameters, library nuisance parameters $(E_l, c_l, e_l, \phi_l)$ & Whole-chromosome or cohort-level summary statistics & Sparse updates triggered only when sufficient-statistic drift exceeds tolerance; $O(K_t^3 + K_t|\calH_{-i}|)$ per interval in \modls{}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Additional efficiency mechanisms operate within these boundaries:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Tier-aware error correction:} For Tier~1/2 libraries, $k$-mer error correction is restricted to edits landing on well-supported colored-graph $k$-mers, explicitly protecting alternative alleles of the same locus from cross-correction. Tier~3 libraries receive \emph{no} spectrum-based correction (which would erase genuine low-frequency variants); instead, post-mortem damage is modeled through $E_l$, and signatures whose alleles differ by $\mathrm{C}\!\leftrightarrow\!\mathrm{T}$ or $\mathrm{G}\!\leftrightarrow\!\mathrm{A}$ are flagged as damage-confounded (Figure~\ref{fig:graphmark}A).
+  \item \textbf{Lazy $k$-ladder and fragment-length capping:} Graph construction starts at an intermediate $k$ and escalates locally only in repeat-rich or unresolved components (Figure~\ref{fig:graphmark}B, left). Usable $k$ per library is capped by fragment length, and signature detectability $r_u$ explicitly includes the probability that an intact fragment spans the signature.
+  \item \textbf{Storage compaction:} Sample-major streaming writes are periodically compacted into block-major epoch partitions so per-block workers perform sequential columnar reads with minimal I/O amplification.
+\end{itemize}
+
+\subsection{Simulation and Identifiability Benchmark (\modsb{})}
+\label{sec:simbench}
+
+Using coalescent-with-recombination and explicit structural-event simulation coupled to \texttt{tskit}, \modsb{} generates ground-truth tree sequences, segment orders, copy-number and presence/absence matrices, adjacencies, rearrangements, and multi-tier assay data. The baseline scenario simulates a $\sim 1\,\mathrm{Mb}$, seven-segment chromosome carrying an inversion spanning $\mathrm{SEG}_2\text{--}\mathrm{SEG}_3$, a polymorphic insertion $\mathrm{SEG}_{\mathrm{ins}}$ (evaluated under both single-origin-plus-loss and recurrent-insertion regimes), and a reciprocal translocation (illustrated by a single realization in Figure~\ref{fig:flagship-arrg}). Stress regimes incorporate homoplasy/reversion, ancestral structural polymorphism with incomplete lineage sorting (ILS), heterokaryotype recombination suppression, homology uncertainty, and ancient-DNA damage.
+
+Evaluation is organized into five inference stages and four targeted robustness regimes:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Stages A--C (core inference):} Sequence inference conditional on true structure (Stage~A), decoupled structural reconstruction (Stage~B), and iterative coupled inference (Stage~C).
+  \item \textbf{Stage D (incremental correctness and cost):} Streams the cohort in $J$ batches, comparing dependency-driven incremental epochs against from-scratch rebuilds on tree-sequence Kendall--Colijn (KC) distance, $Z$ F1, adjacency F1, wall-clock runtime, peak resident memory, and marker-fingerprint stability.
+  \item \textbf{Stage E (bidirectional inference):} Masks or downsamples target individuals to $0.1\text{--}2\times$ coverage and Tier~4 assays, comparing flat, population, and ARRG priors on $\GL$/$\GP$ calibration, genotype concordance, $Z$ F1, and phase switch-error rate, paired with a no-LOO ablation to quantify self-priming.
+  \item \textbf{Robustness regimes R5--R8:} \textbf{R5 (panel mismatch)} tests unsampled lineages, admixed targets, and contaminated libraries to audit reliability-gate behavior; \textbf{R6 (map misspecification)} injects incorrect $r_0$, omitted $\kappa$, and global scale bias; \textbf{R7 (crosses and admixture)} simulates F2/RIL and admixed cohorts with karyotype heterozygotes to test identifiability of $r_0$ vs.\ $\kappa$; \textbf{R8 (heterochronous tips)} evaluates recovery of rearrangement event-time bounds from dated historic samples under realistic damage burdens.
+\end{itemize}
+
+% ==============================================================================
+\FloatBarrier
+\section{Implementation Status and Pre-Specified Benchmark Protocol}
+\label{sec:results}
+
+\subsection{Capability Readiness and Reproducibility}
+\label{sec:readiness}
+
+To prevent ambiguity between software engineering milestones and empirical validation, Table~\ref{tab:status} explicitly separates implemented features from proposed architectural extensions formalized in this whitepaper and unmeasured benchmark outcomes. Consistent with this convention, Figures~\ref{fig:concept-arch}--\ref{fig:rmap-eig} and Supplementary Figure~\ref{fig:supp-epoch-dag} serve exclusively as architectural schematics, exact numerical verifications of individual algorithms, and illustrative single-realization examples rather than multi-seed empirical benchmark results. All future empirical evaluations will execute under version-pinned workflows, deterministic schema validation (\texttt{arrg.validate()}), ZSTD-compressed Parquet persistence, and SQLite provenance tracking. \textbf{No accuracy or runtime number below should be interpreted as a measured result prior to completion of the archived benchmark runs.}
+
+\begin{table}[htbp]
+\centering
+\caption{Implementation readiness matrix across \suite{} components, distinguishing implemented and unit-tested modules from pending multi-seed empirical benchmark runs.}
+\label{tab:status}
+\small
+\begin{tabularx}{\textwidth}{L{3.2cm} L{2.8cm} Y}
+\toprule
+\textbf{Component / Capability} & \textbf{Status} & \textbf{Scope and Verification Basis} \\
+\midrule
+\modprep{} (ENA/SDL HTTP Range streaming, 5 auto-presets, PE merge, HiFi/ONT chimera split, native \texttt{mmap} Kraken~2 \texttt{.k2d}) & \textbf{Implemented \& Unit-Tested} & Validated against synthetic fixtures, real \texttt{k2\_viral\_20261022} (PhiX174, TMV), 15~GB \texttt{k2\_pluspfp\_16gb} (\texttt{/data2/db}), and live ENA metadata queries. \\
+\addlinespace[0.4em]
+\texttt{arrg-store} (SQLite WAL registry, Parquet ZSTD I/O, vendored C99 \texttt{tskit}/\texttt{kastore}, validator, PAF/AGP/VCF/GFA/PLINK2 exporters) & \textbf{Implemented \& Unit-Tested} & Deterministic schema validation, FK enforcement, strict entity separation, data-only $\GL$ checks, and round-trip \texttt{tskit} integrity verified on macOS and Linux x86\_64. \\
+\addlinespace[0.4em]
+\texttt{arrg-kmer}, \modcbc{}, \modgm{} (MPHF + organellar sidecar, knots, SFS-safe QC, DP blocks, CELF signatures, dual $\GL$, Tier~5 VCF/gVCF+BED) & \textbf{Implemented \& Unit-Tested} & Plain/gz/Zstd/stdin streaming, parallel mergeable scanner, snarl knot quarantine, lazy $k$-escalation, CELF vs.\ exact QIP gap, and Tier~5 strict flat-masking tests pass. \\
+\addlinespace[0.4em]
+\modpol{} ($1\dots M$ outgroup HKY85 ML + EM EB-SFS \& SV polarity) & \textbf{Implemented \& Unit-Tested} & Closed-form JC69/K80/HKY85 reversibility, ambiguity-bitmask pruning, WGD paralog rejection, and 1--4 outgroup recovery verified on synthetic benchmarks. \\
+\addlinespace[0.4em]
+\modls{}, \texttt{arrg-tree}, \texttt{arrg-reconcile}, \modrmap{}, \modep{} (lumpable CTMC, dual-decomp phasing, Dollo/BD, NCO HMM, SHA-256 DAG $\calG_{\mathrm{dep}}$, \texttt{AxisLedger}) & \textbf{Implemented \& Unit-Tested} & Verified against dense matrix exponential, brute-force FB/Viterbi, finite-difference HMM gradients, Schur-complement identifiability, and multi-batch fast/slow-lane DAG invalidation tests. \\
+\addlinespace[0.4em]
+\texttt{arrg-cli}, \texttt{arrg-prep} CLI, \texttt{arrg\_py} SDK, \modsb{} harness & \textbf{Implemented \& Unit-Tested} & End-to-end CLI tests (including Zstd + real \texttt{k2\_viral} ingest and \texttt{contam\_rate} propagation) and Python SDK/simulator tests pass on macOS and Linux. \\
+\addlinespace[0.4em]
+\modsb{} full multi-seed empirical benchmark (Stages A--E, Regimes R5--R8) & \textbf{Pre-Specified Protocol} & Harness and endpoint criteria defined prior to analysis (Table~\ref{tab:endpoints}); quantitative \texttt{[TBD]} entries await archived full multi-seed empirical runs. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Pre-Specified Benchmark Endpoints}
+\label{sec:endpoints}
+
+All future benchmark point estimates will be reported with replicate-level bootstrap confidence intervals (CIs), archiving exact random seeds, software commits, and held-out splits alongside every run. Calibration will be evaluated using proper scoring rules (Brier score, negative log-likelihood) and reliability diagrams rather than concordance alone. For incremental equivalence (Stage~D), equivalence tolerances will be pre-registered and evaluated via paired differences between incremental updates and clean from-scratch rebuilds rather than relying solely on nonsignificant hypothesis tests.
+
+\begin{table}[htbp]
+\centering
+\caption{Pre-specified quantitative endpoints for \modsb{} validation. Placeholders (\texttt{[TBD]}) mark metrics to be populated exclusively from archived multi-seed runs.}
+\label{tab:endpoints}
+\small
+\begin{tabularx}{\textwidth}{L{2.9cm} L{3.6cm} Y}
+\toprule
+\textbf{Experiment} & \textbf{Primary Metrics} & \textbf{Pre-Specified Target / Evaluation Criterion} \\
+\midrule
+\textbf{Stages A--C} (core inference) & Segment order/orientation accuracy, $Z$ F1, adjacency F1, event-history recovery & Stratified by event class (inversion, insertion, translocation) and stress regime (ILS, homoplasy, damage); coupled Stage~C compared against decoupled Stage~B. \\
+\addlinespace[0.4em]
+\textbf{Stage D} (incremental vs.\ rebuild) & Paired $\Delta$ KC distance, $\Delta Z$ F1, $\Delta$ adjacency F1, wall-clock cost, peak RSS, marker-fingerprint stability & Incremental updates within pre-registered equivalence tolerances of clean rebuilds (bootstrap CIs) at \texttt{[TBD]}\% of from-scratch compute cost. \\
+\addlinespace[0.4em]
+\textbf{Stage E} (bidirectional inference) & Proper scoring rules ($\GL$/$\GP$ calibration), genotype concordance, $Z$ F1, phase switch-error rate & ARRG priors improve calibration and concordance at depths $\le \texttt{[TBD]}\times$ over flat priors; LOO eliminates self-priming inflation observed in no-LOO ablation. \\
+\addlinespace[0.4em]
+\textbf{Phasing} (within Stage~E) & Overall and heterokaryotype switch-error rate & Switch-minimizing phasing achieves \texttt{[TBD]} overall and \texttt{[TBD]} in inversion heterokaryotypes, reported separately with and without read-backed linkage. \\
+\addlinespace[0.4em]
+\textbf{R5} (panel mismatch) & Gate sensitivity, fallback rate, conditional error & Reliability gate reverts out-of-panel, admixed, and contaminated targets to flat priors without inflating miscalibration. \\
+\addlinespace[0.4em]
+\textbf{R6--R7} (map identifiability) & Correlation, bias, and CI coverage for $r_0$ and $\kappa$ & Recovered $r_0$ and $\kappa$ achieve \texttt{[TBD]} correlation with ground truth; identifiability of scale vs.\ suppression reported separately. \\
+\addlinespace[0.4em]
+\textbf{R8} (heterochronous tips) & Empirical coverage and width of rearrangement event-time bounds & Stratified by specimen collection age $a_u$ and post-mortem damage burden. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==============================================================================
+\FloatBarrier
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Utility for Structurally Dynamic Plant Genomes}
+\label{sec:plants}
+
+Plant genomes combine pervasive transposable-element expansion, frequent chromosomal rearrangements, polyploidy and copy-number variation, damaged herbarium collections, and heterogeneous sequencing budgets spanning phased assemblies to skim WGS and targeted capture. Anchoring \suite{} on the separation of sequence ancestry from genome architecture through stable homologous segment identities allows Tier~1 phased assemblies to serve as high-confidence structural witnesses without forcing Tier~3 low-coverage or historic libraries into whole-genome preassembly or biased single-reference alignment (Figures~\ref{fig:concept-arch} and~\ref{fig:graphmark}A).
+
+Maintaining strict separation between biological individuals, technical samples, and libraries enables modern WGS, phased haplotypes, targeted capture panels, and damaged herbarium libraries to enter individual-level likelihood integration with calibrated assay-specific error and damage models. Likewise, separating evidence-only $\GL$ from prior-conditioned $\GP$ and derived hard calls (\texttt{GT}) preserves calibrated uncertainty across hemizygous, duplicated, and structurally heterozygous intervals.
+
+\subsection{Closing the Loop While Guarding Against Circularity}
+\label{sec:circularity}
+
+Bidirectional coupling between genotyping and genealogical--structural reconstruction introduces the hazard of confirmation bias: an erroneous structural call could produce a copying prior that reinforces itself in subsequent epochs. \suite{} constrains this failure mode through four interlocking controls (Figure~\ref{fig:arrgls}B): (i) leave-one-individual-out panels ($\calH_{-i}$), (ii) marker-emission-exclusive priors ($\pi_i^{\mathrm{ARRG}}$ conditioned on $D_{i,\setminus m}$), (iii) side-by-side retention of flat, population, and ARRG-derived posteriors alongside immutable $\GL$, and (iv) the quantitative reliability gate \eqref{eq:rel-gate} reverting poorly matched targets to flat priors. Residual risks---including unrepresentative reference panels, propagation of ARG topology error into structural calls, and recombination-map misspecification---are treated as measurable quantities audited directly by regimes R5--R6 rather than assumed away.
+
+\subsection{Posterior Entropy as a Unified Criterion for Experimental Design}
+\label{sec:eig}
+
+Retaining calibrated posteriors over segment presence/absence $Z_{i,s}$, copy number $C_{i,s}$, karyotype $G_i$, and breakpoint-cluster states $C_{\mathrm{bp}}$ across low-density individuals turns inference directly into a principled experimental-design engine. Let $\Theta_{\mathrm{struct}}$ denote the target structural state of interest (e.g., an individual's karyotype $G_i$, a set of uncertain presence/absence states $Z_i$, or a population breakpoint-cluster posterior) with current posterior Shannon entropy
+\begin{equation}
+  H(\Theta_{\mathrm{struct}} \mid D) \;=\; -\sum_{\theta} P(\Theta_{\mathrm{struct}} = \theta \mid D)\,\log P(\Theta_{\mathrm{struct}} = \theta \mid D).
+\end{equation}
+For any candidate individual $i$ and candidate sequencing assay $a \in \mathcal{A}_{\mathrm{assay}}$ (e.g., long-read assembly, $10\times$ short-read WGS, Hi-C, or targeted junction capture) with estimated marginal cost $c_a > 0$, we define the \textbf{Expected Information Gain (EIG) per unit cost} as the expected reduction in posterior entropy divided by assay cost:
+\begin{equation}
+  U(i, a) \;=\; \frac{\EIG(i, a)}{c_a} \;=\; \frac{1}{c_a}\!\left[ H(\Theta_{\mathrm{struct}} \mid D) \;-\; \E_{Y_{i,a} \sim P(\cdot \mid D)}\!\left[ H(\Theta_{\mathrm{struct}} \mid D, Y_{i,a}) \right] \right],
+  \label{eq:eig}
+\end{equation}
+where the predictive distribution $P(Y_{i,a} \mid D)$ integrates over the current ARRG posterior using \modgm{}'s assay-specific forward observation model (coverage, fragment length, junction detectability, and expected damage). Maximizing $U(i, a)$ jointly over $(i, a)$---visualized via iso-utility contours in Figure~\ref{fig:rmap-eig}B---unifies two experimental decisions under a single currency: \emph{which accession} $i$ most resolves structural or temporal ambiguity, and \emph{which assay} $a$ (e.g., long reads to span a repeat-flanked inversion breakpoint vs.\ inexpensive short-read resequencing or skim WGS on a dated herbarium specimen) delivers the highest entropy reduction per dollar.
+
+In parallel, heterochronous herbarium and archaeobotanical specimens constrain rearrangement event times: dated presence or absence provides direct minimum-age bounds on structural origins (Figure~\ref{fig:flagship-arrg}, Tracks~3 and~4B), provided event-time posteriors account for specimen age uncertainty, post-mortem damage, and the possibility of recurrent rearrangement or homoplasy.
+
+\subsection{Conceptual Extension of Existing Frameworks}
+\label{sec:extensions}
+
+In summary, \suite{} extends prior population-genomic and pangenomic frameworks along three complementary axes:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Beyond Reference-Bound ARGs:} By coupling \texttt{tskit} sequence genealogies to explicit segment copy-number, orientation, adjacency, and rearrangement tables around stable homologous segment identities, local genealogies gain variable leaf sets and structure-conditioned recombination rates.
+  \item \textbf{Beyond Raw Pangenome Bubbles:} Rather than equating raw graph bubbles or unitigs with evolutionary loci, \modcbc{} extracts quality-scored colinear blocks with explicit many-to-many PAF coordinate crosswalks, and \modgm{} selects scalable, non-redundant discriminating signatures across multi-$k$ graphs.
+  \item \textbf{Bridging Sequence Ancestry, Adjacency Evolution, and Experimental Design:} Combining \texttt{tskit} genealogical machinery with \texttt{DeCoSTAR}-inspired adjacency modeling, proper continuous-time haplotype copying, explicit recombination-map identifiability, and entropy-based sequencing prioritization establishes an auditable end-to-end foundation for studying the co-evolution of genome architecture and sequence ancestry.
+\end{enumerate}
+
+
+% ==============================================================================
+\FloatBarrier
+\appendix
+\clearpage
+
+\section{Exact Arrangement-Class Lumpable CTMC and Forward--Backward Inference}
+\label{app:lumpable-ctmc}
+
+This appendix proves the $O(K_t^3 \log(1 + \rho_t) + K_t N)$ complexity bound for the continuous-time haplotype-copying model in \modls{} (Section~\ref{sec:arrgls}; illustrated in Figure~\ref{fig:arrgls}A), derives a cancellation-free matrix exponential kernel, and details how a single forward--backward pass simultaneously produces emission-exclusive priors for \modgm{}, leave-one-marker-out predictive log-likelihoods for the reliability gate~\eqref{eq:rel-gate}, and class-stratified transition expectations for \modrmap{} (Section~\ref{sec:rmap}).
+
+\subsection{Block-Structured Generator and Invariant Subspace Decomposition}
+\label{app:ctmc-decomp}
+
+Fix a single homology-axis interval $\Delta_t = [x_t, x_{t+1})$ and suppress indices $i$ and $t$ where unambiguous. Let $\calH$ denote the active leave-one-individual-out haplotype panel of size $N = |\calH|$ with positive copying weights $\pi_k > 0$ ($\sum_{k \in \calH} \pi_k = 1$). Suppose $\calH$ partitions into $K \ll N$ populated local \textbf{arrangement classes} $\calC_1, \dots, \calC_K$ via class map $c : \calH \to \{1, \dots, K\}$, with class weights
+\begin{equation}
+  W_a \;=\; \sum_{k \in \calC_a} \pi_k \;>\; 0, \qquad \sum_{a=1}^{K} W_a \;=\; 1.
+  \label{eq:app-class-weights}
+\end{equation}
+Because the structure-conditioned genetic-distance increment $\Delta M(G_k, G_{k'})$ depends on $(G_k, G_{k'})$ solely through $(c(k), c(k'))$, the scaled switching rate satisfies $\omega(k \to k') = \bar{\omega}(a, b) \ge 0$ for $a = c(k)$ and $b = c(k')$ (without requiring symmetry). The interval-integrated generator $\tilde{Q} \in \mathbb{R}^{N \times N}$ in~\eqref{eq:ctmc-gen}--\eqref{eq:ctmc-trans} has entries
+\begin{equation}
+  \tilde{Q}(k, k') \;=\; \bar{\omega}\big(c(k), c(k')\big)\,\pi_{k'} \quad (k' \neq k), \qquad
+  \tilde{Q}(k, k) \;=\; -d_{c(k)} + \bar{\omega}\big(c(k), c(k)\big)\,\pi_k,
+  \label{eq:app-q-entries}
+\end{equation}
+where $d_a = \sum_{b=1}^{K} \bar{\omega}(a, b)\,W_b$ is the total potential jump rate out of class $a$.
+
+Define the indicator matrix $U \in \{0,1\}^{N \times K}$ with $U_{k,a} = \Ind[c(k)=a]$, the weighted indicator $V \in \mathbb{R}^{N \times K}$ with $V_{k,a} = \pi_k\,\Ind[c(k)=a]$, the class rate matrix $\Omega \in \mathbb{R}_{\ge 0}^{K \times K}$ with $\Omega_{a,b} = \bar{\omega}(a,b)$, and diagonal matrices $W = \diag(W_1, \dots, W_K)$, $D_K = \diag(d_1, \dots, d_K)$, and $D = \diag(d_{c(1)}, \dots, d_{c(N)})$. Equation~\eqref{eq:app-q-entries} then writes compactly as
+\begin{equation}
+  \tilde{Q} \;=\; -D + U \Omega V^\top.
+  \label{eq:app-q-lowrank}
+\end{equation}
+
+\begin{lemma}[Commutation and Projection Identities]
+\label{lem:app-proj}
+Let $\Pi = U W^{-1} V^\top$ and $\Pi^\perp = I_N - \Pi$. Because $V^\top U = W$, $D U = U D_K$, and $V^\top D = D_K V^\top$, the following identities hold:
+\begin{enumerate}[leftmargin=1.5em, label=(\roman*)]
+  \item $\Pi^2 = \Pi$, $(\Pi^\perp)^2 = \Pi^\perp$, and $\Pi\Pi^\perp = \Pi^\perp \Pi = 0$;
+  \item $D \Pi = U D_K W^{-1} V^\top = U W^{-1} D_K V^\top = \Pi D$, so $D$ commutes with both $\Pi$ and $\Pi^\perp$;
+  \item $U \Omega V^\top = \Pi (U \Omega V^\top) \Pi$, and hence $\Pi^\perp (U \Omega V^\top) = (U \Omega V^\top)\Pi^\perp = 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{theorem}[Exact Arrangement-Class Lumpable Matrix Exponential]
+\label{thm:app-expm}
+Define the $K \times K$ lumped macro-state generator $Q_K = -D_K + \Omega W$, its row-stochastic exponential $P_K = \exp(Q_K)$, and the nonnegative jump kernel $M_K = P_K - \exp(-D_K) \in \mathbb{R}_{\ge 0}^{K \times K}$. Then the exact transition matrix $P = \exp(\tilde{Q})$ is
+\begin{equation}
+  P \;=\; \exp(-D) \;+\; U M_K W^{-1} V^\top,
+  \label{eq:app-expm-mat}
+\end{equation}
+or entrywise, for $a = c(k)$ and $b = c(k')$:
+\begin{equation}
+  P(k, k') \;=\; e^{-d_a}\,\delta_{k, k'} \;+\; M_K(a, b)\,\frac{\pi_{k'}}{W_b}.
+  \label{eq:app-expm-entry}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Decompose $\tilde{Q} = X + Y$ on the complementary subspaces $\operatorname{Im}(\Pi^\perp)$ and $\operatorname{Im}(\Pi)$, where
+\[
+  X \;=\; -D \Pi^\perp, \qquad
+  Y \;=\; -D\Pi + U\Omega V^\top \;=\; U(-D_K + \Omega W) W^{-1} V^\top \;=\; U Q_K W^{-1} V^\top.
+\]
+By Lemma~\ref{lem:app-proj}, $XY = YX = 0$, so $\tilde{Q}^m = X^m + Y^m$ for all integers $m \ge 1$. Commutation of $D$ with $\Pi^\perp$ and $V^\top U = W$ yield by induction $X^m = (-D)^m \Pi^\perp$ and $Y^m = U Q_K^m W^{-1} V^\top$ for $m \ge 1$. Substituting into the exponential series $\exp(\tilde{Q}) = (\Pi^\perp + \Pi) + \sum_{m=1}^\infty \frac{1}{m!}(X^m + Y^m)$ with $\Pi = U I_K W^{-1} V^\top$ gives
+\[
+  \exp(\tilde{Q}) \;=\; \exp(-D)\Pi^\perp \;+\; U \exp(Q_K) W^{-1} V^\top.
+\]
+Replacing $\Pi^\perp = I_N - U W^{-1} V^\top$ and applying $\exp(-D) U = U \exp(-D_K)$ yields~\eqref{eq:app-expm-mat}.
+\end{proof}
+
+\paragraph{Verification and Probabilistic Interpretation.}
+For $b \neq a$, $(Q_K)_{a,b} = \bar{\omega}(a,b) W_b \ge 0$, and row sums satisfy $\sum_b (Q_K)_{a,b} = -d_a + \sum_b \bar{\omega}(a,b) W_b = 0$, so $P_K = \exp(Q_K)$ is strictly row-stochastic. Nonnegativity of $M_K$ follows directly: for $b \neq a$, $M_K(a,b) = P_K(a,b) \ge 0$; on the diagonal, $(Q_K)_{a,a} = -d_a + \bar{\omega}(a,a) W_a \ge -d_a$, implying $P_K(a,a) \ge \exp((Q_K)_{a,a}) \ge e^{-d_a}$. When $K = 1$, $W_1 = 1$, $d_1 = \omega$, $Q_K = [0]$, and $M_K = [1 - e^{-\omega}]$, recovering the classical Li--Stephens transition $P(k,k') = e^{-\omega}\delta_{k,k'} + (1 - e^{-\omega})\pi_{k'}$. Probabilistically, a lineage in $k \in \calC_a$ stays un-recombined with probability $e^{-d_a}$; conditional on recombining at least once, its class switches according to $M_K(a,b)$ and selects target haplotype $k' \in \calC_b$ with probability $\pi_{k'}/W_b$.
+
+\subsection{Cancellation-Free Computation of \texorpdfstring{$M_K$}{MK}}
+\label{app:cancel-free}
+
+On short genomic intervals ($d_a \ll 1$), both $P_K(a,a)$ and $e^{-d_a}$ approach $1$, so direct subtraction $M_K = \exp(Q_K) - \exp(-D_K)$ suffers catastrophic cancellation. We eliminate subtraction by pairing \textbf{uniformization} with \textbf{nonnegative scaling-and-squaring}:
+\begin{enumerate}[leftmargin=1.5em]
+  \item Let $\rho = \max_{1 \le a \le K} d_a$. Choose $m = \max(0, \lceil \log_2(2\rho) \rceil)$ and step $s = 2^{-m}$ so $\tilde{\rho} = s\rho \le \tfrac{1}{2}$.
+  \item Form nonnegative $K \times K$ matrices $C_{\mathrm{unif}} = I_K - \rho^{-1} D_K$ (diagonal), $A_{\mathrm{off}} = \rho^{-1}\Omega W$, and $B_{\mathrm{unif}} = C_{\mathrm{unif}} + A_{\mathrm{off}}$. Since $s Q_K = \tilde{\rho}(B_{\mathrm{unif}} - I_K)$ and $-s D_K = \tilde{\rho}(C_{\mathrm{unif}} - I_K)$,
+  \begin{equation}
+    M_K(s) \;=\; \exp(s Q_K) - \exp(-s D_K) \;=\; e^{-\tilde{\rho}} \sum_{r=1}^{\infty} \frac{\tilde{\rho}^r}{r!}\,\Delta_r,
+    \label{eq:app-unif-sum}
+  \end{equation}
+  where $\Delta_r = B_{\mathrm{unif}}^r - C_{\mathrm{unif}}^r \ge 0$ satisfies the subtraction-free recurrence
+  \begin{equation}
+    \Delta_1 \;=\; A_{\mathrm{off}}, \qquad
+    \Delta_r \;=\; \Delta_{r-1} B_{\mathrm{unif}} + C_{\mathrm{unif}}^{r-1} A_{\mathrm{off}} \quad (r \ge 2).
+    \label{eq:app-delta-rec}
+  \end{equation}
+  Because $\tilde{\rho} \le \tfrac{1}{2}$, truncating at $r \le 14$ achieves relative error below $10^{-16}$.
+  \item Setting $E(s) = \exp(-s D_K)$, apply the exact semigroup squaring identity $m$ times:
+  \begin{equation}
+    M_K(2\tau) \;=\; E(\tau) M_K(\tau) + M_K(\tau) E(\tau) + M_K(\tau)^2, \qquad E(2\tau) \;=\; E(\tau)^2.
+    \label{eq:app-squaring}
+  \end{equation}
+\end{enumerate}
+Every operation adds or multiplies nonnegative quantities, achieving full machine precision across all interval lengths in $O(K^3 \log(1 + \rho))$ time (Algorithm~\ref{alg:app-kernel}).
+
+\begin{algorithm}[htbp]
+\caption{\texttt{ComputeClassTransitionKernel}: Cancellation-Free $M_K$ via Uniformization and Squaring}
+\label{alg:app-kernel}
+\begin{algorithmic}[1]
+\Require Class rate matrix $\Omega \in \mathbb{R}_{\ge 0}^{K \times K}$; class weights $W \in \mathbb{R}_{>0}^{K}$; tolerance $\varepsilon = 10^{-15}$.
+\Ensure Diagonal retention vector $e_{\mathrm{diag}} = (\exp(-d_1), \dots, \exp(-d_K))$; jump kernel $M_K \in \mathbb{R}_{\ge 0}^{K \times K}$.
+\State $d_a \gets \sum_{b=1}^{K} \Omega_{a,b} W_b$ for $a = 1, \dots, K$; \quad $\rho \gets \max_a d_a$
+\If{$\rho = 0$} \Return $(\mathbf{1}_K,\, \mathbf{0}_{K \times K})$ \EndIf
+\State $m \gets \max(0,\, \lceil \log_2(2\rho) \rceil)$; \quad $s \gets 2^{-m}$; \quad $\tilde{\rho} \gets s\rho$
+\State $c_a \gets 1 - d_a/\rho$ for $a = 1, \dots, K$; \quad $A_{\mathrm{off}} \gets \rho^{-1}\Omega W$; \quad $B_{\mathrm{unif}} \gets \diag(c) + A_{\mathrm{off}}$
+\State $w \gets e^{-\tilde{\rho}}\tilde{\rho}$; \quad $w_{\mathrm{cum}} \gets e^{-\tilde{\rho}} + w$; \quad $\Delta \gets A_{\mathrm{off}}$; \quad $c_{\mathrm{pow}} \gets \mathbf{1}_K$; \quad $M \gets w\,\Delta$; \quad $r \gets 1$
+\While{$1 - w_{\mathrm{cum}} > \varepsilon$}
+  \State $r \gets r + 1$; \quad $c_{\mathrm{pow},a} \gets c_{\mathrm{pow},a}\, c_a$ for $a = 1, \dots, K$
+  \State $\Delta \gets \Delta B_{\mathrm{unif}} + \diag(c_{\mathrm{pow}}) A_{\mathrm{off}}$ \Comment{$O(K^3)$ nonnegative matmul}
+  \State $w \gets w\,(\tilde{\rho}/r)$; \quad $w_{\mathrm{cum}} \gets w_{\mathrm{cum}} + w$; \quad $M \gets M + w\,\Delta$
+\EndWhile
+\State $e_{\mathrm{diag},a} \gets \exp(-s d_a)$ for $a = 1, \dots, K$
+\For{$\mathrm{step} = 1, \dots, m$} \Comment{Nonnegative semigroup squaring}
+  \State $M \gets \diag(e_{\mathrm{diag}}) M + M \diag(e_{\mathrm{diag}}) + M^2$
+  \State $e_{\mathrm{diag},a} \gets e_{\mathrm{diag},a}^2$ for $a = 1, \dots, K$
+\EndFor
+\State \Return $(e_{\mathrm{diag}},\, M)$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Fast Forward--Backward Pass and Exact Coupling Statistics}
+\label{app:fb-pass}
+
+Let $e_t(k) = P(D_t \mid c_t = k)$ denote the emission likelihood at ordered homology-axis site $t \in \{1, \dots, L\}$, and let $(e_{\mathrm{diag}}^{(t)}, M_{K,t})$ be the kernel for interval $\Delta_t = [x_t, x_{t+1})$. Defining scaled forward--backward vectors $\alpha_t(k) = P(c_t = k \mid D_{1:t})$, $\tilde{\alpha}_t(k) = P(c_t = k \mid D_{1:t-1})$, and $\beta_t(k) = P(D_{t+1:L} \mid c_t = k)/P(D_{t+1:L} \mid D_{1:t})$, applying Theorem~\ref{thm:app-expm} reduces each transition to a gather--transform--scatter pass of cost $O(K_t^2 + N)$:
+\begin{align}
+  \text{Forward ($t \to t+1$):}\quad
+  A_t(a) &= \sum_{k \in \calC_a^{(t)}} \alpha_t(k), \quad
+  S_t(b) = \sum_{a=1}^{K_t} A_t(a)\, M_{K,t}(a,b), \nonumber \\
+  \tilde{\alpha}_{t+1}(k') &= e^{-d_{t,b}}\alpha_t(k') + \frac{\pi_{k'}}{W_b^{(t)}}\, S_t(b) \quad (k' \in \calC_b^{(t)}),
+  \label{eq:app-fwd} \\[0.5em]
+  \text{Backward ($t+1 \to t$):}\quad
+  \tilde{\beta}_{t+1}(k') &= e_{t+1}(k')\,\beta_{t+1}(k'), \quad
+  B_{t+1}(b) = \frac{1}{W_b^{(t)}} \sum_{k' \in \calC_b^{(t)}} \pi_{k'}\,\tilde{\beta}_{t+1}(k'), \nonumber \\
+  R_t(a) &= \sum_{b=1}^{K_t} M_{K,t}(a,b)\, B_{t+1}(b), \quad
+  \beta_t(k) = \frac{1}{z_{t+1}}\Big(e^{-d_{t,a}}\tilde{\beta}_{t+1}(k) + R_t(a)\Big) \quad (k \in \calC_a^{(t)}),
+  \label{eq:app-bwd}
+\end{align}
+where $z_t = \sum_{k=1}^{N} \tilde{\alpha}_t(k)\,e_t(k)$ is the forward normalizing constant.
+
+From a single forward--backward pass (Algorithm~\ref{alg:app-fb}), all three cross-module quantities follow directly without redundant computation:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Emission-exclusive prior for \modgm{}~\eqref{eq:excl-prior}:}
+  \begin{equation}
+    Z_t^{\setminus t} \;=\; \sum_{k=1}^{N} \tilde{\alpha}_t(k)\,\beta_t(k), \qquad
+    \gamma_t^{\setminus t}(k) \;=\; \frac{\tilde{\alpha}_t(k)\,\beta_t(k)}{Z_t^{\setminus t}}, \qquad
+    \pi_i^{\mathrm{ARRG}}(g_{i,t}) \;=\; \sum_{k=1}^{N} \gamma_t^{\setminus t}(k)\, P(g_{i,t} \mid c_t = k, \calA_{-i}).
+  \end{equation}
+  \item \textbf{Leave-one-marker-out predictive log-likelihood for the reliability gate~\eqref{eq:rel-gate}:}
+  \begin{equation}
+    \log P(D_t \mid D_{\setminus t}) \;=\; \log\!\left(\frac{\sum_{k=1}^{N} \tilde{\alpha}_t(k)\,e_t(k)\,\beta_t(k)}{Z_t^{\setminus t}}\right) \;=\; \log z_t - \log Z_t^{\setminus t}.
+  \end{equation}
+  \item \textbf{Class-level expected transition counts for \modrmap{}:}
+  \begin{equation}
+    \Xi_t^{\mathrm{stay}}(a) \;=\; \frac{e^{-d_{t,a}}}{z_{t+1}} \sum_{k \in \calC_a^{(t)}} \alpha_t(k)\,\tilde{\beta}_{t+1}(k), \qquad
+    \Xi_t^{\mathrm{jump}}(a, b) \;=\; \frac{1}{z_{t+1}}\, M_{K,t}(a,b)\, A_t(a)\, B_{t+1}(b),
+    \label{eq:app-xi}
+  \end{equation}
+  directly supplying class-stratified recombination expectations $\E[N_{\mathrm{rec}}(x, c)]$.
+\end{enumerate}
+
+\paragraph{Diploid ($p_i = 2$) Forward--Backward Extension.}
+Under the Kronecker transition $P_t^{(2)} = P_t \otimes P_t$ on state matrix $F_t \in \mathbb{R}^{N \times N}$, the update $\tilde{F}_{t+1} = P_t^\top F_t P_t$ factors into two sequential applications of the 1D operator~\eqref{eq:app-fwd} (first columnwise on $F_t$, then rowwise on $P_t^\top F_t$), lowering per-interval cost from $O(N^4)$ (naive) or $O(N^3)$ (dense $P_t$) to $O(K_t^2 N + N^2)$.
+
+\begin{algorithm}[htbp]
+\caption{\texttt{LumpableForwardBackward}: Haploid $O(K^3 + K N)$ Forward--Backward Pass in \modls{}}
+\label{alg:app-fb}
+\begin{algorithmic}[1]
+\Require Emissions $e_{1:L, 1:N}$; weights $\pi_{1:N}$; interval class maps $c_{1:L-1, 1:N}$; rate matrices $\{\Omega_t\}_{t=1}^{L-1}$.
+\Ensure Exclusive posteriors $\gamma^{\setminus t}_{1:L, 1:N}$; gate LOO log-likelihoods $\mathrm{loo\_ll}_{1:L}$; class jumps $\{\Xi^{\mathrm{jump}}_t\}_{t=1}^{L-1}$.
+\For{$t = 1, \dots, L-1$} \Comment{Precompute kernels via Algorithm~\ref{alg:app-kernel}}
+  \State $W_{t,a} \gets \sum_{k : c_{t,k} = a} \pi_k$ for $a = 1, \dots, K_t$
+  \State $(e_{\mathrm{diag}}^{(t)}, M_{K,t}) \gets \texttt{ComputeClassTransitionKernel}(\Omega_t, W_t)$
+\EndFor
+\State $\tilde{\alpha}_{1, 1:N} \gets \pi_{1:N}$ \Comment{Forward pass}
+\For{$t = 1, \dots, L$}
+  \State $z_t \gets \sum_{k=1}^{N} \tilde{\alpha}_{t,k}\, e_{t,k}$; \quad $\alpha_{t,k} \gets (\tilde{\alpha}_{t,k}\, e_{t,k})/z_t$ for $k = 1, \dots, N$
+  \If{$t < L$}
+    \State $A_{t,a} \gets \sum_{k : c_{t,k} = a} \alpha_{t,k}$ for $a = 1, \dots, K_t$; \quad $S \gets A_t^\top M_{K,t}$
+    \State $\tilde{\alpha}_{t+1, k} \gets e_{\mathrm{diag}, c_{t,k}}^{(t)}\, \alpha_{t,k} + (\pi_k / W_{t, c_{t,k}})\, S_{c_{t,k}}$ for $k = 1, \dots, N$
+  \EndIf
+\EndFor
+\State $\beta_{1:N} \gets \mathbf{1}_N$ \Comment{Backward pass + coupling outputs}
+\For{$t = L, L-1, \dots, 1$}
+  \State $Z^{\setminus t} \gets \sum_{k=1}^{N} \tilde{\alpha}_{t,k}\,\beta_k$; \quad $\gamma^{\setminus t}_{t,k} \gets (\tilde{\alpha}_{t,k}\,\beta_k)/Z^{\setminus t}$; \quad $\mathrm{loo\_ll}_t \gets \log z_t - \log Z^{\setminus t}$
+  \If{$t > 1$}
+    \State $\tilde{\beta}_k \gets e_{t,k}\,\beta_k$ for $k = 1, \dots, N$
+    \State $B_b \gets W_{t-1,b}^{-1} \sum_{k : c_{t-1,k}=b} \pi_k\,\tilde{\beta}_k$ for $b = 1, \dots, K_{t-1}$; \quad $R \gets M_{K,t-1} B$
+    \State $\Xi^{\mathrm{jump}}_{t-1}(a,b) \gets z_t^{-1}\, M_{K,t-1}(a,b)\, A_{t-1,a}\, B_b$ for $a,b = 1, \dots, K_{t-1}$
+    \State $\beta_k \gets z_t^{-1}\big(e_{\mathrm{diag}, c_{t-1,k}}^{(t-1)}\,\tilde{\beta}_k + R_{c_{t-1,k}}\big)$ for $k = 1, \dots, N$
+  \EndIf
+\EndFor
+\State \Return $(\gamma^{\setminus t},\, \mathrm{loo\_ll},\, \Xi^{\mathrm{jump}})$
+\end{algorithmic}
+\end{algorithm}
+
+% ==============================================================================
+\section{Fast Diploid Viterbi Phasing with Read-Backed Cis/Trans Factors}
+\label{app:diploid-viterbi}
+
+This appendix derives the max-product (Viterbi) counterpart to Appendix~\ref{app:lumpable-ctmc} for unphased diploid individuals ($p_i = 2$) in \modls{}, achieving exact $O(K_t^2 N + N^2)$ per-interval phasing and integrating both adjacent and long-range read-backed linkage (long reads, linked reads, and Hi-C contacts; Figure~\ref{fig:arrgls}C).
+
+\subsection{Exact 1D Max-Plus Operator Under Arbitrary Subset Masking}
+\label{app:maxplus-1d}
+
+In the log semiring $(\mathbb{R} \cup \{-\infty\}, \max, +)$ on interval $\Delta_t$, precompute from Theorem~\ref{thm:app-expm}:
+\begin{equation}
+  \ell_{\mathrm{stay}}(k) \;=\; \log P(k,k) \;=\; \logaddexp\!\left(-d_{c(k)},\; \log M_K(c(k), c(k)) + \tilde{\pi}(k)\right),
+\end{equation}
+\begin{equation}
+  \ell_{\mathrm{jump}}(a, b) \;=\; \log M_K(a, b), \qquad
+  \tilde{\pi}(k') \;=\; \log\frac{\pi_{k'}}{W_{c(k')}},
+\end{equation}
+with $\log 0 \equiv -\infty$ whenever structural incompatibility enforces $M_K(a,b) = 0$.
+
+\begin{theorem}[Exact Masked 1D Max-Plus Transition]
+\label{thm:app-maxplus}
+For any log-score vector $v \in (\mathbb{R} \cup \{-\infty\})^N$ (including subset-masked slices where $v(k) = -\infty$ outside an active set $\mathcal{M} \subseteq \calH$), let $u(k') = \max_{k \in \calH}\,[v(k) + \log P(k, k')]$. Define class maxima
+\begin{align}
+  A(a) &= \max_{k \in \calC_a} v(k), &
+  \hat{k}(a) &= \argmax_{k \in \calC_a} v(k), \\
+  S(b) &= \max_{a \in \{1,\dots,K\}} \big[A(a) + \ell_{\mathrm{jump}}(a,b)\big], &
+  \hat{a}(b) &= \argmax_{a \in \{1,\dots,K\}} \big[A(a) + \ell_{\mathrm{jump}}(a,b)\big].
+\end{align}
+Then for every $k' \in \calC_b$,
+\begin{equation}
+  u(k') \;=\; \max\!\Big\{\, v(k') + \ell_{\mathrm{stay}}(k'),\;\; S(b) + \tilde{\pi}(k') \,\Big\},
+  \label{eq:app-maxplus}
+\end{equation}
+with exact maximizing predecessor $k^\star(k') = k'$ if $v(k') + \ell_{\mathrm{stay}}(k') \ge S(b) + \tilde{\pi}(k')$, and $k^\star(k') = \hat{k}(\hat{a}(b))$ otherwise.
+\end{theorem}
+
+\begin{proof}
+Let $R(k')$ be the right-hand side of~\eqref{eq:app-maxplus}. For every $k \neq k'$ ($a = c(k)$), $v(k) + \log P(k,k') = v(k) + \ell_{\mathrm{jump}}(a,b) + \tilde{\pi}(k') \le A(a) + \ell_{\mathrm{jump}}(a,b) + \tilde{\pi}(k') \le S(b) + \tilde{\pi}(k') \le R(k')$, while $k = k'$ attains the stay branch; hence $u(k') \le R(k')$. Conversely, the stay branch is attained at $k = k'$. For the jump branch, let $k^\star = \hat{k}(\hat{a}(b))$. If $k^\star \neq k'$, then $S(b) + \tilde{\pi}(k') = v(k^\star) + \log P(k^\star, k') \le u(k')$. If $k^\star = k'$ (forcing $\hat{a}(b) = b$) and $v(k') > -\infty$, positivity of $e^{-d_b}$ guarantees
+\[
+  \ell_{\mathrm{jump}}(b,b) + \tilde{\pi}(k') \;=\; \log\!\left(M_K(b,b)\frac{\pi_{k'}}{W_b}\right) \;<\; \log\!\left(e^{-d_b} + M_K(b,b)\frac{\pi_{k'}}{W_b}\right) \;=\; \ell_{\mathrm{stay}}(k'),
+\]
+so the stay branch strictly dominates the $k^\star = k'$ self-jump term. If $v(k') = -\infty$, any finite jump branch necessarily originates from $k^\star \neq k'$. Thus $R(k') = u(k')$ without tracking second-best states within any class.
+\end{proof}
+
+Each call to Theorem~\ref{thm:app-maxplus} runs in $O(K^2 + N)$ time (Algorithm~\ref{alg:app-maxplus1d}).
+
+\begin{algorithm}[htbp]
+\caption{\texttt{MaxPlus1D}: Exact $O(K^2 + N)$ Masked 1D Max-Plus Operator}
+\label{alg:app-maxplus1d}
+\begin{algorithmic}[1]
+\Require Log-score vector $v_{1:N}$; active index subset $\mathcal{M} \subseteq \{1,\dots,N\}$; class map $c_{1:N}$; kernel logs $(\ell_{\mathrm{stay}}, \ell_{\mathrm{jump}}, \tilde{\pi})$.
+\Ensure Output scores $u_{1:N}$ and maximizing predecessors $\mathrm{bp}_{1:N}$.
+\State $A_{1:K} \gets -\infty$; \quad $\hat{k}_{1:K} \gets -1$
+\For{$k \in \mathcal{M}$} \Comment{Gather class maxima: $O(|\mathcal{M}|)$}
+  \State $a \gets c_k$; \quad \textbf{if} $v_k > A_a$ \textbf{then} $A_a \gets v_k$; $\hat{k}_a \gets k$
+\EndFor
+\State $S_{1:K} \gets -\infty$; \quad $\hat{a}_{1:K} \gets -1$
+\For{$a = 1, \dots, K$ \textbf{with} $A_a > -\infty$} \Comment{Class-to-class jump maxima: $O(K^2)$}
+  \For{$b = 1, \dots, K$}
+    \If{$A_a + \ell_{\mathrm{jump}}(a,b) > S_b$} $S_b \gets A_a + \ell_{\mathrm{jump}}(a,b)$; $\hat{a}_b \gets a$ \EndIf
+  \EndFor
+\EndFor
+\For{$k' = 1, \dots, N$} \Comment{Scatter to all targets: $O(N)$}
+  \State $b \gets c_{k'}$; \quad $v_{\mathrm{stay}} \gets (v_{k'} + \ell_{\mathrm{stay}}(k'))$ if $k' \in \mathcal{M}$ else $-\infty$; \quad $v_{\mathrm{jump}} \gets S_b + \tilde{\pi}(k')$
+  \If{$v_{\mathrm{stay}} = -\infty$ \textbf{and} $v_{\mathrm{jump}} = -\infty$} $u_{k'} \gets -\infty$; $\mathrm{bp}_{k'} \gets -1$
+  \ElsIf{$v_{\mathrm{stay}} \ge v_{\mathrm{jump}}$} $u_{k'} \gets v_{\mathrm{stay}}$; $\mathrm{bp}_{k'} \gets k'$
+  \Else{} $u_{k'} \gets v_{\mathrm{jump}}$; $\mathrm{bp}_{k'} \gets \hat{k}_{\hat{a}_b}$
+  \EndIf
+\EndFor
+\State \Return $(u,\, \mathrm{bp})$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Factored Diploid Viterbi Recursion and Memory Checkpointing}
+\label{app:diploid-factored}
+
+For an ordered diploid copying pair $c_t = (k_1, k_2) \in \calH \times \calH$, let $\delta_t(k_1, k_2) = \tilde{\delta}_t(k_1, k_2) + \log e_t(k_1, k_2)$ be the Viterbi log-score after site-$t$ emissions, where $e_t(k_1, k_2) = \sum_{g} \exp(\ell_{i,t}(g))\, P(g \mid c_t = (k_1, k_2), \calA_{-i})$. Because $\max$ distributes over addition, the Kronecker transition $\log P_t^{(2)}((k_1,k_2) \to (k_1', k_2')) = \log P_t(k_1, k_1') + \log P_t(k_2, k_2')$ factors into two sequential applications of Algorithm~\ref{alg:app-maxplus1d}:
+\begin{equation}
+  \tilde{\delta}_{t+1}(k_1', k_2') \;=\; \max_{k_2 \in \calH}\Bigg[\, \underbrace{\max_{k_1 \in \calH}\Big(\delta_t(k_1, k_2) + \log P_t(k_1, k_1')\Big)}_{H(k_1', k_2)} \;+\; \log P_t(k_2, k_2') \,\Bigg].
+  \label{eq:app-dip-factor}
+\end{equation}
+Sweep~1 applies \texttt{MaxPlus1D} columnwise over $k_1$ for each $k_2 = 1, \dots, N$, storing $H(\cdot, k_2)$ and predecessor table $p_1(\cdot, k_2)$. Sweep~2 applies \texttt{MaxPlus1D} rowwise over $k_2$ for each $k_1' = 1, \dots, N$, producing $\tilde{\delta}_{t+1}(k_1', \cdot)$ and $p_2(k_1', \cdot)$. The exact joint predecessor of $(k_1', k_2')$ composes as
+\begin{equation}
+  k_2^\star \;=\; p_2(k_1', k_2'), \qquad k_1^\star \;=\; p_1(k_1', k_2^\star).
+\end{equation}
+Each interval requires $2N$ calls to \texttt{MaxPlus1D}, costing $O(K_t^2 N + N^2)$. Global haplotype-label symmetry $(k_1, k_2) \leftrightarrow (k_2, k_1)$ is broken once at the first informative heterozygous site $t_0$ by masking $a_{t_0}(k_1) > a_{t_0}(k_2)$. Storing $\delta_t$ checkpoints every $B = \lceil \sqrt{L} \rceil$ sites and replaying blocks during traceback reduces peak memory from $O(L N^2)$ to $O(\sqrt{L}\,N^2)$ at at most $2\times$ runtime overhead.
+
+\subsection{Read-Backed Cis/Trans Factor Formulation}
+\label{app:read-factors}
+
+Let $a_u(k) \in A_u$ be the allele (or structural junction/orientation state) carried by panel haplotype $k$ at site $u$ ($m_u = |A_u|$; typically $m_u = 2$ for biallelic sites), and let $g_u(k_1, k_2) = (a_u(k_1), a_u(k_2)) \in A_u^2$. Consider a physical linkage molecule $r \in \mathcal{R}_{u,v}$ (long read, paired-end/mate-pair, linked-read barcode, or Hi-C contact) yielding observations $(o_{r,u}, o_{r,v})$ at sites $u < v$. Let $\tilde{P}_r(o_{r,u} \mid x)$ denote the single-site read likelihood convolving library error/damage $(e_r, E_r)$ from \modgm{} with the coalescent allele-mismatch rate, and let $\epsilon_{\mathrm{trans}}(r) \in [0, \tfrac{1}{2})$ be the assay- and distance-dependent chimera or inter-homolog trans-contact probability. Conditional on ordered allele pairs $g_u = (x_1, x_2)$ and $g_v = (y_1, y_2)$:
+\begin{align}
+  L_r(g_u, g_v) \;=\;& \frac{1 - \epsilon_{\mathrm{trans}}(r)}{2}\Big[\tilde{P}_r(o_{r,u}\!\mid\! x_1)\tilde{P}_r(o_{r,v}\!\mid\! y_1) + \tilde{P}_r(o_{r,u}\!\mid\! x_2)\tilde{P}_r(o_{r,v}\!\mid\! y_2)\Big] \nonumber \\
+  &+\; \frac{\epsilon_{\mathrm{trans}}(r)}{2}\Big[\tilde{P}_r(o_{r,u}\!\mid\! x_1)\tilde{P}_r(o_{r,v}\!\mid\! y_2) + \tilde{P}_r(o_{r,u}\!\mid\! x_2)\tilde{P}_r(o_{r,v}\!\mid\! y_1)\Big].
+  \label{eq:app-read-lik}
+\end{align}
+Summing over all molecules spanning $(u, v)$ defines the pairwise cis/trans factor
+\begin{equation}
+  \psi_{u,v}\big(g_u(k_1, k_2),\, g_v(k_1', k_2')\big) \;=\; \sum_{r \in \mathcal{R}_{u,v}} \log L_r\big(g_u(k_1, k_2),\, g_v(k_1', k_2')\big).
+  \label{eq:app-psi}
+\end{equation}
+Crucially, $\psi_{u,v}$ depends on the $N^2$ copying states exclusively through the low-dimensional allele pairs $(g_u, g_v) \in A_u^2 \times A_v^2$. For biallelic heterozygous sites with phase spin $\phi_u(x_1, x_2) = x_2 - x_1 \in \{-1, 0, +1\}$, $\psi_{u,v}(g_u, g_v) = \tfrac{1}{2} w_{u,v}\,\phi_u(g_u)\,\phi_v(g_v) + \mathrm{const}$, where $w_{u,v} = \sum_{r \in \mathcal{R}_{u,v}} \log[L_r(\mathrm{cis})/L_r(\mathrm{trans})]$.
+
+\subsection{Integrating Adjacent and Long-Range Linkage Factors}
+\label{app:dual-decomp}
+
+Partition linkage edges into adjacent edges $\calE_{\mathrm{adj}} = \{(t, t+1)\}$ and long-range edges $\calE_{\mathrm{long}} = \{(u, v) : v > u + 1\}$. The full MAP diploid phasing objective is
+\begin{equation}
+  \max_{c_{1:L}} \;\;
+  \underbrace{\sum_{t=1}^{L} \log e_t(c_t) + \sum_{t=1}^{L-1}\Big[\log P_t^{(2)}(c_t, c_{t+1}) + \psi_{t,t+1}\big(g_t(c_t), g_{t+1}(c_{t+1})\big)\Big]}_{f_{\mathrm{HMM}}(c_{1:L})}
+  \;+\;
+  \underbrace{\sum_{(u,v) \in \calE_{\mathrm{long}}} \psi_{u,v}\big(g_u(c_u), g_v(c_v)\big)}_{f_{\mathrm{long}}(g_{1:L})}.
+  \label{eq:app-full-map}
+\end{equation}
+
+\paragraph{Exact Adjacent Integration.}
+On any interval $(t, t+1) \in \calE_{\mathrm{adj}}$, partition $\calH = \bigsqcup_{x \in A_t} \calH_x$ where $\calH_x = \{k \in \calH : a_t(k) = x\}$. Conditioning on $g_t = (x_1, x_2) \in A_t^2$ preserves the Cartesian product $\calH_{x_1} \times \calH_{x_2}$:
+\begin{equation}
+  \tilde{\delta}_{t+1}(k_1', k_2') \;=\; \max_{(x_1, x_2) \in A_t^2}\!\left[\, \psi_{t,t+1}\big((x_1, x_2), g_{t+1}(k_1', k_2')\big) + \max_{\substack{k_1 \in \calH_{x_1} \\ k_2 \in \calH_{x_2}}}\Big(\delta_t(k_1, k_2) + \log P_t(k_1, k_1') + \log P_t(k_2, k_2')\Big) \right].
+\end{equation}
+Because fixing $k_2$ in Sweep~1 already fixes $x_2 = a_t(k_2)$, Sweep~1 runs once per $(x_1, k_2)$ pair in $O(m_t(K_t^2 N + N^2))$ time, and Sweep~2 masks $k_2 \in \calH_{x_2}$ per $(x_1, x_2)$ while folding in $\psi_{t,t+1}$ on the fly in $O(m_t^2(K_t^2 N + N^2))$ time (Algorithm~\ref{alg:app-dip-step}). For biallelic markers ($m_t = 2$), exact $O(K_t^2 N + N^2)$ complexity is preserved.
+
+\begin{algorithm}[htbp]
+\caption{\texttt{DiploidViterbiStep}: Exact $O(m_t^2 (K_t^2 N + N^2))$ Diploid Transition with Adjacent Cis/Trans Factor}
+\label{alg:app-dip-step}
+\begin{algorithmic}[1]
+\Require Score matrix $\delta_t \in \mathbb{R}^{N \times N}$; interval-$t$ kernel parameters; allele partitions $\{\calH_x\}_{x \in A_t}$; next-site allele map $a_{t+1}$; adjacent factor $\psi_{\mathrm{adj}}$ (or $\varnothing$).
+\Ensure Pre-emission scores $\tilde{\delta}_{t+1} \in \mathbb{R}^{N \times N}$; joint backpointers $(\mathrm{bp}_{k_1}, \mathrm{bp}_{k_2})$.
+\If{$\psi_{\mathrm{adj}} = \varnothing$} \Comment{Unmasked fast pass: $O(K_t^2 N + N^2)$}
+  \For{$k_2 = 1, \dots, N$} $(H_{1:N, k_2},\, p_{1, 1:N, k_2}) \gets \texttt{MaxPlus1D}(\delta_{t, 1:N, k_2},\, \calH, \dots)$ \EndFor
+  \For{$k_1' = 1, \dots, N$}
+    \State $(\tilde{\delta}_{t+1, k_1', 1:N},\, p_{2,\mathrm{row}}) \gets \texttt{MaxPlus1D}(H_{k_1', 1:N},\, \calH, \dots)$
+    \State $\mathrm{bp}_{k_2}(k_1', k_2') \gets p_{2,\mathrm{row}}(k_2')$; \quad $\mathrm{bp}_{k_1}(k_1', k_2') \gets p_1(k_1',\, p_{2,\mathrm{row}}(k_2'))$ for $k_2' = 1, \dots, N$
+  \EndFor
+  \State \Return $(\tilde{\delta}_{t+1},\, \mathrm{bp}_{k_1},\, \mathrm{bp}_{k_2})$
+\EndIf
+\State $\tilde{\delta}_{t+1} \gets -\infty$; \quad $\mathrm{bp}_{k_1}, \mathrm{bp}_{k_2} \gets -1$ \Comment{Allele-masked pass: $O(m_t^2(K_t^2 N + N^2))$}
+\For{$x_1 \in A_t$ \textbf{and} $k_2 = 1, \dots, N$} \Comment{Sweep 1}
+  \State $(H^{(x_1)}_{1:N, k_2},\, p_1^{(x_1)}(\cdot, k_2)) \gets \texttt{MaxPlus1D}(\delta_{t, 1:N, k_2},\, \calH_{x_1}, \dots)$
+\EndFor
+\For{$x_1 \in A_t$, $x_2 \in A_t$, \textbf{and} $k_1' = 1, \dots, N$} \Comment{Sweep 2}
+  \State $y_1 \gets a_{t+1}(k_1')$; \quad $(u_{\mathrm{row}},\, p_{2,\mathrm{row}}) \gets \texttt{MaxPlus1D}(H^{(x_1)}_{k_1', 1:N},\, \calH_{x_2}, \dots)$
+  \For{$k_2' = 1, \dots, N$ \textbf{with} $u_{\mathrm{row}}(k_2') > -\infty$}
+    \State $\mathrm{val} \gets u_{\mathrm{row}}(k_2') + \psi_{\mathrm{adj}}((x_1, x_2), (y_1, a_{t+1}(k_2')))$
+    \If{$\mathrm{val} > \tilde{\delta}_{t+1}(k_1', k_2')$}
+      \State $k_2^\star \gets p_{2,\mathrm{row}}(k_2')$; \quad $\tilde{\delta}_{t+1}(k_1', k_2') \gets \mathrm{val}$; \quad $\mathrm{bp}_{k_2}(k_1', k_2') \gets k_2^\star$; \quad $\mathrm{bp}_{k_1}(k_1', k_2') \gets p_1^{(x_1)}(k_1', k_2^\star)$
+    \EndIf
+  \EndFor
+\EndFor
+\State \Return $(\tilde{\delta}_{t+1},\, \mathrm{bp}_{k_1},\, \mathrm{bp}_{k_2})$
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Long-Range Integration via Lagrangian Dual Decomposition.}
+Let $V_{\mathrm{long}}$ be the subset of sites incident to $\calE_{\mathrm{long}}$. Introducing auxiliary allele-pair variables $y_t \in A_t^2$ with consensus constraints $\Ind[g_t(c_t) = g] = \Ind[y_t = g]$ ($\forall t \in V_{\mathrm{long}},\, g \in A_t^2$) and Lagrange multipliers $\lambda_t(g) \in \mathbb{R}$ yields the convex dual upper bound (Figure~\ref{fig:arrgls}C)
+\begin{equation}
+  L(\lambda) \;=\;
+  \underbrace{\max_{c_{1:L}} \left[ f_{\mathrm{HMM}}(c_{1:L}) - \sum_{t \in V_{\mathrm{long}}} \lambda_t\big(g_t(c_t)\big) \right]}_{\text{Subproblem 1: Exact } O(L(K^2 N + N^2)) \text{ Diploid Viterbi}}
+  \;+\;
+  \underbrace{\max_{y} \left[ \sum_{(u,v) \in \calE_{\mathrm{long}}} \psi_{u,v}(y_u, y_v) + \sum_{t \in V_{\mathrm{long}}} \lambda_t(y_t) \right]}_{\text{Subproblem 2: Panel-Independent Phase Graph}}.
+  \label{eq:app-dual}
+\end{equation}
+Subproblem~1 shifts unary log-emissions by $-\lambda_t(g_t(k_1, k_2))$ and is solved exactly via Algorithm~\ref{alg:app-dip-step}. Subproblem~2 is completely independent of $(N, K)$ and decomposes across connected components of $(V_{\mathrm{long}}, \calE_{\mathrm{long}})$ (solved via bounded-treewidth DP on long-read spans and TRW-S or max-product BP on cyclic Hi-C blocks). Updating $\lambda$ via Polyak-step subgradient descent (Algorithm~\ref{alg:app-dual}) yields a certified global optimum whenever $g_t(c_t^{(r)}) = y_t^{(r)}$ for all $t \in V_{\mathrm{long}}$ ($\text{gap} = 0$), and an explicit optimality gap $L_{\mathrm{best}} - P_{\mathrm{best}}$ otherwise.
+
+\begin{algorithm}[htbp]
+\caption{\texttt{DualDecompositionDiploidPhasing}: Exact/Certified Diploid Phasing with Long-Range Linkage}
+\label{alg:app-dual}
+\begin{algorithmic}[1]
+\Require Unary log-emissions $\log e_{1:L}$; interval kernels; adjacent factors $\psi_{\mathrm{adj}}$; long-range graph $(V_{\mathrm{long}}, \calE_{\mathrm{long}}, \psi_{\mathrm{long}})$; iteration cap $R_{\max}$.
+\Ensure Diploid copying path $c_{\mathrm{best}, 1:L}$ and optimality gap certificate $\mathrm{gap} \ge 0$.
+\State $\lambda_t(g) \gets 0$ for all $t \in V_{\mathrm{long}},\, g \in A_t^2$; \quad $P_{\mathrm{best}} \gets -\infty$; \quad $L_{\mathrm{best}} \gets +\infty$
+\For{$r = 1, \dots, R_{\max}$}
+  \State $\log \tilde{e}_t(k_1, k_2) \gets \log e_t(k_1, k_2) - \Ind[t \in V_{\mathrm{long}}]\,\lambda_t(g_t(k_1, k_2))$
+  \State $(c^{(r)}, v_{\mathrm{HMM}}) \gets \texttt{RunDiploidViterbi}(\log \tilde{e},\, \text{kernels},\, \psi_{\mathrm{adj}})$ \Comment{Uses Algorithm~\ref{alg:app-dip-step}}
+  \State $(y^{(r)}, v_{\mathrm{long}}) \gets \texttt{SolvePhaseGraph}(V_{\mathrm{long}},\, \calE_{\mathrm{long}},\, \psi_{\mathrm{long}},\, \text{unary}=+\lambda)$
+  \State $L_{\mathrm{curr}} \gets v_{\mathrm{HMM}} + v_{\mathrm{long}}$; \quad $L_{\mathrm{best}} \gets \min(L_{\mathrm{best}}, L_{\mathrm{curr}})$
+  \State $P_{\mathrm{curr}} \gets f_{\mathrm{HMM}}(c^{(r)}) + f_{\mathrm{long}}(g(c^{(r)}))$
+  \If{$P_{\mathrm{curr}} > P_{\mathrm{best}}$} $P_{\mathrm{best}} \gets P_{\mathrm{curr}}$; \quad $c_{\mathrm{best}} \gets c^{(r)}$ \EndIf
+  \State $\mathcal{D} \gets \{t \in V_{\mathrm{long}} : g_t(c_t^{(r)}) \neq y_t^{(r)}\}$
+  \If{$\mathcal{D} = \varnothing$} \Return $(c_{\mathrm{best}},\, 0)$ \Comment{Exact global MAP certificate} \EndIf
+  \State $\eta_r \gets \gamma_r \max(0,\, L_{\mathrm{curr}} - P_{\mathrm{best}}) / (2|\mathcal{D}|)$ \Comment{Polyak step size, $\gamma_r \in (0, 2)$}
+  \For{$t \in \mathcal{D}$}
+    \State $\lambda_t(g_t(c_t^{(r)})) \gets \lambda_t(g_t(c_t^{(r)})) + \eta_r$; \quad $\lambda_t(y_t^{(r)}) \gets \lambda_t(y_t^{(r)}) - \eta_r$
+  \EndFor
+\EndFor
+\State \Return $(c_{\mathrm{best}},\, L_{\mathrm{best}} - P_{\mathrm{best}})$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Unified Complexity and Memory Summary}
+\label{app:complexity}
+
+Table~\ref{tab:app-complexity} summarizes time complexity, peak memory, and exactness guarantees across all inference modes in \modls{} for $N = |\calH|$ active panel haplotypes (or $N_{\mathrm{act}} \ll |\calH|$ after per-block PBWT state pruning), $K_t$ local arrangement classes on interval $\Delta_t$, allele cardinality $m_t = |A_t|$ on adjacent read-linked intervals, and $R_{\mathrm{DD}}$ dual-decomposition iterations ($R_{\mathrm{DD}} = 1$ without long-range linkage).
+
+\begin{table}[htbp]
+\centering
+\caption{Per-interval computational complexity, peak memory (with $\sqrt{L}$ Viterbi checkpointing), and optimality guarantees across \modls{} inference algorithms.}
+\label{tab:app-complexity}
+\small
+\begin{tabularx}{\textwidth}{L{3.5cm} L{3.6cm} L{2.6cm} Y}
+\toprule
+\textbf{Inference Mode} & \textbf{Per-Interval Time} & \textbf{Peak Memory} & \textbf{Optimality / Precision} \\
+\midrule
+Naive dense CTMC ($p=1$) & $O(N^3)$ expm; $O(N^2)$ FB & $O(N^2)$ & Standard floating-point expm \\
+\addlinespace[0.35em]
+Lumpable CTMC FB ($p=1$, Alg.~\ref{alg:app-kernel}--\ref{alg:app-fb}) & $O\big(K_t^3 \log(1+\rho_t) + K_t^2 + N\big)$ & $O(K_t^2 + N)$ & Exact; cancellation-free across all $d_a$ \\
+\addlinespace[0.35em]
+Lumpable Kronecker FB ($p=2$) & $O\big(K_t^3 \log(1+\rho_t) + K_t^2 N + N^2\big)$ & $O(K_t^2 + N^2)$ & Exact diploid posteriors \\
+\addlinespace[0.35em]
+Diploid Viterbi, unmasked ($p=2$, Alg.~\ref{alg:app-dip-step}) & $O\big(K_t^3 \log(1+\rho_t) + K_t^2 N + N^2\big)$ & $O(\sqrt{L}\,N^2)$ & Exact global MAP path \\
+\addlinespace[0.35em]
++ Adjacent cis/trans factors (Alg.~\ref{alg:app-dip-step}) & $O\big(m_t^2 (K_t^2 N + N^2)\big)$ & $O(\sqrt{L}\,N^2 + m_t N^2)$ & Exact global MAP ($m_t = 2$ biallelic) \\
+\addlinespace[0.35em]
++ Long-range cis/trans factors (Alg.~\ref{alg:app-dual}) & $O\big(R_{\mathrm{DD}} (K_t^2 N + N^2)\big) + T_{\mathrm{graph}}(|\calE_{\mathrm{long}}|)$ & $O(\sqrt{L}\,N^2 + |V_{\mathrm{long}}| m^2)$ & Certified exact at $\mathrm{gap}=0$; explicit gap bound otherwise \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==============================================================================
+\FloatBarrier
+\clearpage
+\section{Supplementary Figures}
+\label{app:supp-figs}
+
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theHfigure}{S\arabic{figure}}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth,height=0.58\textheight,keepaspectratio]{figS01_epoch_dag.pdf}
+  \caption{\textbf{Content-addressed dependency directed acyclic graph ($\calG_{\mathrm{dep}}$) and Table~\ref{tab:boundary} parallelism tiers (architectural schematic).}
+  Triggered by slow-lane admission in the Figure~\ref{fig:epoch-gate} leave-one-individual-out (LOO) gate (either excess novelty mass $\nu > \tau_\nu$ or a structural junction contradiction), epoch updating propagates incrementally through $\calG_{\mathrm{dep}}$ across four Table~\ref{tab:boundary} parallelism tiers spanning five colinear blocks ($\beta_1 \dots \beta_5$) and two breakpoint clusters ($c_1, c_2$). Each node records a 12-character truncated Secure Hash Algorithm 256-bit (SHA-256) digest of its inputs and parameters (\texttt{sha256\_curr} vs.\ \texttt{sha256\_prev}). In Tier~1 (Streaming Per-Library; $O(N_{\mathrm{reads},l})$ runtime using a static frozen dictionary), a novel variant in block $\beta_2$ invalidates only Residual Assembly (\texttt{4bc66f6a4247} $\to$ \texttt{cf1483ac690c}) and its local compacted colored de Bruijn graph (cDBG) component (\texttt{00dc604aa564} $\to$ \texttt{fc4bdea7af2d}; crimson \texttt{DIRTY} badges). In Tier~2 (Embarrassingly Parallel Per-Block across $P$ workers), invalidation is confined to the dirty block set $\calB_{\mathrm{dirty}} = \{\beta_2\}$: Block $\beta_2$ (\texttt{4626910c0399} $\to$ \texttt{8b7542bcbe44}) and Marker $m_2^*$ (\texttt{66783488bfd3} $\to$ \texttt{1ff232f3c607}) become dirty and force downstream recomputation (amber \texttt{RECOMPUTED} badges) of genotype likelihood $\GL(\beta_2)$ (\texttt{ee254f5bbb76} $\to$ \texttt{22a2aa8b9b07}) and genotype posterior with local tree $\GP / \calT(\beta_2)$ (\texttt{d4e460db1ce2} $\to$ \texttt{8d7ba9e2972b}). Unaffected blocks $\beta_1$ and $\beta_3 \dots \beta_5$---together with their positional Burrows--Wheeler transform (PBWT) indices, markers, $\GL$s, and $\GP / \calT$ artifacts---achieve exact SHA-256 cache hits (\texttt{sha256\_curr = sha256\_prev}; slate \texttt{CACHED} badges). In Tier~3 (Neighborhood-Coupled), recomputation propagates only to incident breakpoint cluster $c_1$ within its $\pm 3\ell_{\mathrm{out}}$ flanking window (\texttt{09a2b2224c9f} $\to$ \texttt{c68f15acd367}), reading $\GP / \calT(\beta_1)$ via a cached edge while leaving cluster $c_2$ (\texttt{443db2f4f643}) untouched. In Tier~4 (Sparse Global), global recombination rate map (\modrmap{}) and nuisance hyperparameters (\texttt{e5a2ed8eea56}) evaluate sufficient-statistic drift from $c_1$; because drift remains below tolerance (\texttt{tol}), global updates are skipped and the cached SHA-256 digest is preserved.}
+  \label{fig:supp-epoch-dag}
+\end{figure}
+
+\end{document}

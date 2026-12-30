@@ -1,0 +1,1404 @@
+{
+  "project": "arrg-suite-figures",
+  "generated_at": "2026-12-02T22:41:56.730981+00:00",
+  "target_width_mm": 180.0,
+  "png_dpi": 300,
+  "colors": {
+    "standard": "#1B4F72",
+    "standard_mid": "#2E86C1",
+    "standard_fill": "#D6EAF8",
+    "inverted": "#D95F02",
+    "inverted_mid": "#E67E22",
+    "inverted_fill": "#FDEBD0",
+    "insertion": "#1B9E77",
+    "insertion_fill": "#D1F2EB",
+    "dirty_damage": "#C0392B",
+    "dirty_damage_fill": "#FADBD8",
+    "cached_neutral": "#7F8C8D",
+    "cached_light": "#95A5A6",
+    "cached_fill": "#EAECEE",
+    "accent_purple": "#6C3483",
+    "accent_purple_fill": "#EBDEF0",
+    "ink": "#1C2833",
+    "ink_muted": "#566573",
+    "grid": "#E5E8E8",
+    "white": "#FFFFFF",
+    "amber_warn": "#B7791F",
+    "amber_warn_fill": "#FEF3C7"
+  },
+  "config_files": [
+    {
+      "path": "config/palette.json",
+      "name": "palette.json",
+      "size_bytes": 4398,
+      "sha256": "1ffd6517185c71488ba6ecd0873919ed0457bfcee4a1ef814dc1877b74cd9b14"
+    },
+    {
+      "path": "config/style_arrg.py",
+      "name": "style_arrg.py",
+      "size_bytes": 8387,
+      "sha256": "e97f88f0b14f69ca716a9dd38ce2bd8984db54aeafc679369f8053234a93afc7"
+    },
+    {
+      "path": "config/theme_arrg.R",
+      "name": "theme_arrg.R",
+      "size_bytes": 4895,
+      "sha256": "8ef059dc8c8134054100d3b533f143ddc7e99b2fd8d98eb90d93dd6494c298d3"
+    }
+  ],
+  "figures": [
+    {
+      "id": "fig01",
+      "slug": "fig01_concept_architecture",
+      "number": 1,
+      "display_label": "Fig. 1",
+      "is_supplementary": false,
+      "section": "Sec. 1 & 2.1",
+      "claim_status": "Architectural / Conceptual Schematic",
+      "title": "Two-Layer ARRG Concept & Modular Suite Architecture",
+      "active_iteration": "v1_graphviz_hybrid",
+      "status": "reviewing",
+      "notes": "panel A looks great. try panel B in a horizontal configuration in the v1 hybrid panel. ",
+      "iterations": [
+        {
+          "id": "v1_graphviz_hybrid",
+          "label": "v1 graphviz hybrid",
+          "files": {
+            "pdf": {
+              "path": "iterations/fig01_concept_architecture/v1_graphviz_hybrid/fig01_concept_architecture.pdf",
+              "name": "fig01_concept_architecture.pdf",
+              "size_bytes": 210629,
+              "sha256": "a58598d438e18e5acea6ffc7229b7a6ca37c8ad13615b7422c6b6998101f03d4"
+            },
+            "svg": {
+              "path": "iterations/fig01_concept_architecture/v1_graphviz_hybrid/fig01_concept_architecture.svg",
+              "name": "fig01_concept_architecture.svg",
+              "size_bytes": 57386,
+              "sha256": "200dde8b3be7d11a0a1d93b77aecf798e75c9946f2bac1f2b128cd8309e1670f"
+            },
+            "png": {
+              "path": "iterations/fig01_concept_architecture/v1_graphviz_hybrid/fig01_concept_architecture.png",
+              "name": "fig01_concept_architecture.png",
+              "size_bytes": 632114,
+              "sha256": "ce792782333f68ed284a8b85fc27cc79bb54ac752eb8410538d6488a78692d64"
+            },
+            "txt": {
+              "path": "iterations/fig01_concept_architecture/v1_graphviz_hybrid/fig01_concept_architecture.txt",
+              "name": "fig01_concept_architecture.txt",
+              "size_bytes": 2641,
+              "sha256": "ac0900c18da9403b31ed0b114e5cdbdce6331ed5a86126fccf3b9e539a9e6f6a"
+            }
+          },
+          "caption": "Figure 1 (v1 Graphviz and R hybrid rendering). Conceptual and architectural schematic separating sequence ancestry from genome architecture across the arrg-suite pipeline. (A) Side-by-side comparison on a four-segment genomic slice (SEG_1, SEG_2, SEG_3, and SEG_ins). A conventional linear-reference ancestral recombination graph (ARG) projects all haplotypes onto a single collinear coordinate axis; consequently, an inverted karyotype (SEG_3- followed by SEG_2-) breaks collinearity via clipped or discordant split alignments, creating artifactual breakpoints and coordinate collisions in the inferred local trees, while an unplaced insertion (SEG_ins) induces spurious missing-data branches (?). By contrast, the two-layer Ancestral Recombination and Rearrangement Graph (ARRG) decouples Layer 1 sequence ancestry\u2014represented as tree sequence toolkit (tskit) local trees along a split-only homology axis anchored by immutable stable unique identifier (UID; stable_uid) keys\u2014from Layer 2 genome architecture, which tracks oriented segment chevrons, breakpoint-resolved head/tail adjacencies (including the tail-tail inversion junction), a branch-placed inversion event, and explicit presence/absence variation (PAV) indicator states (Z = 1 present versus Z = 0 absent) on T_ins. (B) Horizontal two-row arrg-suite dataflow architecture. A Structured Query Language (SQLite) provenance database routes individuals (annotated with taxon and sampling date a_u) through samples (tissue and karyotype) to libraries across Assay Tiers 1-4: Tier 1 phased assemblies (T1) and Tier 2 modern whole-genome sequencing (WGS; T2) feed the upper spine comprising graphmark (multi-k compacted colored de Bruijn graph, cDBG, construction and Cost-Effective Lazy Forward, CELF, signature selection), cbc (colinear block constructor with split-only UIDs), arrg (coupled tskit ARG and adjacency graph), and epoch (content-hash directed acyclic graph, DAG, fast/slow lane scheduling). Tier 3 historic/herbarium reads (T3) and Tier 4 targeted or restriction-site-associated DNA sequencing (RADseq; T4) stream into an immutable, data-only genotype likelihood (GL) store parameterized by per-read damage likelihood E_l. Separating immutable GL evidence from the swappable genotype posterior (GP) prior layer (flat uniform [Flat], population panel [Pop], or ARRG-derived) prevents circular prior reinforcement while coupling arrg with arrg-ls (lumpable continuous-time Markov chain, CTMC, phasing with leave-one-out, LOO, reliability gating), rmap (structure-conditioned recombination map r_0(x)kappa(x)), and sim-bench (seven-segment simulation ground truth)."
+        },
+        {
+          "id": "v2_tikz_schematic",
+          "label": "v2 tikz schematic",
+          "files": {
+            "pdf": {
+              "path": "iterations/fig01_concept_architecture/v2_tikz_schematic/fig01_concept_architecture.pdf",
+              "name": "fig01_concept_architecture.pdf",
+              "size_bytes": 115524,
+              "sha256": "2e855ec203a55c8cf37453d9f94e0b807c480018c2f45f62df9bac92c1975f5f"
+            },
+            "svg": {
+              "path": "iterations/fig01_concept_architecture/v2_tikz_schematic/fig01_concept_architecture.svg",
+              "name": "fig01_concept_architecture.svg",
+              "size_bytes": 269904,
+              "sha256": "ee5fefe6d0f7253236d77838e6bd9a7736c097601343a966de1ab488992240b7"
+            },
+            "png": {
+              "path": "iterations/fig01_concept_architecture/v2_tikz_schematic/fig01_concept_architecture.png",
+              "name": "fig01_concept_architecture.png",
+              "size_bytes": 769794,
+              "sha256": "7d1a93351567ab7e14565ed35a816b6889e10b0ff083436e3ebf35bbac9471e3"
+            },
+            "txt": {
+              "path": "iterations/fig01_concept_architecture/v2_tikz_schematic/fig01_concept_architecture.txt",
+              "name": "fig01_concept_architecture.txt",
+              "size_bytes": 2636,
+              "sha256": "0a659c525e73b8653722be03a7ef05bf2a09d5ef088609f9dd3beb0262a19bc4"
+            }
+          },
+          "caption": "Figure 1 (v2 Standalone TikZ rendering). Conceptual and architectural schematic separating sequence ancestry from genome architecture across the arrg-suite pipeline. (A) Side-by-side contrast on a four-segment genomic slice (SEG_1, SEG_2, SEG_3, and SEG_ins). A conventional linear-reference ancestral recombination graph (ARG) forces all haplotypes onto a single collinear coordinate axis; consequently, an inverted karyotype (SEG_3- followed by SEG_2-) breaks collinearity via clipped or discordant split alignments, creating artifactual breakpoints and coordinate collisions in the inferred local trees, while an unplaced insertion (SEG_ins) induces spurious missing-data branches (?). By contrast, the two-layer Ancestral Recombination and Rearrangement Graph (ARRG) decouples Layer 1 sequence ancestry\u2014represented as tree sequence toolkit (tskit) local trees along a split-only homology axis anchored by vertical dashed stable unique identifier (UID; stable_uid) keys\u2014from Layer 2 genome architecture, which encodes oriented segment chevrons, breakpoint-resolved head/tail adjacencies (including the tail-tail inversion junction), a branch-placed rearrangement star, and explicit presence/absence variation (PAV) indicator states (Z = 1 present versus Z = 0 absent) on T_ins. (B) Modular arrg-suite dataflow architecture. A Structured Query Language (SQLite) provenance database routes individuals (with taxon and sampling date a_u) through samples (tissue and karyotype) to libraries stratified across Assay Tiers 1-4: Tier 1 phased assemblies (T1) and Tier 2 modern whole-genome sequencing (WGS; T2) enter core modules\u2014graphmark (multi-k compacted colored de Bruijn graph, cDBG, construction and Cost-Effective Lazy Forward, CELF, signature selection), cbc (colinear block constructor with split-only UIDs), and arrg (coupled tskit ARG and adjacency graph validated against sim-bench seven-segment ground truth)\u2014while Tier 3 historic/herbarium reads (T3) and Tier 4 targeted or restriction-site-associated DNA sequencing (RADseq; T4) stream into an immutable, data-only genotype likelihood (GL) store parameterized by per-read damage likelihood E_l. Enforcing a strict boundary between immutable GL evidence and the swappable genotype posterior (GP) prior layer (flat uniform, population panel, or ARRG-derived prior) prevents circular prior reinforcement across coupling modules epoch (content-hash directed acyclic graph, DAG, fast/slow lane), rmap (structure-conditioned recombination map r_0(x)kappa(x)), and arrg-ls (lumpable continuous-time Markov chain, CTMC, phasing with leave-one-out, LOO, reliability gating)."
+        }
+      ],
+      "suite_files": {
+        "pdf": {
+          "path": "suite/fig01_concept_architecture.pdf",
+          "name": "fig01_concept_architecture.pdf",
+          "size_bytes": 210629,
+          "sha256": "a58598d438e18e5acea6ffc7229b7a6ca37c8ad13615b7422c6b6998101f03d4"
+        },
+        "svg": {
+          "path": "suite/fig01_concept_architecture.svg",
+          "name": "fig01_concept_architecture.svg",
+          "size_bytes": 57386,
+          "sha256": "200dde8b3be7d11a0a1d93b77aecf798e75c9946f2bac1f2b128cd8309e1670f"
+        },
+        "png": {
+          "path": "suite/fig01_concept_architecture.png",
+          "name": "fig01_concept_architecture.png",
+          "size_bytes": 632114,
+          "sha256": "ce792782333f68ed284a8b85fc27cc79bb54ac752eb8410538d6488a78692d64"
+        },
+        "txt": {
+          "path": "suite/fig01_concept_architecture.txt",
+          "name": "fig01_concept_architecture.txt",
+          "size_bytes": 2641,
+          "sha256": "ac0900c18da9403b31ed0b114e5cdbdce6331ed5a86126fccf3b9e539a9e6f6a"
+        }
+      },
+      "artifacts": {
+        "scripts": [
+          {
+            "path": "scripts/00_generate_synthetic_data.py",
+            "name": "00_generate_synthetic_data.py",
+            "size_bytes": 44344,
+            "sha256": "e2e61678ec7668ab8eab5ea506d1aa342b8f60b171e95a06733b828b9646f453"
+          },
+          {
+            "path": "scripts/fig01_v1_compose.py",
+            "name": "fig01_v1_compose.py",
+            "size_bytes": 12832,
+            "sha256": "5863884924a08ae79594a14e075a704762c9d81100493f197ec217b29a2ee4c7"
+          },
+          {
+            "path": "scripts/fig01_v1_graphviz_r.R",
+            "name": "fig01_v1_graphviz_r.R",
+            "size_bytes": 15630,
+            "sha256": "eddd58726a2fc84f7c7f151b04a77f1beb33190015aa92cde6f06fc9c6bcbb81"
+          },
+          {
+            "path": "scripts/fig01_v2_tikz.py",
+            "name": "fig01_v2_tikz.py",
+            "size_bytes": 26897,
+            "sha256": "8490231d7bfa77cf468bdf3f33f9d8cdcd3ca57f6115dfd2db265ec69d8e1a23"
+          }
+        ],
+        "data": [
+          {
+            "path": "data/fig01_concept/fig01_meta.json",
+            "name": "fig01_meta.json",
+            "size_bytes": 822,
+            "sha256": "c1a51b8c41e64821a2dd7b0ae26a94873ceaf9fb3e9cfecd2d648777762ec05c"
+          },
+          {
+            "path": "data/shared_simbench_7seg/adjacencies.csv",
+            "name": "adjacencies.csv",
+            "size_bytes": 423,
+            "sha256": "5b0b0c8ed255142b50b2cf2b37ee8cf8b91aafe7eb5e2386a342317366df057e"
+          },
+          {
+            "path": "data/shared_simbench_7seg/event_posteriors.csv",
+            "name": "event_posteriors.csv",
+            "size_bytes": 17891,
+            "sha256": "1cd84e2684d9ca764aa52f65249b3397fbdebc7c2af2a55b448aaaef22faa832"
+          },
+          {
+            "path": "data/shared_simbench_7seg/local_trees_edges.csv",
+            "name": "local_trees_edges.csv",
+            "size_bytes": 2431,
+            "sha256": "d9a42b2db0e5235ea09854fab7143a47eb4d960331b299ee32652649824227bc"
+          },
+          {
+            "path": "data/shared_simbench_7seg/local_trees_nodes.csv",
+            "name": "local_trees_nodes.csv",
+            "size_bytes": 5385,
+            "sha256": "53e9a4cc0805661502a1ab855f010a85d035170bd97417a2552d7dc8ba4601f2"
+          },
+          {
+            "path": "data/shared_simbench_7seg/rate_map.csv",
+            "name": "rate_map.csv",
+            "size_bytes": 29633,
+            "sha256": "f7d606e2d748b9c9b147ed6f9e4b17f1622633fab1fa717437ca98b59fe11566"
+          },
+          {
+            "path": "data/shared_simbench_7seg/rearrangements.csv",
+            "name": "rearrangements.csv",
+            "size_bytes": 383,
+            "sha256": "d4c118935a145f74f1c5c7fc3a52bf0ebed67277c64be6ebd6841d73f5b30a15"
+          },
+          {
+            "path": "data/shared_simbench_7seg/segment_ancestry.csv",
+            "name": "segment_ancestry.csv",
+            "size_bytes": 283,
+            "sha256": "537c19345c2b8e368e0215027bb998f6b058f67b4bd7e5983845c9d6bad27ca2"
+          },
+          {
+            "path": "data/shared_simbench_7seg/segment_states.csv",
+            "name": "segment_states.csv",
+            "size_bytes": 3064,
+            "sha256": "39081ec047105fe6c612d5876f5661c66b06b413980105921d8318465ad76045"
+          },
+          {
+            "path": "data/shared_simbench_7seg/segments.csv",
+            "name": "segments.csv",
+            "size_bytes": 703,
+            "sha256": "3031346de662f2d0decea348ed929274570a675e1ef3f1ad7d5035157ce7d1c7"
+          },
+          {
+            "path": "data/shared_simbench_7seg/simbench_7seg.trees",
+            "name": "simbench_7seg.trees",
+            "size_bytes": 11100,
+            "sha256": "f2c46a31090e70b85850cd863e50c12e1e216ac4848286dcac35bfe4567fc8b4"
+          }
+        ],
+        "intermediate": [
+          {
+            "path": "intermediate/fig01/fig01_v2.aux",
+            "name": "fig01_v2.aux",
+            "size_bytes": 32,
+            "sha256": "fbabe80c887f95a1ede6847f22dd91b380bda9d17ae8bfaa72e1741b16aa41e9"
+          },
+          {
+            "path": "intermediate/fig01/fig01_v2.dvi",
+            "name": "fig01_v2.dvi",
+            "size_bytes": 93456,
+            "sha256": "fbdf1f612a52851192b8bc1da1a188d6f394438c093bc3572304cba86dc904d2"
+          },
+          {
+            "path": "intermediate/fig01/fig01_v2.log",
+            "name": "fig01_v2.log",
+            "size_bytes": 28721,
+            "sha256": "58d834b1c6f2e14dd64f404d6b05cc86fcb9445c0bccf7c1faed5d2f8a441257"
+          },
+          {
+            "path": "intermediate/fig01/fig01_v2.pdf",
+            "name": "fig01_v2.pdf",
+            "size_bytes": 115524,
+            "sha256": "2e855ec203a55c8cf37453d9f94e0b807c480018c2f45f62df9bac92c1975f5f"
+          },
+          {
+            "path": "intermediate/fig01/fig01_v2.tex",
+            "name": "fig01_v2.tex",
+            "size_bytes": 21677,
+            "sha256": "3063efda6b0aa428cba3ce5af13a85bd6eb59c294877723a7c714bbc220cb81b"
+          },
+          {
+            "path": "intermediate/fig01/fig01_v2_svg.aux",
+            "name": "fig01_v2_svg.aux",
+            "size_bytes": 32,
+            "sha256": "fbabe80c887f95a1ede6847f22dd91b380bda9d17ae8bfaa72e1741b16aa41e9"
+          },
+          {
+            "path": "intermediate/fig01/fig01_v2_svg.dvi",
+            "name": "fig01_v2_svg.dvi",
+            "size_bytes": 101900,
+            "sha256": "0b6e61856db56b19da513bb709eb68914ab1109d0cd8e492f7a6e50d7aa1647f"
+          },
+          {
+            "path": "intermediate/fig01/fig01_v2_svg.log",
+            "name": "fig01_v2_svg.log",
+            "size_bytes": 26865,
+            "sha256": "533a3dcdc1f91a7a53c57f6d496409180cf556844047566cef57f5e522f125d4"
+          },
+          {
+            "path": "intermediate/fig01/fig01_v2_svg.tex",
+            "name": "fig01_v2_svg.tex",
+            "size_bytes": 21685,
+            "sha256": "edb1cc175952fdbe92e4cc48f052a4a654bdf55d9c12bfbb16d44f81983e904f"
+          },
+          {
+            "path": "intermediate/fig01/panel_a.svg",
+            "name": "panel_a.svg",
+            "size_bytes": 30102,
+            "sha256": "7837b162128d4dfb066ecea506c33eb8b17d1947c0da941b4c4f0be5c685e9d2"
+          },
+          {
+            "path": "intermediate/fig01/panel_b.gv",
+            "name": "panel_b.gv",
+            "size_bytes": 6784,
+            "sha256": "4a1549817cd1e726dfc159a24dbe475c0aece48f2444aae4d20b6b36bc1c29bc"
+          },
+          {
+            "path": "intermediate/fig01/panel_b.svg",
+            "name": "panel_b.svg",
+            "size_bytes": 26724,
+            "sha256": "d95466bd0d3682f8e1aaee191618320025aa584ade078eeb66ae59d112673a50"
+          },
+          {
+            "path": "intermediate/fig01/rsvg_check.png",
+            "name": "rsvg_check.png",
+            "size_bytes": 353602,
+            "sha256": "1e352007d530f1536d381e9172e84925dc02ed1ebfece3b2128031e23fd20dea"
+          },
+          {
+            "path": "intermediate/fig01/test_dvi.svg",
+            "name": "test_dvi.svg",
+            "size_bytes": 215278,
+            "sha256": "05e734e4dceab83de9ca07dab2dc64285615718849a3ab7c61d1641ff25e13f7"
+          },
+          {
+            "path": "intermediate/fig01/test_dvi_rsvg.png",
+            "name": "test_dvi_rsvg.png",
+            "size_bytes": 37532,
+            "sha256": "c069a07b96ba3225a10aa6f623230b2d23141889ea8799b999da081235d0072f"
+          },
+          {
+            "path": "intermediate/fig01/test_dvisvgm_native.png",
+            "name": "test_dvisvgm_native.png",
+            "size_bytes": 353602,
+            "sha256": "1e352007d530f1536d381e9172e84925dc02ed1ebfece3b2128031e23fd20dea"
+          },
+          {
+            "path": "intermediate/fig01/test_dvisvgm_native.svg",
+            "name": "test_dvisvgm_native.svg",
+            "size_bytes": 267314,
+            "sha256": "d346292a571c21276d03df8cadf14917233d65c95eb5a9bdaa8cb5d6f2a202b4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fig02",
+      "slug": "fig02_graphmark",
+      "number": 2,
+      "display_label": "Fig. 2",
+      "is_supplementary": false,
+      "section": "Sec. 2.2 & Alg. 1",
+      "claim_status": "Methodological Schematic & Algorithmic Trace",
+      "title": "Multi-k cDBG Color Assignment & Two-Stage CELF Signature Selection",
+      "active_iteration": "v2_r_unified",
+      "status": "reviewing",
+      "notes": "v2 looks better.",
+      "iterations": [
+        {
+          "id": "v1_graphviz_r",
+          "label": "v1 graphviz r",
+          "files": {
+            "pdf": {
+              "path": "iterations/fig02_graphmark/v1_graphviz_r/fig02_graphmark.pdf",
+              "name": "fig02_graphmark.pdf",
+              "size_bytes": 244718,
+              "sha256": "647443c1d172220af72939f02308daaa9d97777f8d6a0759c17da6136cdfa372"
+            },
+            "svg": {
+              "path": "iterations/fig02_graphmark/v1_graphviz_r/fig02_graphmark.svg",
+              "name": "fig02_graphmark.svg",
+              "size_bytes": 88979,
+              "sha256": "98303e161518fe8623ca6e23dd937f589467b225161e33a0232fc5fe638a889f"
+            },
+            "png": {
+              "path": "iterations/fig02_graphmark/v1_graphviz_r/fig02_graphmark.png",
+              "name": "fig02_graphmark.png",
+              "size_bytes": 628177,
+              "sha256": "f86f616283fa46df03420265ce5f1be55e5ee0ca922f8764fd3c226de5dd94d8"
+            },
+            "txt": {
+              "path": "iterations/fig02_graphmark/v1_graphviz_r/fig02_graphmark.txt",
+              "name": "fig02_graphmark.txt",
+              "size_bytes": 2337,
+              "sha256": "41e12f48d87b5d1fcee5a5170288fb91c86d180fce009b56f6b50cceeffc9fc0"
+            }
+          },
+          "caption": "Figure 2 (v1 Graphviz and R hybrid rendering). Methodological schematic and algorithmic trace for the graphmark k-mer signature selection pipeline. (A) Tier-aware color assignment on a compacted colored de Bruijn graph (cDBG) of oriented unitigs (u1, u2a, u2b, and u3). Tier 1 phased assemblies emit haplotype-specific colors\u2014haplotype 1 (H1) and haplotype 2 (H2)\u2014directly, whereas Tier 2 modern whole-genome sequencing (WGS) enters as a collapsed diploid color (T2*) to avoid premature phasing errors and is subsequently split into H1/H2 via phase-split feedback from the Ancestral Recombination and Rearrangement Graph (ARRG) Li-Stephens phasing module (arrg-ls). To prevent ancient or historic deoxyribonucleic acid (DNA) cytosine-to-thymine (C<->T) post-mortem deamination from corrupting reference graph topology or erasing true variation, Tier 3 historic/herbarium reads bypass cDBG construction entirely and stream against a frozen static minimal perfect hash function (MPHF) dictionary with O(1) lookup into immutable damage-aware genotype likelihoods (GLs), while C<->T bubbles are explicitly flagged as damage-confounded with per-read damage parameter E_l modeled rather than spectrum-corrected. (B) Left: local lazy k-escalation resolves a tangled repeat R (38 base pairs [bp] > k_1 = 31) by selectively expanding flanking context to k_2 = 61, recovering unambiguous standard (Std) and inverted (Inv) anchored paths. Right: synthetic algorithmic trace over N = 120 candidates across a 1.2 kilobase (kb) locus (1,200 bp). Stage 1 linear threshold pruning (uniqueness threshold tau_uniq = 0.55, detectability threshold tau_det = 0.52, and discrimination threshold tau_disc >= 0.48) reduces the candidate pool to N = 55 markers. Stage 2 Cost-Effective Lazy Forward (CELF) lazy-greedy submodular optimization (redundancy penalty gamma_red = 0.55) exploits diminishing marginal gains Delta F(k|S) to achieve cumulative objective F(S) = 5.9711\u2014within 1.2% of the exact quadratic integer programming (QIP) upper bound of 6.0428\u2014using 133 CELF evaluations versus 412 naive greedy evaluations (3.1x speedup). The M = 8 selected markers distribute evenly across U = 4 decorrelated 300 bp genomic blocks wider than typical Tier 3 fragment lengths (~220 bp), ensuring statistically independent fragment-level genotyping evidence."
+        },
+        {
+          "id": "v2_r_unified",
+          "label": "v2 r unified",
+          "files": {
+            "pdf": {
+              "path": "iterations/fig02_graphmark/v2_r_unified/fig02_graphmark.pdf",
+              "name": "fig02_graphmark.pdf",
+              "size_bytes": 227664,
+              "sha256": "bad25c5dbbe3734f250981e3758e91af6595188552cbef7af4874630bbf011db"
+            },
+            "svg": {
+              "path": "iterations/fig02_graphmark/v2_r_unified/fig02_graphmark.svg",
+              "name": "fig02_graphmark.svg",
+              "size_bytes": 87195,
+              "sha256": "7ee806f9379028460c913a28eaa9000fa4077c38f2fb10d10fec2202f69ea85a"
+            },
+            "png": {
+              "path": "iterations/fig02_graphmark/v2_r_unified/fig02_graphmark.png",
+              "name": "fig02_graphmark.png",
+              "size_bytes": 600322,
+              "sha256": "f477b2506069f9db884cfe538f97d69eba785dd2022555a038af382fa433b1a8"
+            },
+            "txt": {
+              "path": "iterations/fig02_graphmark/v2_r_unified/fig02_graphmark.txt",
+              "name": "fig02_graphmark.txt",
+              "size_bytes": 2360,
+              "sha256": "02a3768d9ae9e260dbb1b59eced86a525a534708383814a2df950c5ed0fb683a"
+            }
+          },
+          "caption": "Figure 2 (v2 Unified R rendering). Methodological schematic and algorithmic trace for the graphmark k-mer signature selection pipeline rendered in unified R sans-serif geometry. (A) Tier-aware color assignment on a compacted colored de Bruijn graph (cDBG) of oriented unitigs (u1, u2a, u2b, and u3). Tier 1 phased assemblies emit haplotype-specific colors\u2014haplotype 1 (H1) and haplotype 2 (H2)\u2014directly, whereas Tier 2 modern whole-genome sequencing (WGS) enters as a collapsed diploid color (T2*) to avoid premature phasing errors and is subsequently split into H1/H2 via phase-split feedback from the Ancestral Recombination and Rearrangement Graph (ARRG) Li-Stephens phasing module (arrg-ls). To prevent ancient or historic deoxyribonucleic acid (DNA) cytosine-to-thymine (C<->T) post-mortem deamination from corrupting reference graph topology or erasing true variation, Tier 3 historic/herbarium reads bypass cDBG construction entirely and stream against a frozen static minimal perfect hash function (MPHF) dictionary with O(1) lookup into immutable damage-aware genotype likelihoods (GLs), while C<->T bubbles carry an explicit damage policy flagging per-read damage parameter E_l as modeled rather than spectrum-corrected. (B) Left: local lazy k-escalation resolves a tangled repeat R (38 base pairs [bp] > k1 = 31) by selectively expanding flanking context to k2 = 61, recovering unambiguous standard (Std) and inverted (Inv) anchored paths. Right: synthetic algorithmic trace over N = 120 candidates across a 1.2 kilobase (kb) locus (1,200 bp). Stage 1 linear threshold pruning (uniqueness threshold tau_uniq = 0.55, detectability threshold tau_det = 0.52, and discrimination threshold tau_disc >= 0.48) reduces the candidate pool to N = 55 markers. Stage 2 Cost-Effective Lazy Forward (CELF) lazy-greedy submodular optimization (redundancy penalty gamma_red = 0.55) exploits diminishing marginal gains Delta F(k|S) to achieve cumulative objective F(S) = 5.9711\u2014within 1.2% of the exact quadratic integer programming (QIP) upper bound of 6.0428\u2014using 133 CELF evaluations versus 412 naive greedy evaluations (3.1x speedup). The M = 8 selected markers distribute evenly across U = 4 decorrelated 300 bp genomic blocks wider than typical Tier 3 fragment lengths (~220 bp), ensuring statistically independent fragment-level genotyping evidence."
+        }
+      ],
+      "suite_files": {
+        "pdf": {
+          "path": "suite/fig02_graphmark.pdf",
+          "name": "fig02_graphmark.pdf",
+          "size_bytes": 227664,
+          "sha256": "bad25c5dbbe3734f250981e3758e91af6595188552cbef7af4874630bbf011db"
+        },
+        "svg": {
+          "path": "suite/fig02_graphmark.svg",
+          "name": "fig02_graphmark.svg",
+          "size_bytes": 87195,
+          "sha256": "7ee806f9379028460c913a28eaa9000fa4077c38f2fb10d10fec2202f69ea85a"
+        },
+        "png": {
+          "path": "suite/fig02_graphmark.png",
+          "name": "fig02_graphmark.png",
+          "size_bytes": 600322,
+          "sha256": "f477b2506069f9db884cfe538f97d69eba785dd2022555a038af382fa433b1a8"
+        },
+        "txt": {
+          "path": "suite/fig02_graphmark.txt",
+          "name": "fig02_graphmark.txt",
+          "size_bytes": 2360,
+          "sha256": "02a3768d9ae9e260dbb1b59eced86a525a534708383814a2df950c5ed0fb683a"
+        }
+      },
+      "artifacts": {
+        "scripts": [
+          {
+            "path": "scripts/00_generate_synthetic_data.py",
+            "name": "00_generate_synthetic_data.py",
+            "size_bytes": 44344,
+            "sha256": "e2e61678ec7668ab8eab5ea506d1aa342b8f60b171e95a06733b828b9646f453"
+          },
+          {
+            "path": "scripts/fig02_v1_cdbg.py",
+            "name": "fig02_v1_cdbg.py",
+            "size_bytes": 14311,
+            "sha256": "276357b0f66d28b961532bd684df58f89999108eb8401ff8a4e8a310c9cdeff9"
+          },
+          {
+            "path": "scripts/fig02_v1_celf.R",
+            "name": "fig02_v1_celf.R",
+            "size_bytes": 8082,
+            "sha256": "4cdcd08ca73ec0422735b057cfe9a124b196cbcc87e2ca6a699cae6f9a99b732"
+          },
+          {
+            "path": "scripts/fig02_v2_r_unified.R",
+            "name": "fig02_v2_r_unified.R",
+            "size_bytes": 28243,
+            "sha256": "b71f90eeb183c2b76d13025ee86080a15bd8a83b4d8f1e37b67fb122a150b44b"
+          }
+        ],
+        "data": [
+          {
+            "path": "data/fig02_graphmark/candidates.csv",
+            "name": "candidates.csv",
+            "size_bytes": 13767,
+            "sha256": "f1218a1afd8f65bdda93a131b4bf9cc95e75ae8aaee9f52219adcdd2ce32722b"
+          },
+          {
+            "path": "data/fig02_graphmark/celf_trace.csv",
+            "name": "celf_trace.csv",
+            "size_bytes": 647,
+            "sha256": "124f9c5e8cc6b6cecc49b40fb73b2ee760471dc46b3be4934f7a4f094e84dca6"
+          },
+          {
+            "path": "data/fig02_graphmark/selection_summary.json",
+            "name": "selection_summary.json",
+            "size_bytes": 202,
+            "sha256": "04bf42d911da7f4d3d2f82bc4d35da057636933811c3c97c2010a3b96e5d90b3"
+          }
+        ],
+        "intermediate": [
+          {
+            "path": "intermediate/fig02/panel_a_cdbg.gv",
+            "name": "panel_a_cdbg.gv",
+            "size_bytes": 6390,
+            "sha256": "10b8ac90b2dec35f3bc0cb2f812ef7d3ffd9956f3411cd28175f320e7a83a5f6"
+          },
+          {
+            "path": "intermediate/fig02/panel_a_cdbg.svg",
+            "name": "panel_a_cdbg.svg",
+            "size_bytes": 25626,
+            "sha256": "0008f98a32a0a2d4ce173f27b877ff749cfa01da69a5000a1dd7fd67830b20f7"
+          },
+          {
+            "path": "intermediate/fig02/panel_b_celf.svg",
+            "name": "panel_b_celf.svg",
+            "size_bytes": 51417,
+            "sha256": "2544e6446cebc20eceee440c987815b96ad06e8530ddffcfa5c53a39e8933e48"
+          },
+          {
+            "path": "intermediate/fig02/panel_b_kesc.gv",
+            "name": "panel_b_kesc.gv",
+            "size_bytes": 2371,
+            "sha256": "2658b653b9ff6f670a40fe1cd8971380f078463033d5ea47002efac97995c8c3"
+          },
+          {
+            "path": "intermediate/fig02/panel_b_kesc.svg",
+            "name": "panel_b_kesc.svg",
+            "size_bytes": 11359,
+            "sha256": "94f12aa5e79a77df8815d35be5e288fd83736d282f945bb8dd31785de76242cf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fig03",
+      "slug": "fig03_cbc_axis",
+      "number": 3,
+      "display_label": "Fig. 3",
+      "is_supplementary": false,
+      "section": "Sec. 2.3 & 2.5",
+      "claim_status": "Methodological Schematic",
+      "title": "Graph-Native Colinear Block Segmentation & Split-Only Homology Axis",
+      "active_iteration": "v1_r_ribbons",
+      "status": "reviewing",
+      "notes": "check the manuscript text regarding the inset to panel A illustrating \"crosswalk.csv\" - it seems we should consider conforming to PAF format for these data. \n\n",
+      "iterations": [
+        {
+          "id": "v1_r_ribbons",
+          "label": "v1 r ribbons",
+          "files": {
+            "pdf": {
+              "path": "iterations/fig03_cbc_axis/v1_r_ribbons/fig03_cbc_axis.pdf",
+              "name": "fig03_cbc_axis.pdf",
+              "size_bytes": 276229,
+              "sha256": "c7ebc1936e16e44b7fca7bf208717d87e8a7bcf98103026a54d9ffb1de5da76e"
+            },
+            "svg": {
+              "path": "iterations/fig03_cbc_axis/v1_r_ribbons/fig03_cbc_axis.svg",
+              "name": "fig03_cbc_axis.svg",
+              "size_bytes": 118022,
+              "sha256": "85fb4c163ddb1fcfa691a6600a2ecf331663a0a1b8fed71a41bef78dbdbf3f37"
+            },
+            "png": {
+              "path": "iterations/fig03_cbc_axis/v1_r_ribbons/fig03_cbc_axis.png",
+              "name": "fig03_cbc_axis.png",
+              "size_bytes": 864544,
+              "sha256": "9374e7c2fdc85c623bb14b82e334cc7ce5bed692792fc385342416d3b1f28351"
+            },
+            "txt": {
+              "path": "iterations/fig03_cbc_axis/v1_r_ribbons/fig03_cbc_axis.txt",
+              "name": "fig03_cbc_axis.txt",
+              "size_bytes": 2729,
+              "sha256": "354808e9a3e24655e3c17618870141536754fa0ff042f07b2a8fa7d768079e22"
+            }
+          },
+          "caption": "Figure 3 (Methodological schematic): Graph-native colinear block catalog (cbc) segmentation, Pairwise mApping Format (PAF) crosswalk, and split-only homology axis stability (epoch).\n(A) Top: Five colored haplotype paths\u2014standard (Std: H1, H2), inverted (Inv: H3, H4), and diverged (Div: H5)\u2014traverse a 620 kilobase (kb) pangenome variation graph.\nBiologically, point mutations and small structural variants create localized sequence bubbles, whereas repeat junctions and rearrangement breakpoints (BP) force haplotypes to diverge across alternative paths.\nMiddle: The cbc dynamic programming (DP) solver evaluates the net segmentation objective Q(beta) - gamma_seg (with splitting penalty gamma_seg = 0.42) along the homology axis.\nPositive objective plateaus maintain block extension across the strictly invariant run (SEG_1, 0\u2013150 kb), two minor single-nucleotide polymorphism (SNP) bubbles (SEG_2, 150\u2013320 kb), and a nested insertion/deletion (indel) loop (SEG_3, 320\u2013480 kb), because shallow local dips remain above zero.\nOnly severe branching penalties at 150, 320, and 480 kb drive Q(beta) - gamma_seg below the zero split threshold, placing clean block cuts that isolate the complex repeat/BP tangle (SEG_4, 480\u2013620 kb).\nBottom inset: Many-to-many assembly crosswalk (crosswalk_paf.csv, mirroring standard 12-column plus tag crosswalk.paf) mapping each segmented block under a content-derived stable unique identifier (stable_uid).\nStandard PAF fields\u2014query name and aligned span (qname [qstart..qend) relative to query length qlen), orientation (strand), target assembly coordinates (tname:tstart-tend), sequence match ratio and identity tag (nmatch/alen and id:f), mapping quality (MAPQ), alignment-role tag (tp:A:P primary vs. tp:A:S secondary), and supplementary alignment tag (SA:Z)\u2014natively capture alternate inverted hits onto asm_B#chr1 (orange, strand = '-' and tp:A:S) and split chimeric alignments of SEG_3 spanning asm_B#chr1 and asm_B#ctg9 (crimson, SA:Z), decoupling Ancestral Recombination and Rearrangement Graph (ARRG) coordinates from arbitrary graph-builder node IDs.\n(B) Split-only coordinate stability across genomic epochs (E_{n-1} to E_n) managed by the epoch ledger.\nIn E_n Step 1, discovering an internal breakpoint subdivides SEG_3 in place into SEG_3a [320, 405) and SEG_3b [405, 480) kb.\nIn E_n Step 2, adjacent blocks SEG_1 and SEG_2 are logically grouped under group_id = group_12 without modifying underlying intervals, while novel sequence SEG_ins [620, 670) kb is appended at the right tail via the slow-lane update path.\nVertical dashed guides verify zero shift in tree sequence toolkit (tskit) [tskit_left, tskit_right) coordinates for all flanking blocks across epochs."
+        }
+      ],
+      "suite_files": {
+        "pdf": {
+          "path": "suite/fig03_cbc_axis.pdf",
+          "name": "fig03_cbc_axis.pdf",
+          "size_bytes": 276229,
+          "sha256": "c7ebc1936e16e44b7fca7bf208717d87e8a7bcf98103026a54d9ffb1de5da76e"
+        },
+        "svg": {
+          "path": "suite/fig03_cbc_axis.svg",
+          "name": "fig03_cbc_axis.svg",
+          "size_bytes": 118022,
+          "sha256": "85fb4c163ddb1fcfa691a6600a2ecf331663a0a1b8fed71a41bef78dbdbf3f37"
+        },
+        "png": {
+          "path": "suite/fig03_cbc_axis.png",
+          "name": "fig03_cbc_axis.png",
+          "size_bytes": 864544,
+          "sha256": "9374e7c2fdc85c623bb14b82e334cc7ce5bed692792fc385342416d3b1f28351"
+        },
+        "txt": {
+          "path": "suite/fig03_cbc_axis.txt",
+          "name": "fig03_cbc_axis.txt",
+          "size_bytes": 2729,
+          "sha256": "354808e9a3e24655e3c17618870141536754fa0ff042f07b2a8fa7d768079e22"
+        }
+      },
+      "artifacts": {
+        "scripts": [
+          {
+            "path": "scripts/00_generate_synthetic_data.py",
+            "name": "00_generate_synthetic_data.py",
+            "size_bytes": 44344,
+            "sha256": "e2e61678ec7668ab8eab5ea506d1aa342b8f60b171e95a06733b828b9646f453"
+          },
+          {
+            "path": "scripts/fig03_v1_r_ribbons.R",
+            "name": "fig03_v1_r_ribbons.R",
+            "size_bytes": 21066,
+            "sha256": "e42898300fb540d76cc362f2bee1b485f83edb749ac3bd658911cf272caa0b9d"
+          }
+        ],
+        "data": [
+          {
+            "path": "data/fig03_cbc_axis/crosswalk.paf",
+            "name": "crosswalk.paf",
+            "size_bytes": 614,
+            "sha256": "57e87b70f39274a5706bfa842c9dc404c6613fae9e732b5e4e3757b61c5f89a5"
+          },
+          {
+            "path": "data/fig03_cbc_axis/crosswalk_paf.csv",
+            "name": "crosswalk_paf.csv",
+            "size_bytes": 912,
+            "sha256": "b8fb72c861a828005d84a991794b7074d6893a892d7f6d0825d3b3d7f43226a8"
+          },
+          {
+            "path": "data/fig03_cbc_axis/dp_objective.csv",
+            "name": "dp_objective.csv",
+            "size_bytes": 5525,
+            "sha256": "99cea3e686711051c64c84099b99b9820b7164d117c8ac82cb85661d0c002680"
+          },
+          {
+            "path": "data/fig03_cbc_axis/epoch_axis.csv",
+            "name": "epoch_axis.csv",
+            "size_bytes": 886,
+            "sha256": "6b14c2e8333f9343b035a50d0b9a6f080d7d321a912ddd47e7761fe7bd1331b2"
+          }
+        ],
+        "intermediate": []
+      }
+    },
+    {
+      "id": "fig04",
+      "slug": "fig04_flagship_arrg",
+      "number": 4,
+      "display_label": "Fig. 4",
+      "is_supplementary": false,
+      "section": "Sec. 2.4 & 2.8",
+      "claim_status": "Illustrative Single-Realization sim-bench Example",
+      "title": "Coupled Sequence Genealogies & Genome Architecture Across a Complex Locus",
+      "active_iteration": "v1_r_flagship",
+      "status": "reviewing",
+      "notes": "",
+      "iterations": [
+        {
+          "id": "v1_r_flagship",
+          "label": "v1 r flagship",
+          "files": {
+            "pdf": {
+              "path": "iterations/fig04_flagship_arrg/v1_r_flagship/fig04_flagship_arrg.pdf",
+              "name": "fig04_flagship_arrg.pdf",
+              "size_bytes": 154194,
+              "sha256": "f92740a1e903c7978e9a0e36078e2015fb9407a5221f9e9a84533339635aef22"
+            },
+            "svg": {
+              "path": "iterations/fig04_flagship_arrg/v1_r_flagship/fig04_flagship_arrg.svg",
+              "name": "fig04_flagship_arrg.svg",
+              "size_bytes": 182560,
+              "sha256": "027e875cd5aa44e8464c02d6cca75f406fe57fb649dd634863a163eb6eae7134"
+            },
+            "png": {
+              "path": "iterations/fig04_flagship_arrg/v1_r_flagship/fig04_flagship_arrg.png",
+              "name": "fig04_flagship_arrg.png",
+              "size_bytes": 746282,
+              "sha256": "c8ba7b44d496cbe4e1b4d1b8be6140ff667dd40ff411d26b4586e7e60847d212"
+            },
+            "txt": {
+              "path": "iterations/fig04_flagship_arrg/v1_r_flagship/fig04_flagship_arrg.txt",
+              "name": "fig04_flagship_arrg.txt",
+              "size_bytes": 3011,
+              "sha256": "a8b9b8db1d9838bfd4d4f6a493395b3f892de245e24746edf6fbe2fc5b879c72"
+            }
+          },
+          "caption": "Figure 4 (Illustrative single-realization simulation benchmark [sim-bench] example): Coupled sequence genealogies and genome architecture across a 1,050 kilobase (kb) locus in the Ancestral Recombination and Rearrangement Graph (ARRG) framework.\nTrack 1: Four representative karyotypes\u2014Standard (haplotypes H0\u2013H3), Inverted across SEG_2\u2013SEG_3 (H4\u2013H7), Insertion (+SEG_ins), and Translocated across SEG_6\u2013SEG_7 (H8\u2013H9 onto chr2_trx)\u2014are drawn as directional chevrons on the unified 0\u20131,050 kb split-only homology axis.\nExplicit breakpoint (BP) adjacency arcs link tail-to-tail (t-t) and head-to-head (h-h) inversion junctions at 150 and 480 kb, insertion boundaries (SEG_4:t -> ins:h and ins:t -> SEG_5:h), and the reciprocal translocation junction (chr1<->chr2_trx, posterior support 0.91) at 760 kb, while haplotypes lacking SEG_ins carry binary presence indicator Z = 0.\nTrack 2: Structure-conditioned recombination rate computed by the rmap module, comparing the homokaryotypic baseline r_0(x) (grey dashed, centimorgans per megabase [cM/Mb]) against the heterokaryotypic effective rate r_0(x) * kappa(x) (orange/teal).\nImpaired meiotic synapsis near structural breakpoints sharply suppresses crossing-over (kappa_min = 0.04 at 150 and 480 kb, with a translocation [Trx] BP dip at 760 kb), recovering exponentially inside the inversion (interior length scale l_in = 55 kb via rare double crossovers or gene conversion) and decaying externally across flanking colinear sequence (exterior length scale l_out = 38 kb), whereas hemizygous SEG_ins [1,000, 1,050) kb experiences zero heterokaryotypic recombination (kappa = 0).\nTrack 3: Four zoomed local genealogies in tree sequence toolkit (tskit) coordinates anchored by shaded homology cones to SEG_1, SEG_2\u2013SEG_3, SEG_6\u2013SEG_7, and SEG_ins.\nRecombination suppression traps SEG_2\u2013SEG_3 into non-recombining standard and inverted clades descending from an inversion origin at t_inv = 420 generations (gen), with dated herbarium specimen H7* (sampling age a_u = 180 gen) enforcing a hard lower bound on inversion age and most recent common ancestor (MRCA) coalescence.\nSEG_6\u2013SEG_7 isolates the translocated clade {H8, H9} (origin t_trx = 610 gen), and SEG_ins models an irreversible Dollo single-origin presence/absence variation (PAV) insertion (t_ins = 260 gen) over a variable leaf set where active carriers (Z = 1, teal) coalesce while non-carriers (Z = 0, grey) are ghosted.\nTrack 4: Left (4A), posterior adjacency support across breakpoint clusters (BC_1\u2013BC_3 from rearrangements.csv) with maximum a posteriori (MAP) origin ages and 95% credible intervals (CI): BC_1 inversion (0.96, t_MAP = 420 gen [290, 560]), BC_2 insertion (0.94, t_MAP = 260 gen [195, 340]), and BC_3 translocation (0.91, t_MAP = 610 gen [430, 790]).\nRight (4B), inversion-age posterior density showing how dated herbarium specimen H7* (a_u = 180 gen) truncates incompatible recent ages (t < 180 gen) and narrows the credible interval around t_MAP = 420 gen."
+        },
+        {
+          "id": "v2_py_tskit_arg",
+          "label": "v2 py tskit arg",
+          "files": {
+            "pdf": {
+              "path": "iterations/fig04_flagship_arrg/v2_py_tskit_arg/fig04_flagship_arrg.pdf",
+              "name": "fig04_flagship_arrg.pdf",
+              "size_bytes": 214316,
+              "sha256": "bba93fade647d87a525e439cb087f6e341f95bedf50ab5097bbdb66e0db14aff"
+            },
+            "svg": {
+              "path": "iterations/fig04_flagship_arrg/v2_py_tskit_arg/fig04_flagship_arrg.svg",
+              "name": "fig04_flagship_arrg.svg",
+              "size_bytes": 191436,
+              "sha256": "d5b45e77ae0ea4c30f58fbe29ff8e616dc5feb4cd2f56c5fc93e01734de4201b"
+            },
+            "png": {
+              "path": "iterations/fig04_flagship_arrg/v2_py_tskit_arg/fig04_flagship_arrg.png",
+              "name": "fig04_flagship_arrg.png",
+              "size_bytes": 778877,
+              "sha256": "5de813dcc39bd50fb7b4613f91a539da36b4e351caf1d0decd8c9ce3063115ff"
+            },
+            "txt": {
+              "path": "iterations/fig04_flagship_arrg/v2_py_tskit_arg/fig04_flagship_arrg.txt",
+              "name": "fig04_flagship_arrg.txt",
+              "size_bytes": 3024,
+              "sha256": "c7626d000c8fb1fd0f481f41cf9c7867e55509267b36142819fbfa023612bc9c"
+            }
+          },
+          "caption": "Figure 4 (Illustrative single-realization simulation benchmark [sim-bench] example, Python/tskit ancestral recombination graph [ARG] rendering): Coupled sequence genealogies and genome architecture across a 1,050 kilobase (kb) locus in the Ancestral Recombination and Rearrangement Graph (ARRG) framework, loaded directly from simbench_7seg.trees via the tree sequence toolkit (tskit).\nTrack 1: Four representative karyotypes\u2014Standard (H0\u2013H3), Inverted SEG_2\u2013SEG_3 (H4\u2013H7), Insertion (+SEG_ins), and Translocated SEG_6\u2013SEG_7 (H8\u2013H9 onto chr2_trx)\u2014drawn as directional chevrons on the 0\u20131,050 kb split-only homology axis. Breakpoint (BP) adjacency arcs link tail-to-tail (t-t) and head-to-head (h-h) inversion junctions at 150 and 480 kb, insertion boundaries (SEG_4:t -> ins:h and ins:t -> SEG_5:h), and the reciprocal translocation (chr1<->chr2_trx, support 0.91) at 760 kb, while non-carrier SEG_ins haplotypes carry binary presence indicator Z = 0.\nTrack 2: Structure-conditioned recombination rate from the rmap module comparing homokaryotypic baseline r_0(x) (grey dashed, centimorgans per megabase [cM/Mb]) with heterokaryotypic effective rate r_0(x) * kappa(x) (orange/teal). Impaired meiotic synapsis near breakpoints suppresses crossing-over (kappa_min = 0.04 at 150 and 480 kb; translocation [Trx] BP dip at 760 kb), recovering inside the inversion (interior length scale l_in = 55 kb via double crossovers or gene conversion) and decaying externally (exterior length scale l_out = 38 kb), whereas hemizygous SEG_ins [1,000, 1,050) kb has kappa = 0.\nTrack 3: Orthogonal tskit_arg_visualizer-style local trees from simbench_7seg.trees anchored by homology cones to SEG_1, SEG_2\u2013SEG_3, SEG_6\u2013SEG_7, and SEG_ins. Solid edges show active local coalescent paths, dashed grey edges show neighboring ARG lineages across adjacent trees, red crosses mark tskit single-nucleotide polymorphism (SNP) mutations (A->G in SEG_1; C->T on the inverted stem of SEG_2\u2013SEG_3), and stars mark structural variant (SV) origins. Recombination suppression splits SEG_2\u2013SEG_3 into standard and inverted clades from t_inv = 420 generations (gen), where dated herbarium specimen H7* (sampling age a_u = 180 gen) enforces a lower bound on inversion age and most recent common ancestor (MRCA) coalescence; SEG_6\u2013SEG_7 isolates {H8, H9} (t_trx = 610 gen), and SEG_ins models a Dollo single-origin presence/absence variation (PAV) insertion (t_ins = 260 gen) over a variable leaf set (active Z = 1 in teal; Z = 0 ghosted).\nTrack 4: Left (4A), posterior support for breakpoint clusters (BC_1\u2013BC_3, rearrangements.csv) with maximum a posteriori (MAP) ages and 95% credible intervals (CI): BC_1 inversion (0.96, t_MAP = 420 gen [290, 560]), BC_2 insertion (0.94, t_MAP = 260 gen [195, 340]), and BC_3 translocation (0.91, t_MAP = 610 gen [430, 790]). Right (4B), inversion-age posterior density showing dated specimen H7* (a_u = 180 gen) truncating recent ages (t < 180 gen) and narrowing the CI around t_MAP = 420 gen."
+        }
+      ],
+      "suite_files": {
+        "pdf": {
+          "path": "suite/fig04_flagship_arrg.pdf",
+          "name": "fig04_flagship_arrg.pdf",
+          "size_bytes": 154194,
+          "sha256": "f92740a1e903c7978e9a0e36078e2015fb9407a5221f9e9a84533339635aef22"
+        },
+        "svg": {
+          "path": "suite/fig04_flagship_arrg.svg",
+          "name": "fig04_flagship_arrg.svg",
+          "size_bytes": 182560,
+          "sha256": "027e875cd5aa44e8464c02d6cca75f406fe57fb649dd634863a163eb6eae7134"
+        },
+        "png": {
+          "path": "suite/fig04_flagship_arrg.png",
+          "name": "fig04_flagship_arrg.png",
+          "size_bytes": 746282,
+          "sha256": "c8ba7b44d496cbe4e1b4d1b8be6140ff667dd40ff411d26b4586e7e60847d212"
+        },
+        "txt": {
+          "path": "suite/fig04_flagship_arrg.txt",
+          "name": "fig04_flagship_arrg.txt",
+          "size_bytes": 3011,
+          "sha256": "a8b9b8db1d9838bfd4d4f6a493395b3f892de245e24746edf6fbe2fc5b879c72"
+        }
+      },
+      "artifacts": {
+        "scripts": [
+          {
+            "path": "scripts/00_generate_synthetic_data.py",
+            "name": "00_generate_synthetic_data.py",
+            "size_bytes": 44344,
+            "sha256": "e2e61678ec7668ab8eab5ea506d1aa342b8f60b171e95a06733b828b9646f453"
+          },
+          {
+            "path": "scripts/fig04_v1_r_flagship.R",
+            "name": "fig04_v1_r_flagship.R",
+            "size_bytes": 24151,
+            "sha256": "923a491b9f739449caa88940306cabf87fe310131bf4a9d0d6461daed31c447e"
+          },
+          {
+            "path": "scripts/fig04_v2_py_tskit_arg.py",
+            "name": "fig04_v2_py_tskit_arg.py",
+            "size_bytes": 29340,
+            "sha256": "0bfd95940225b40db2001deeedcc2b8da3d33c35cc73a6f8de90c225fa784a60"
+          }
+        ],
+        "data": [
+          {
+            "path": "data/shared_simbench_7seg/adjacencies.csv",
+            "name": "adjacencies.csv",
+            "size_bytes": 423,
+            "sha256": "5b0b0c8ed255142b50b2cf2b37ee8cf8b91aafe7eb5e2386a342317366df057e"
+          },
+          {
+            "path": "data/shared_simbench_7seg/event_posteriors.csv",
+            "name": "event_posteriors.csv",
+            "size_bytes": 17891,
+            "sha256": "1cd84e2684d9ca764aa52f65249b3397fbdebc7c2af2a55b448aaaef22faa832"
+          },
+          {
+            "path": "data/shared_simbench_7seg/local_trees_edges.csv",
+            "name": "local_trees_edges.csv",
+            "size_bytes": 2431,
+            "sha256": "d9a42b2db0e5235ea09854fab7143a47eb4d960331b299ee32652649824227bc"
+          },
+          {
+            "path": "data/shared_simbench_7seg/local_trees_nodes.csv",
+            "name": "local_trees_nodes.csv",
+            "size_bytes": 5385,
+            "sha256": "53e9a4cc0805661502a1ab855f010a85d035170bd97417a2552d7dc8ba4601f2"
+          },
+          {
+            "path": "data/shared_simbench_7seg/rate_map.csv",
+            "name": "rate_map.csv",
+            "size_bytes": 29633,
+            "sha256": "f7d606e2d748b9c9b147ed6f9e4b17f1622633fab1fa717437ca98b59fe11566"
+          },
+          {
+            "path": "data/shared_simbench_7seg/rearrangements.csv",
+            "name": "rearrangements.csv",
+            "size_bytes": 383,
+            "sha256": "d4c118935a145f74f1c5c7fc3a52bf0ebed67277c64be6ebd6841d73f5b30a15"
+          },
+          {
+            "path": "data/shared_simbench_7seg/segment_ancestry.csv",
+            "name": "segment_ancestry.csv",
+            "size_bytes": 283,
+            "sha256": "537c19345c2b8e368e0215027bb998f6b058f67b4bd7e5983845c9d6bad27ca2"
+          },
+          {
+            "path": "data/shared_simbench_7seg/segment_states.csv",
+            "name": "segment_states.csv",
+            "size_bytes": 3064,
+            "sha256": "39081ec047105fe6c612d5876f5661c66b06b413980105921d8318465ad76045"
+          },
+          {
+            "path": "data/shared_simbench_7seg/segments.csv",
+            "name": "segments.csv",
+            "size_bytes": 703,
+            "sha256": "3031346de662f2d0decea348ed929274570a675e1ef3f1ad7d5035157ce7d1c7"
+          },
+          {
+            "path": "data/shared_simbench_7seg/simbench_7seg.trees",
+            "name": "simbench_7seg.trees",
+            "size_bytes": 11100,
+            "sha256": "f2c46a31090e70b85850cd863e50c12e1e216ac4848286dcac35bfe4567fc8b4"
+          }
+        ],
+        "intermediate": []
+      }
+    },
+    {
+      "id": "fig05",
+      "slug": "fig05_epoch_dag",
+      "number": 5,
+      "display_label": "Fig. 5",
+      "is_supplementary": false,
+      "section": "Sec. 2.5",
+      "claim_status": "Architectural Schematic & Simulated LOO Gate",
+      "title": "Dependency-Driven Epoch Admission Gate: Fast-Lane vs. Slow-Lane Routing",
+      "active_iteration": "v1_r_gate",
+      "status": "reviewing",
+      "notes": "move panel B to a supplementary section. ",
+      "iterations": [
+        {
+          "id": "v1_r_gate",
+          "label": "v1 r gate",
+          "files": {
+            "pdf": {
+              "path": "iterations/fig05_epoch_dag/v1_r_gate/fig05_epoch_dag.pdf",
+              "name": "fig05_epoch_dag.pdf",
+              "size_bytes": 156581,
+              "sha256": "db2b3a91fe44c2f904a8b6540e5806db3f5c96d2f685681409a589e64f50ee2a"
+            },
+            "svg": {
+              "path": "iterations/fig05_epoch_dag/v1_r_gate/fig05_epoch_dag.svg",
+              "name": "fig05_epoch_dag.svg",
+              "size_bytes": 149975,
+              "sha256": "f37c2fbb18089bfab5c73798a1100116be29a7c99a46c4d03fbf90194756b9a4"
+            },
+            "png": {
+              "path": "iterations/fig05_epoch_dag/v1_r_gate/fig05_epoch_dag.png",
+              "name": "fig05_epoch_dag.png",
+              "size_bytes": 327848,
+              "sha256": "988c5b55b92fe5890668663fefe2424630f128fdeaf0632c689c478e23a57015"
+            },
+            "txt": {
+              "path": "iterations/fig05_epoch_dag/v1_r_gate/fig05_epoch_dag.txt",
+              "name": "fig05_epoch_dag.txt",
+              "size_bytes": 2232,
+              "sha256": "74ce8791158e78c1d06e8407f95f3a7eef58869b8140b0a3e9e2f5d84d061779"
+            }
+          },
+          "caption": "Figure 5. Dependency-driven epoch admission gate: fast-lane streaming versus slow-lane routing (architectural schematic and simulated leave-one-individual-out [LOO] novelty gate). Each incoming sequencing library is evaluated by measuring its novelty mass nu\u2014the fraction of high-support, non-catalog k-mers absent from the frozen reference dictionary\u2014against a boundary-reflected kernel density estimate (KDE) of the LOO depth- and damage-matched null distribution (n = 600 simulated draws; blue-shaded bulk and bottom rug). The upper-tail threshold tau_nu = 0.095 (3.5% tail cutoff; vertical dashed line) separates routine streaming libraries from candidate novel variants. Two independent promotion rules route a library into the slow lane (summarized in the inset callout): (1) excess novelty mass (nu > tau_nu) or (2) junction contradiction at any nu value. Libraries remaining at or below tau_nu without structural conflicts\u2014exemplified by Fast-Lane Libraries A (nu = 0.032), B (nu = 0.048), and C (nu = 0.068)\u2014stay in frozen-dictionary streaming mode at O(N_reads,l) per-library cost without invalidating downstream graph or genealogical artifacts. By contrast, the Slow-Lane Novel Outlier library (nu = 0.138 > tau_nu; crimson triangle) crosses the novelty threshold and initiates a targeted marker edit (m2*) in colinear block beta2, whereas the Slow-Lane Junction Contradiction library (nu = 0.054 <= tau_nu; orange diamond) is promoted despite low global novelty mass because its split-read or paired-end junction evidence conflicts with stored adjacencies in the compacted colored de Bruijn graph (cDBG). Whenever either slow-lane trigger fires, incremental propagation is executed across the content-addressed dependency directed acyclic graph (DAG) G_dep detailed in Supplementary Figure S1, where Secure Hash Algorithm 256-bit (SHA-256) digest checks restrict recomputation to the invalidated causal lineage\u2014block beta2, marker m2*, genotype likelihood GL(beta2), genotype posterior GP and local tree T(beta2), and incident breakpoint cluster c1\u2014while leaving unaffected blocks and global recombination rate map (rmap) hyperparameters cached when sufficient-statistic drift remains below tolerance (tol)."
+        }
+      ],
+      "suite_files": {
+        "pdf": {
+          "path": "suite/fig05_epoch_dag.pdf",
+          "name": "fig05_epoch_dag.pdf",
+          "size_bytes": 156581,
+          "sha256": "db2b3a91fe44c2f904a8b6540e5806db3f5c96d2f685681409a589e64f50ee2a"
+        },
+        "svg": {
+          "path": "suite/fig05_epoch_dag.svg",
+          "name": "fig05_epoch_dag.svg",
+          "size_bytes": 149975,
+          "sha256": "f37c2fbb18089bfab5c73798a1100116be29a7c99a46c4d03fbf90194756b9a4"
+        },
+        "png": {
+          "path": "suite/fig05_epoch_dag.png",
+          "name": "fig05_epoch_dag.png",
+          "size_bytes": 327848,
+          "sha256": "988c5b55b92fe5890668663fefe2424630f128fdeaf0632c689c478e23a57015"
+        },
+        "txt": {
+          "path": "suite/fig05_epoch_dag.txt",
+          "name": "fig05_epoch_dag.txt",
+          "size_bytes": 2232,
+          "sha256": "74ce8791158e78c1d06e8407f95f3a7eef58869b8140b0a3e9e2f5d84d061779"
+        }
+      },
+      "artifacts": {
+        "scripts": [
+          {
+            "path": "scripts/00_generate_synthetic_data.py",
+            "name": "00_generate_synthetic_data.py",
+            "size_bytes": 44344,
+            "sha256": "e2e61678ec7668ab8eab5ea506d1aa342b8f60b171e95a06733b828b9646f453"
+          },
+          {
+            "path": "scripts/fig05_v1_r_gate.R",
+            "name": "fig05_v1_r_gate.R",
+            "size_bytes": 11806,
+            "sha256": "ce3e0033443a4b1254a8aa3f0bc7aade4e44cc16194b385b250bad51221d27df"
+          }
+        ],
+        "data": [
+          {
+            "path": "data/fig05_epoch_dag/dag_edges.csv",
+            "name": "dag_edges.csv",
+            "size_bytes": 275,
+            "sha256": "7a273cc99fcc0f2fb8d8a2a90f1ec336a109319a5a39b4207d0ef8e53e9041e3"
+          },
+          {
+            "path": "data/fig05_epoch_dag/dag_nodes.csv",
+            "name": "dag_nodes.csv",
+            "size_bytes": 1846,
+            "sha256": "95c076e809faab2f0fde46d538aac8665b58e40aa1d7028e9bb4d0f04144fe28"
+          },
+          {
+            "path": "data/fig05_epoch_dag/novelty_loo.csv",
+            "name": "novelty_loo.csv",
+            "size_bytes": 31457,
+            "sha256": "d6e9548824bdbbd301ce4c87f1286983b3df7390484cf54333aa12f0ca21ee98"
+          }
+        ],
+        "intermediate": []
+      }
+    },
+    {
+      "id": "fig06",
+      "slug": "fig06_arrgls",
+      "number": 6,
+      "display_label": "Fig. 6",
+      "is_supplementary": false,
+      "section": "Sec. 2.6 & App. A-B",
+      "claim_status": "Methodological Schematic & Exact Numerical Verification",
+      "title": "Arrangement-Class Lumpable CTMC, Reliability Gate & Dual-Decomposition Phasing",
+      "active_iteration": "v1_r_arrgls",
+      "status": "reviewing",
+      "notes": "",
+      "iterations": [
+        {
+          "id": "v1_r_arrgls",
+          "label": "v1 r arrgls",
+          "files": {
+            "pdf": {
+              "path": "iterations/fig06_arrgls/v1_r_arrgls/fig06_arrgls.pdf",
+              "name": "fig06_arrgls.pdf",
+              "size_bytes": 261386,
+              "sha256": "50f48e0c40de593cd63d26c8210e2181c4288e35b476083a80482a5692ec02ce"
+            },
+            "svg": {
+              "path": "iterations/fig06_arrgls/v1_r_arrgls/fig06_arrgls.svg",
+              "name": "fig06_arrgls.svg",
+              "size_bytes": 202755,
+              "sha256": "a5097dc6445a01bb91b9e89e290f7931884ca4d36e7d94ee2f2dcfa9d5198f2b"
+            },
+            "png": {
+              "path": "iterations/fig06_arrgls/v1_r_arrgls/fig06_arrgls.png",
+              "name": "fig06_arrgls.png",
+              "size_bytes": 696150,
+              "sha256": "f7affa03e6ef693f45e444266b2da3d30c107c1c3d1fee8b521527ebc4a2db8b"
+            },
+            "txt": {
+              "path": "iterations/fig06_arrgls/v1_r_arrgls/fig06_arrgls.txt",
+              "name": "fig06_arrgls.txt",
+              "size_bytes": 3052,
+              "sha256": "b9938606ab141cb653865c760d5fcb0b290e3eb32536049a68e376704076a0be"
+            }
+          },
+          "caption": "Figure 6 (Methodological Schematic and Exact Numerical Verification; Section 2.6, Equations 2.7-2.8, and Appendices A-B). Structure-aware haplotype copying, anti-circularity safeguards, and certified diploid phasing in the Ancestral Recombination and Rearrangement Graph (ARRG) Li-Stephens haplotype-copying module (arrg-ls). Panel A: Arrangement-class lumpable continuous-time Markov chain (CTMC) transition kernel (left) and copying posterior (right). Because structural compatibility across a homology-axis interval depends on reference haplotype pairs (G_k, G_{k'}) solely through K = 3 local arrangement classes\u2014Standard (Std, n = 10), Inverted (Inv, n = 8), and insertion-carrying (SEG_ins+, n = 6)\u2014the N = 24 block-structured generator Q_tilde_t = -D + U Omega V^T is exactly lumpable. Its matrix exponential decomposes into diagonal within-state retention e^{-d_a} plus a K x K macro-generator Q_K and nonnegative jump kernel M_K >= 0, collapsing per-interval forward-backward complexity from dense O(N^3) to O(K^3 + KN). On short intervals where class exit rates are small (d_a << 1), both P_K(a, a) and e^{-d_a} approach 1, so direct subtraction exp(Q_K) - exp(-D_K) (with diagonal exit-rate matrix D_K) suffers catastrophic floating-point cancellation; pairing uniformization with nonnegative semigroup scaling-and-squaring computes M_K strictly via additions and multiplications of nonnegative terms. Driving Algorithm 4 across homologous segments SEG_1 through SEG_4 over 0-620 kilobases (kb) suppresses cross-class switching Delta M_t(G_k, G_{k'}) inside the [150, 480] kb inversion span, turning karyotype into a long-range haplotype tag (right). Panel B: Anti-circularity safeguards preventing confirmation bias. Conditioning target haplotype h_i at marker m* on a leave-one-individual-out (LOO) panel H_{-i} and emission-exclusive data D_{i,\\m*} excluding m* (Equation 2.7, left) guarantees zero marker self-counting. A smooth sigmoid reliability gate alpha_i in [0, 1] (Equation 2.8, right) maps standardized cross-fitted predictive fit Delta_gate(i) around threshold tau_gate = 0.6 to mix the copying prior with an uninformative flat prior (pi_flat): in-panel low-coverage whole-genome sequencing (WGS; alpha = 0.95) and historic herbarium (alpha = 0.78) samples retain panel support, whereas admixed (alpha = 0.40) and unsampled or contaminated outliers (alpha = 0.02) fall back smoothly toward pi_flat. Panel C: Read-backed diploid phasing via Lagrangian dual decomposition (Appendix B). Lagrange multipliers lambda_t^(r) couple Subproblem 1\u2014an exact diploid Viterbi chain on the hidden Markov model (HMM) with adjacent allele-masked cis/trans factors psi_{t,t+1}\u2014and Subproblem 2, a panel-independent long-read plus high-throughput chromosome conformation capture (Hi-C) phase graph (left). Polyak subgradient updates tighten the dual upper bound L(lambda^(r)) and primal lower bound P^(r) until they meet at gap = 0 (iteration 15, objective = -142.80), certifying exact global maximum a posteriori (MAP) phasing (right)."
+        }
+      ],
+      "suite_files": {
+        "pdf": {
+          "path": "suite/fig06_arrgls.pdf",
+          "name": "fig06_arrgls.pdf",
+          "size_bytes": 261386,
+          "sha256": "50f48e0c40de593cd63d26c8210e2181c4288e35b476083a80482a5692ec02ce"
+        },
+        "svg": {
+          "path": "suite/fig06_arrgls.svg",
+          "name": "fig06_arrgls.svg",
+          "size_bytes": 202755,
+          "sha256": "a5097dc6445a01bb91b9e89e290f7931884ca4d36e7d94ee2f2dcfa9d5198f2b"
+        },
+        "png": {
+          "path": "suite/fig06_arrgls.png",
+          "name": "fig06_arrgls.png",
+          "size_bytes": 696150,
+          "sha256": "f7affa03e6ef693f45e444266b2da3d30c107c1c3d1fee8b521527ebc4a2db8b"
+        },
+        "txt": {
+          "path": "suite/fig06_arrgls.txt",
+          "name": "fig06_arrgls.txt",
+          "size_bytes": 3052,
+          "sha256": "b9938606ab141cb653865c760d5fcb0b290e3eb32536049a68e376704076a0be"
+        }
+      },
+      "artifacts": {
+        "scripts": [
+          {
+            "path": "scripts/00_generate_synthetic_data.py",
+            "name": "00_generate_synthetic_data.py",
+            "size_bytes": 44344,
+            "sha256": "e2e61678ec7668ab8eab5ea506d1aa342b8f60b171e95a06733b828b9646f453"
+          },
+          {
+            "path": "scripts/fig06_v1_r_arrgls.R",
+            "name": "fig06_v1_r_arrgls.R",
+            "size_bytes": 28572,
+            "sha256": "3eff983403ab8c7a36821465b4a8d2af6f4af1ed95d21dc467f505802f6c1863"
+          }
+        ],
+        "data": [
+          {
+            "path": "data/fig06_arrgls/Q_tilde_24x24.csv",
+            "name": "Q_tilde_24x24.csv",
+            "size_bytes": 17712,
+            "sha256": "8cf5778159a3b6a770036ce444ab8cd9f75367e1a0a1c781caf66c1d5990ddf5"
+          },
+          {
+            "path": "data/fig06_arrgls/copying_ribbon.csv",
+            "name": "copying_ribbon.csv",
+            "size_bytes": 8571,
+            "sha256": "0f6c2d44d664629e86153ea7b71cd9bd71cf696c7f051207e13d13338302b91d"
+          },
+          {
+            "path": "data/fig06_arrgls/dual_decomp_trace.csv",
+            "name": "dual_decomp_trace.csv",
+            "size_bytes": 1567,
+            "sha256": "46c574c94bb4c05562f60427b1b73a2b1cc2b8ea0a81399b093117bd57769755"
+          },
+          {
+            "path": "data/fig06_arrgls/macro_matrices_3x3.csv",
+            "name": "macro_matrices_3x3.csv",
+            "size_bytes": 468,
+            "sha256": "fd1d8e21a0583fcbf2a6d2cbb52ab1f11c87adc786ad5623177be1be3ae522d5"
+          },
+          {
+            "path": "data/fig06_arrgls/reliability_gate_curve.csv",
+            "name": "reliability_gate_curve.csv",
+            "size_bytes": 6551,
+            "sha256": "852c19b0b0ff990adff6fcc927d89e06d0bd44b6911acf06f82d042f562ee02f"
+          },
+          {
+            "path": "data/fig06_arrgls/reliability_gate_points.csv",
+            "name": "reliability_gate_points.csv",
+            "size_bytes": 217,
+            "sha256": "7ec9c61ca29e888af84fe21f9562dbc7a1fe58e9585069b1766cafbb0a1478e2"
+          }
+        ],
+        "intermediate": []
+      }
+    },
+    {
+      "id": "fig07",
+      "slug": "fig07_rmap_eig",
+      "number": 7,
+      "display_label": "Fig. 7",
+      "is_supplementary": false,
+      "section": "Sec. 2.7, Table 2 & Sec. 4.3",
+      "claim_status": "Illustrative Multi-Modality Simulation & Decision Theory",
+      "title": "Recombination Map Identifiability & EIG-per-Cost Experimental Design",
+      "active_iteration": "v1_r_rmap_eig",
+      "status": "reviewing",
+      "notes": "",
+      "iterations": [
+        {
+          "id": "v1_r_rmap_eig",
+          "label": "v1 r rmap eig",
+          "files": {
+            "pdf": {
+              "path": "iterations/fig07_rmap_eig/v1_r_rmap_eig/fig07_rmap_eig.pdf",
+              "name": "fig07_rmap_eig.pdf",
+              "size_bytes": 208346,
+              "sha256": "a209c7fd3ad1c1c1f6f665e9a2a0ac9d6283aba633d1a678bdda04b0d19fd44c"
+            },
+            "svg": {
+              "path": "iterations/fig07_rmap_eig/v1_r_rmap_eig/fig07_rmap_eig.svg",
+              "name": "fig07_rmap_eig.svg",
+              "size_bytes": 184033,
+              "sha256": "92c6d2931b49b474d9366d3224360df9422991ee06cf17a035bbe52cb79568a3"
+            },
+            "png": {
+              "path": "iterations/fig07_rmap_eig/v1_r_rmap_eig/fig07_rmap_eig.png",
+              "name": "fig07_rmap_eig.png",
+              "size_bytes": 816185,
+              "sha256": "920a2fa076bf0f768d4a6844a08c0272a847f2faf8c85a6edce65a3fa6efe4ec"
+            },
+            "txt": {
+              "path": "iterations/fig07_rmap_eig/v1_r_rmap_eig/fig07_rmap_eig.txt",
+              "name": "fig07_rmap_eig.txt",
+              "size_bytes": 2976,
+              "sha256": "dd741a02bdffd30e96d8be498960cca5743e2f34ead149f7c86d460f7e1a4585"
+            }
+          },
+          "caption": "Figure 7 (Illustrative Multi-Modality Simulation and Decision Theory; Section 2.7, Table 2, and Section 4.3). Recombination-map structural identifiability in the recombination-rate estimation module (rmap) and cost-normalized experimental design. Under the factorization r(x, G_i, G_j) = r_0(x) kappa(x; G_i, G_j) eta, the product r_0 kappa eta is invariant to reciprocal rescaling of the baseline homokaryotypic rate r_0(x), structural suppression modifier kappa(x; G_i, G_j), and global biological scaling eta, creating a structural identifiability problem unless distinct data modalities anchor separate factors. Panel A aligns five tracks over 0-760 kilobases (kb) across homologous segments SEG_1 through SEG_5 (with the SEG_2-SEG_3 inversion [150, 480] kb shaded in orange): (1) an external second-generation filial intercross (F2) or recombinant inbred line (RIL) genetic map in coarse 76 kb bins directly anchors the absolute Morgan scale of r_0 in centimorgans per megabase (cM/Mb; right axis: bin centimorgans), though coarse resolution and cross-specific eta can confound fine structure; (2) admixture ancestry switch densities reveal fine-scale r_0(x) profile and the sharp inversion suppression dip kappa(x), while absolute magnitude remains strictly confounded by 2 m_adm (1 - m_adm) t_adm; (3) ancestral recombination graph (ARG) and linkage disequilibrium (LD) class-stratified exposure contrasts homokaryotypic (hom) r_hat(x | hom) against heterokaryotypic (het) r_hat(x | het), where their ratio isolates kappa(x) while absolute levels scale proportionally to four times the effective population size (4 N_e); (4) a smooth genomic covariate prior mu_prior(s) +/- sigma_s regularizes marker-sparse segments without resolving kappa(x) independently; and (5) joint hierarchical inference in rmap fuses all sources into calibrated posteriors with 95% credible interval (CI) ribbons recovering both ground-truth r_0(x) and r_0(x) kappa(x). Panel B evaluates sequencing prioritization under Equation 4.2 by plotting Expected Information Gain EIG(i, a) (expected posterior entropy reduction in nats) against assay cost c_a in United States dollars (USD) on a log10 horizontal axis across skim whole-genome sequencing (WGS), targeted presence/absence variation (PAV) junction capture, long reads, high-throughput chromosome conformation capture (Hi-C) proximity ligation, deep WGS, and deep assembly. Because iso-utility contours U(i, a) = EIG(i, a) / c_a = constant satisfy EIG = U * c_a, they trace exponentially rising curves on log-cost versus linear-EIG axes. Ranking by U(i, a) prioritizes cost-effective informative assays over maximal raw entropy reduction: Herbarium Inverted (Inv.) + 3x Skim WGS ($22 USD, EIG = 0.78 nats) attains the highest contour (U = 0.0355 nats/USD), outperforming higher-raw-EIG Long Reads (1.32 nats at $145 USD, U = 0.0091 nats/USD) and Deep Assembly (0.92 nats at $620 USD, U = 0.0015 nats/USD) in information gained per dollar."
+        }
+      ],
+      "suite_files": {
+        "pdf": {
+          "path": "suite/fig07_rmap_eig.pdf",
+          "name": "fig07_rmap_eig.pdf",
+          "size_bytes": 208346,
+          "sha256": "a209c7fd3ad1c1c1f6f665e9a2a0ac9d6283aba633d1a678bdda04b0d19fd44c"
+        },
+        "svg": {
+          "path": "suite/fig07_rmap_eig.svg",
+          "name": "fig07_rmap_eig.svg",
+          "size_bytes": 184033,
+          "sha256": "92c6d2931b49b474d9366d3224360df9422991ee06cf17a035bbe52cb79568a3"
+        },
+        "png": {
+          "path": "suite/fig07_rmap_eig.png",
+          "name": "fig07_rmap_eig.png",
+          "size_bytes": 816185,
+          "sha256": "920a2fa076bf0f768d4a6844a08c0272a847f2faf8c85a6edce65a3fa6efe4ec"
+        },
+        "txt": {
+          "path": "suite/fig07_rmap_eig.txt",
+          "name": "fig07_rmap_eig.txt",
+          "size_bytes": 2976,
+          "sha256": "dd741a02bdffd30e96d8be498960cca5743e2f34ead149f7c86d460f7e1a4585"
+        }
+      },
+      "artifacts": {
+        "scripts": [
+          {
+            "path": "scripts/00_generate_synthetic_data.py",
+            "name": "00_generate_synthetic_data.py",
+            "size_bytes": 44344,
+            "sha256": "e2e61678ec7668ab8eab5ea506d1aa342b8f60b171e95a06733b828b9646f453"
+          },
+          {
+            "path": "scripts/fig07_v1_r_rmap_eig.R",
+            "name": "fig07_v1_r_rmap_eig.R",
+            "size_bytes": 17882,
+            "sha256": "11300d2aef3db909e9a76e9f3f994a829d2fd95220ff4ac03147f39e2da64cb4"
+          }
+        ],
+        "data": [
+          {
+            "path": "data/fig07_rmap_eig/eig_assays.csv",
+            "name": "eig_assays.csv",
+            "size_bytes": 666,
+            "sha256": "07677ce457616c2d43eac70996226b73c972bb08258f6c0b4519eba0e69dc0bf"
+          },
+          {
+            "path": "data/fig07_rmap_eig/modality_f2_map.csv",
+            "name": "modality_f2_map.csv",
+            "size_bytes": 400,
+            "sha256": "a98496acdd7a582f05ccbb8ef47f7b37b95274db4a4ae35f458ca0c87522e76d"
+          },
+          {
+            "path": "data/fig07_rmap_eig/rmap_modalities.csv",
+            "name": "rmap_modalities.csv",
+            "size_bytes": 89406,
+            "sha256": "32335384b8a418639f6da5ce9c9c1d2d1722c9b2486ff9039f978a518a8c612d"
+          },
+          {
+            "path": "data/shared_simbench_7seg/adjacencies.csv",
+            "name": "adjacencies.csv",
+            "size_bytes": 423,
+            "sha256": "5b0b0c8ed255142b50b2cf2b37ee8cf8b91aafe7eb5e2386a342317366df057e"
+          },
+          {
+            "path": "data/shared_simbench_7seg/event_posteriors.csv",
+            "name": "event_posteriors.csv",
+            "size_bytes": 17891,
+            "sha256": "1cd84e2684d9ca764aa52f65249b3397fbdebc7c2af2a55b448aaaef22faa832"
+          },
+          {
+            "path": "data/shared_simbench_7seg/local_trees_edges.csv",
+            "name": "local_trees_edges.csv",
+            "size_bytes": 2431,
+            "sha256": "d9a42b2db0e5235ea09854fab7143a47eb4d960331b299ee32652649824227bc"
+          },
+          {
+            "path": "data/shared_simbench_7seg/local_trees_nodes.csv",
+            "name": "local_trees_nodes.csv",
+            "size_bytes": 5385,
+            "sha256": "53e9a4cc0805661502a1ab855f010a85d035170bd97417a2552d7dc8ba4601f2"
+          },
+          {
+            "path": "data/shared_simbench_7seg/rate_map.csv",
+            "name": "rate_map.csv",
+            "size_bytes": 29633,
+            "sha256": "f7d606e2d748b9c9b147ed6f9e4b17f1622633fab1fa717437ca98b59fe11566"
+          },
+          {
+            "path": "data/shared_simbench_7seg/rearrangements.csv",
+            "name": "rearrangements.csv",
+            "size_bytes": 383,
+            "sha256": "d4c118935a145f74f1c5c7fc3a52bf0ebed67277c64be6ebd6841d73f5b30a15"
+          },
+          {
+            "path": "data/shared_simbench_7seg/segment_ancestry.csv",
+            "name": "segment_ancestry.csv",
+            "size_bytes": 283,
+            "sha256": "537c19345c2b8e368e0215027bb998f6b058f67b4bd7e5983845c9d6bad27ca2"
+          },
+          {
+            "path": "data/shared_simbench_7seg/segment_states.csv",
+            "name": "segment_states.csv",
+            "size_bytes": 3064,
+            "sha256": "39081ec047105fe6c612d5876f5661c66b06b413980105921d8318465ad76045"
+          },
+          {
+            "path": "data/shared_simbench_7seg/segments.csv",
+            "name": "segments.csv",
+            "size_bytes": 703,
+            "sha256": "3031346de662f2d0decea348ed929274570a675e1ef3f1ad7d5035157ce7d1c7"
+          },
+          {
+            "path": "data/shared_simbench_7seg/simbench_7seg.trees",
+            "name": "simbench_7seg.trees",
+            "size_bytes": 11100,
+            "sha256": "f2c46a31090e70b85850cd863e50c12e1e216ac4848286dcac35bfe4567fc8b4"
+          }
+        ],
+        "intermediate": []
+      }
+    },
+    {
+      "id": "figS01",
+      "slug": "figS01_epoch_dag",
+      "number": 101,
+      "display_label": "Fig. S1",
+      "is_supplementary": true,
+      "section": "Supplementary (Sec. 2.5, 2.7 & Table 3)",
+      "claim_status": "Architectural Schematic (Content-Addressed DAG)",
+      "title": "Content-Addressed Dependency DAG (G_dep) & Parallelism Tiers",
+      "active_iteration": "v1_graphviz_dag",
+      "status": "reviewing",
+      "notes": "Moved from Figure 5 Panel B per interactive review.",
+      "iterations": [
+        {
+          "id": "v1_graphviz_dag",
+          "label": "v1 graphviz dag",
+          "files": {
+            "pdf": {
+              "path": "iterations/figS01_epoch_dag/v1_graphviz_dag/figS01_epoch_dag.pdf",
+              "name": "figS01_epoch_dag.pdf",
+              "size_bytes": 123620,
+              "sha256": "e840bde881cf1794c82391ff46e2037bae2f4ff9472eca57bd2eff152624c8f5"
+            },
+            "svg": {
+              "path": "iterations/figS01_epoch_dag/v1_graphviz_dag/figS01_epoch_dag.svg",
+              "name": "figS01_epoch_dag.svg",
+              "size_bytes": 48148,
+              "sha256": "3250cc256ab89bb0e2d0e8ab7bd8b7db12725d96ae4ad4265904ff73bb0fb9e7"
+            },
+            "png": {
+              "path": "iterations/figS01_epoch_dag/v1_graphviz_dag/figS01_epoch_dag.png",
+              "name": "figS01_epoch_dag.png",
+              "size_bytes": 548955,
+              "sha256": "c40ec2073b925a604863743150c4b790f7552356cb3e53240f96340fd773b90c"
+            },
+            "txt": {
+              "path": "iterations/figS01_epoch_dag/v1_graphviz_dag/figS01_epoch_dag.txt",
+              "name": "figS01_epoch_dag.txt",
+              "size_bytes": 2167,
+              "sha256": "97d412a3c46a248bdf453ec622103ccae11f004c9729ad0290125c603bf04d81"
+            }
+          },
+          "caption": "Supplementary Figure S1 (v1 \u2014 Graphviz). Content-addressed dependency directed acyclic graph (DAG) G_dep and Table 3 parallelism tiers (architectural schematic). Triggered by slow-lane admission in the Figure 5 leave-one-individual-out (LOO) gate (either excess novelty mass nu > tau_nu or a structural junction contradiction), epoch updating propagates incrementally through G_dep across four Table 3 parallelism tiers spanning five colinear blocks (beta1..beta5) and two breakpoint clusters (c1, c2). Each node records a 12-character truncated Secure Hash Algorithm 256-bit (SHA-256) digest of its inputs and parameters (sha256_curr vs. sha256_prev). In Tier 1 (Streaming Per-Library; O(N_reads,l) runtime using a static frozen dictionary), a novel variant in block beta2 invalidates only Residual Assembly (4bc66f6a4247 -> cf1483ac690c) and its local compacted colored de Bruijn graph (cDBG) component (00dc604aa564 -> fc4bdea7af2d; crimson DIRTY badges). In Tier 2 (Embarrassingly Parallel Per-Block across P workers), invalidation is confined to the dirty block set B_dirty = {beta2}: Block beta2 (4626910c0399 -> 8b7542bcbe44) and Marker m2* (66783488bfd3 -> 1ff232f3c607) become dirty and force downstream recomputation (amber RECOMPUTED badges) of genotype likelihood GL(beta2) (ee254f5bbb76 -> 22a2aa8b9b07) and genotype posterior with local tree GP / T(beta2) (d4e460db1ce2 -> 8d7ba9e2972b). Unaffected blocks beta1 and beta3..beta5\u2014together with their positional Burrows-Wheeler transform (PBWT) indices, markers, GLs, and GP/T artifacts\u2014achieve exact SHA-256 cache hits (sha256_curr = sha256_prev; slate CACHED badges). In Tier 3 (Neighborhood-Coupled), recomputation propagates only to incident breakpoint cluster c1 within its +/- 3 l_out flanking window (09a2b2224c9f -> c68f15acd367), reading GP / T(beta1) via a cached edge while leaving cluster c2 (443db2f4f643) untouched. In Tier 4 (Sparse Global), global recombination rate map (rmap) and nuisance hyperparameters (e5a2ed8eea56) evaluate sufficient-statistic drift from c1; because drift remains below tolerance (tol), global updates are skipped and the cached SHA-256 digest is preserved."
+        },
+        {
+          "id": "v2_r_grid_dag",
+          "label": "v2 r grid dag",
+          "files": {
+            "pdf": {
+              "path": "iterations/figS01_epoch_dag/v2_r_grid_dag/figS01_epoch_dag.pdf",
+              "name": "figS01_epoch_dag.pdf",
+              "size_bytes": 121414,
+              "sha256": "199e0d87112e9045120d20ba35ffae2acfb533cf89a02580c53ceb519df2ba11"
+            },
+            "svg": {
+              "path": "iterations/figS01_epoch_dag/v2_r_grid_dag/figS01_epoch_dag.svg",
+              "name": "figS01_epoch_dag.svg",
+              "size_bytes": 54582,
+              "sha256": "04613b88acf47f447e93abb558a0885b12d96e736595df0410f79e721d458833"
+            },
+            "png": {
+              "path": "iterations/figS01_epoch_dag/v2_r_grid_dag/figS01_epoch_dag.png",
+              "name": "figS01_epoch_dag.png",
+              "size_bytes": 576678,
+              "sha256": "ea1a5f00d9e3279735c650223ff607f8b511e217e4a0d2b8f1ac8ec4355c7d44"
+            },
+            "txt": {
+              "path": "iterations/figS01_epoch_dag/v2_r_grid_dag/figS01_epoch_dag.txt",
+              "name": "figS01_epoch_dag.txt",
+              "size_bytes": 2156,
+              "sha256": "028f6cef60774eef2ed457d3c1da523515100bd203973b66d4477755fb11b68c"
+            }
+          },
+          "caption": "Supplementary Figure S1 (v2 \u2014 Pure-R Grid DAG). Content-addressed dependency directed acyclic graph (DAG) G_dep and Table 3 parallelism tiers rendered in a strict (block x pipeline-stage) geometric grid layout (architectural schematic). Following slow-lane promotion in the Figure 5 leave-one-individual-out (LOO) admission gate (triggered either by excess novelty mass nu > tau_nu or by a structural junction contradiction), incremental propagation executes across four Table 3 parallelism tiers spanning five colinear blocks (beta1..beta5) and two breakpoint clusters (c1, c2). Each node tracks a 12-character truncated Secure Hash Algorithm 256-bit (SHA-256) digest of its upstream inputs and parameters (sha256_curr vs. sha256_prev). In Tier 1 (Streaming Per-Library; O(N_reads,l) time with a static frozen dictionary), a marker edit initiated in block beta2 invalidates only Residual Assembly (4bc66f6a4247 -> cf1483ac690c) and its compacted colored de Bruijn graph (cDBG) component (00dc604aa564 -> fc4bdea7af2d; crimson DIRTY badges). In Tier 2 (Embarrassingly Parallel Per-Block across P workers), invalidation is isolated to the dirty block set B_dirty = {beta2}: Block beta2 (4626910c0399 -> 8b7542bcbe44) and Marker m2* (66783488bfd3 -> 1ff232f3c607) are invalidated, driving downstream recomputation (amber RECOMP badges) of genotype likelihood GL(beta2) (ee254f5bbb76 -> 22a2aa8b9b07) and genotype posterior with local tree GP / T(beta2) (d4e460db1ce2 -> 8d7ba9e2972b). All unaffected blocks (beta1, beta3..beta5) and their positional Burrows-Wheeler transform (PBWT) indices, markers, GLs, and GP/T artifacts yield exact SHA-256 cache hits (sha256_curr = sha256_prev; slate CACHED badges). In Tier 3 (Neighborhood-Coupled), recomputation reaches only incident breakpoint cluster c1 within its +/- 3 l_out flanking window (09a2b2224c9f -> c68f15acd367), reading GP / T(beta1) via a cached edge while leaving cluster c2 (443db2f4f643) untouched. In Tier 4 (Sparse Global), global recombination rate map (rmap) and nuisance hyperparameters (e5a2ed8eea56) skip updating because sufficient-statistic drift from c1 remains below tolerance (tol)."
+        }
+      ],
+      "suite_files": {
+        "pdf": {
+          "path": "suite/figS01_epoch_dag.pdf",
+          "name": "figS01_epoch_dag.pdf",
+          "size_bytes": 123620,
+          "sha256": "e840bde881cf1794c82391ff46e2037bae2f4ff9472eca57bd2eff152624c8f5"
+        },
+        "svg": {
+          "path": "suite/figS01_epoch_dag.svg",
+          "name": "figS01_epoch_dag.svg",
+          "size_bytes": 48148,
+          "sha256": "3250cc256ab89bb0e2d0e8ab7bd8b7db12725d96ae4ad4265904ff73bb0fb9e7"
+        },
+        "png": {
+          "path": "suite/figS01_epoch_dag.png",
+          "name": "figS01_epoch_dag.png",
+          "size_bytes": 548955,
+          "sha256": "c40ec2073b925a604863743150c4b790f7552356cb3e53240f96340fd773b90c"
+        },
+        "txt": {
+          "path": "suite/figS01_epoch_dag.txt",
+          "name": "figS01_epoch_dag.txt",
+          "size_bytes": 2167,
+          "sha256": "97d412a3c46a248bdf453ec622103ccae11f004c9729ad0290125c603bf04d81"
+        }
+      },
+      "artifacts": {
+        "scripts": [
+          {
+            "path": "scripts/00_generate_synthetic_data.py",
+            "name": "00_generate_synthetic_data.py",
+            "size_bytes": 44344,
+            "sha256": "e2e61678ec7668ab8eab5ea506d1aa342b8f60b171e95a06733b828b9646f453"
+          },
+          {
+            "path": "scripts/figS01_v1_graphviz_dag.py",
+            "name": "figS01_v1_graphviz_dag.py",
+            "size_bytes": 16864,
+            "sha256": "18cd3760cd9c6d9d21b3f03d7a18f199ed869ee479c6435334e0f7a5172a2118"
+          },
+          {
+            "path": "scripts/figS01_v2_r_grid_dag.R",
+            "name": "figS01_v2_r_grid_dag.R",
+            "size_bytes": 16701,
+            "sha256": "65e3c18ae8e69f5e17f4a079ce990044fe36c21e37ccb43f42aadab6f689c523"
+          }
+        ],
+        "data": [
+          {
+            "path": "data/fig05_epoch_dag/dag_edges.csv",
+            "name": "dag_edges.csv",
+            "size_bytes": 275,
+            "sha256": "7a273cc99fcc0f2fb8d8a2a90f1ec336a109319a5a39b4207d0ef8e53e9041e3"
+          },
+          {
+            "path": "data/fig05_epoch_dag/dag_nodes.csv",
+            "name": "dag_nodes.csv",
+            "size_bytes": 1846,
+            "sha256": "95c076e809faab2f0fde46d538aac8665b58e40aa1d7028e9bb4d0f04144fe28"
+          },
+          {
+            "path": "data/fig05_epoch_dag/novelty_loo.csv",
+            "name": "novelty_loo.csv",
+            "size_bytes": 31457,
+            "sha256": "d6e9548824bdbbd301ce4c87f1286983b3df7390484cf54333aa12f0ca21ee98"
+          }
+        ],
+        "intermediate": [
+          {
+            "path": "intermediate/figS01/v1_dag.gv",
+            "name": "v1_dag.gv",
+            "size_bytes": 20993,
+            "sha256": "be203af52aee0e3a3a44f0ad82219645dafbb1b205e9b055e5a843a45a844b85"
+          },
+          {
+            "path": "intermediate/figS01/v1_dag.svg",
+            "name": "v1_dag.svg",
+            "size_bytes": 50007,
+            "sha256": "c062e217b8c8a0f12731c1ea257342b02ec26f32acc137c233b9d06dfc7818b3"
+          }
+        ]
+      }
+    }
+  ]
+}

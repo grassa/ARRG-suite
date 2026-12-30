@@ -1,0 +1,484 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="180.00mm" height="158.00mm" viewBox="0 0 510.24 447.87">
+<rect x="0" y="0" width="510.24" height="447.87" fill="#FFFFFF"/>
+<text x="14.17" y="18.43" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#1C2833">Figure 1: Separating Sequence Ancestry from Genome Architecture (v1 Hybrid)</text>
+<text x="14.17" y="29.76" font-family="Helvetica, Arial, sans-serif" font-size="7.8" fill="#566573">Architectural / Conceptual Schematic — Four-segment slice (SEG_1..SEG_3, SEG_ins) and arrg-suite dataflow</text>
+<text x="10.50" y="43.52" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#1C2833">A</text>
+<text x="24.50" y="43.52" font-family="Helvetica, Arial, sans-serif" font-size="9.0" font-weight="bold" fill="#1C2833">Conceptual Contrast: Linear-Reference ARG vs. Two-Layer ARRG</text>
+<g transform="translate(18.664, 47.016) scale(0.958797) translate(-0.000, -0.000)">
+<g xmlns="http://www.w3.org/2000/svg" class="svglite">
+<defs>
+  <style type="text/css">
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  </style>
+</defs>
+<rect width="100%" height="100%" style="stroke: none; fill: #FFFFFF;" />
+<defs>
+  <clipPath id="pA_cpMC4wMHw0OTMuMjN8MC4wMHwyNDYuNjE=">
+    <rect x="0.00" y="0.00" width="493.23" height="246.61" />
+  </clipPath>
+</defs>
+<g clip-path="url(#pA_cpMC4wMHw0OTMuMjN8MC4wMHwyNDYuNjE=)">
+</g>
+<defs>
+  <clipPath id="pA_cpMS4wMHw0OTIuMjN8MC4wMHwyNDYuNjE=">
+    <rect x="1.00" y="0.00" width="491.24" height="246.61" />
+  </clipPath>
+</defs>
+<g clip-path="url(#pA_cpMS4wMHw0OTIuMjN8MC4wMHwyNDYuNjE=)">
+<rect x="1.00" y="0.00" width="491.24" height="246.61" style="stroke-width: 0.00; stroke: none; fill: #FFFFFF;" />
+</g>
+<g clip-path="url(#pA_cpMC4wMHw0OTMuMjN8MC4wMHwyNDYuNjE=)">
+<rect x="1.99" y="1.00" width="489.24" height="244.62" style="stroke-width: 0.00; stroke: none; fill: #FFFFFF;" />
+<rect x="5.66" y="7.11" width="227.50" height="233.61" style="stroke-width: 1.07; stroke: #D5DBDB; stroke-linecap: butt; stroke-linejoin: miter; fill: #FBFCFC;" />
+<rect x="255.18" y="7.11" width="232.39" height="233.61" style="stroke-width: 1.28; stroke: #AED6F1; stroke-linecap: butt; stroke-linejoin: miter; fill: #F8FBFD;" />
+<text x="119.41" y="19.33" text-anchor="middle" style="font-size: 8.82px; font-weight: bold;fill: #1C2833; font-family: &quot;Helvetica&quot;;" textLength="152.08px" lengthAdjust="spacingAndGlyphs">Conventional Linear-Reference ARG</text>
+<text x="119.41" y="29.27" text-anchor="middle" style="font-size: 6.54px;fill: #566573; font-family: &quot;Helvetica&quot;;" textLength="175.86px" lengthAdjust="spacingAndGlyphs">Single collinear reference forces missing data &amp; broken trees</text>
+<text x="371.37" y="19.33" text-anchor="middle" style="font-size: 8.82px; font-weight: bold;fill: #1B4F72; font-family: &quot;Helvetica&quot;;" textLength="223.03px" lengthAdjust="spacingAndGlyphs">Two-Layer ARRG (Sequence Ancestry + Architecture)</text>
+<text x="371.37" y="29.27" text-anchor="middle" style="font-size: 6.54px;fill: #566573; font-family: &quot;Helvetica&quot;;" textLength="171.16px" lengthAdjust="spacingAndGlyphs">Coupled layers joined by stable homologous segment UIDs</text>
+<line x1="236.34" y1="120.86" x2="252.00" y2="120.86" style="stroke-width: 1.92; stroke: #1B4F72; stroke-linecap: butt;" />
+<polygon points="248.56,122.85 252.00,120.86 248.56,118.88 " style="stroke-width: 1.92; stroke: #1B4F72; stroke-linecap: butt; fill: #1B4F72;" />
+<line x1="15.45" y1="181.53" x2="191.57" y2="181.53" style="stroke-width: 1.28; stroke: #1C2833; stroke-linecap: butt;" />
+<text x="103.51" y="162.79" text-anchor="middle" style="font-size: 6.40px; font-weight: bold;fill: #1C2833; font-family: &quot;Helvetica&quot;;" textLength="102.34px" lengthAdjust="spacingAndGlyphs">Linear Reference Coordinate Axis</text>
+<rect x="195.24" y="166.12" width="33.76" height="17.12" style="stroke-width: 0.96; stroke: #C0392B; stroke-dasharray: 5.12,5.12; stroke-linecap: butt; stroke-linejoin: miter; fill: #FADBD8;" />
+<text x="212.12" y="173.73" text-anchor="middle" style="font-size: 5.26px; font-weight: bold;fill: #C0392B; font-family: &quot;Helvetica&quot;;" textLength="21.58px" lengthAdjust="spacingAndGlyphs">SEG_ins</text>
+<text x="212.12" y="179.41" text-anchor="middle" style="font-size: 5.26px; font-weight: bold;fill: #C0392B; font-family: &quot;Helvetica&quot;;" textLength="26.53px" lengthAdjust="spacingAndGlyphs">(unplaced)</text>
+<rect x="15.45" y="166.85" width="57.00" height="12.72" style="stroke-width: 1.07; stroke: #1B4F72; stroke-linecap: butt; stroke-linejoin: miter; fill: #D6EAF8;" />
+<text x="43.95" y="175.51" text-anchor="middle" style="font-size: 6.40px; font-weight: bold;fill: #1B4F72; font-family: &quot;Helvetica&quot;;" textLength="20.59px" lengthAdjust="spacingAndGlyphs">SEG_1</text>
+<rect x="74.89" y="166.85" width="57.00" height="12.72" style="stroke-width: 1.07; stroke: #D95F02; stroke-linecap: butt; stroke-linejoin: miter; fill: #FDEBD0;" />
+<text x="103.39" y="175.51" text-anchor="middle" style="font-size: 6.40px; font-weight: bold;fill: #D95F02; font-family: &quot;Helvetica&quot;;" textLength="20.59px" lengthAdjust="spacingAndGlyphs">SEG_2</text>
+<rect x="134.33" y="166.85" width="57.24" height="12.72" style="stroke-width: 1.07; stroke: #D95F02; stroke-linecap: butt; stroke-linejoin: miter; fill: #FDEBD0;" />
+<text x="162.95" y="175.51" text-anchor="middle" style="font-size: 6.40px; font-weight: bold;fill: #D95F02; font-family: &quot;Helvetica&quot;;" textLength="20.59px" lengthAdjust="spacingAndGlyphs">SEG_3</text>
+<rect x="74.89" y="206.48" width="116.68" height="25.69" style="stroke-width: 0.96; stroke: #C0392B; stroke-dasharray: 1.28,3.84; stroke-linecap: butt; stroke-linejoin: miter; fill: #FDF2F2;" />
+<text x="133.11" y="216.94" text-anchor="middle" style="font-size: 5.98px; font-weight: bold;fill: #C0392B; font-family: &quot;Helvetica&quot;;" textLength="113.33px" lengthAdjust="spacingAndGlyphs">Inverted karyotype (SEG_3- &lt;-&gt; SEG_2-)</text>
+<text x="133.11" y="227.06" text-anchor="middle" style="font-size: 5.55px;fill: #566573; font-family: &quot;Helvetica&quot;;" textLength="113.28px" lengthAdjust="spacingAndGlyphs">Collinearity broken -&gt; clipped / discordant split</text>
+<line x1="103.51" y1="183.24" x2="162.95" y2="205.74" style="stroke-width: 1.39; stroke: #C0392B; stroke-dasharray: 7.40,7.40; stroke-linecap: butt;" />
+<line x1="162.95" y1="183.24" x2="103.51" y2="205.74" style="stroke-width: 1.39; stroke: #C0392B; stroke-dasharray: 7.40,7.40; stroke-linecap: butt;" />
+<line x1="24.01" y1="140.43" x2="30.12" y2="108.63" style="stroke-width: 1.17; stroke: #1B4F72; stroke-linecap: butt;" />
+<line x1="36.24" y1="140.43" x2="30.12" y2="108.63" style="stroke-width: 1.17; stroke: #1B4F72; stroke-linecap: butt;" />
+<line x1="30.12" y1="108.63" x2="43.58" y2="74.38" style="stroke-width: 1.17; stroke: #1B4F72; stroke-linecap: butt;" />
+<line x1="50.92" y1="140.43" x2="57.03" y2="108.63" style="stroke-width: 1.17; stroke: #1B4F72; stroke-linecap: butt;" />
+<line x1="63.15" y1="140.43" x2="57.03" y2="108.63" style="stroke-width: 1.17; stroke: #1B4F72; stroke-linecap: butt;" />
+<line x1="57.03" y1="108.63" x2="43.58" y2="74.38" style="stroke-width: 1.17; stroke: #1B4F72; stroke-linecap: butt;" />
+<line x1="30.12" y1="108.63" x2="30.12" y2="108.63" style="stroke-width: 1.17; stroke: #1B4F72; stroke-linecap: butt;" />
+<line x1="57.03" y1="108.63" x2="57.03" y2="108.63" style="stroke-width: 1.17; stroke: #1B4F72; stroke-linecap: butt;" />
+<line x1="43.58" y1="74.38" x2="43.58" y2="57.26" style="stroke-width: 1.17; stroke: #1B4F72; stroke-linecap: butt;" />
+<circle cx="24.01" cy="140.43" r="1.77" style="stroke-width: 0.55; stroke: #1B4F72; fill: #1B4F72;" />
+<circle cx="36.24" cy="140.43" r="1.77" style="stroke-width: 0.55; stroke: #1B4F72; fill: #1B4F72;" />
+<circle cx="50.92" cy="140.43" r="1.77" style="stroke-width: 0.55; stroke: #1B4F72; fill: #1B4F72;" />
+<circle cx="63.15" cy="140.43" r="1.77" style="stroke-width: 0.55; stroke: #1B4F72; fill: #1B4F72;" />
+<text x="43.58" y="45.22" text-anchor="middle" style="font-size: 5.69px;fill: #1B4F72; font-family: &quot;Helvetica&quot;;" textLength="24.94px" lengthAdjust="spacingAndGlyphs">Local tree</text>
+<text x="43.58" y="51.37" text-anchor="middle" style="font-size: 5.69px;fill: #1B4F72; font-family: &quot;Helvetica&quot;;" textLength="23.67px" lengthAdjust="spacingAndGlyphs">(colinear)</text>
+<line x1="85.16" y1="140.43" x2="94.95" y2="111.08" style="stroke-width: 1.17; stroke: #C0392B; stroke-dasharray: 6.26,6.26; stroke-linecap: butt;" />
+<line x1="104.73" y1="140.43" x2="94.95" y2="111.08" style="stroke-width: 1.17; stroke: #C0392B; stroke-dasharray: 6.26,6.26; stroke-linecap: butt;" />
+<line x1="126.75" y1="140.43" x2="129.20" y2="69.49" style="stroke-width: 1.17; stroke: #C0392B; stroke-dasharray: 6.26,6.26; stroke-linecap: butt;" />
+<line x1="151.21" y1="140.43" x2="163.44" y2="103.74" style="stroke-width: 1.17; stroke: #C0392B; stroke-dasharray: 6.26,6.26; stroke-linecap: butt;" />
+<line x1="175.67" y1="140.43" x2="163.44" y2="103.74" style="stroke-width: 1.17; stroke: #C0392B; stroke-dasharray: 6.26,6.26; stroke-linecap: butt;" />
+<line x1="94.95" y1="111.08" x2="129.20" y2="69.49" style="stroke-width: 1.17; stroke: #C0392B; stroke-dasharray: 6.26,6.26; stroke-linecap: butt;" />
+<line x1="163.44" y1="103.74" x2="129.20" y2="69.49" style="stroke-width: 1.17; stroke: #C0392B; stroke-dasharray: 6.26,6.26; stroke-linecap: butt;" />
+<line x1="129.20" y1="69.49" x2="129.20" y2="57.26" style="stroke-width: 1.17; stroke: #C0392B; stroke-dasharray: 6.26,6.26; stroke-linecap: butt;" />
+<line x1="82.68" y1="142.92" x2="87.65" y2="137.94" style="stroke-width: 1.13; stroke: #C0392B;" />
+<line x1="82.68" y1="137.94" x2="87.65" y2="142.92" style="stroke-width: 1.13; stroke: #C0392B;" />
+<line x1="102.25" y1="142.92" x2="107.22" y2="137.94" style="stroke-width: 1.13; stroke: #C0392B;" />
+<line x1="102.25" y1="137.94" x2="107.22" y2="142.92" style="stroke-width: 1.13; stroke: #C0392B;" />
+<line x1="124.26" y1="142.92" x2="129.24" y2="137.94" style="stroke-width: 1.13; stroke: #C0392B;" />
+<line x1="124.26" y1="137.94" x2="129.24" y2="142.92" style="stroke-width: 1.13; stroke: #C0392B;" />
+<line x1="148.72" y1="142.92" x2="153.70" y2="137.94" style="stroke-width: 1.13; stroke: #C0392B;" />
+<line x1="148.72" y1="137.94" x2="153.70" y2="142.92" style="stroke-width: 1.13; stroke: #C0392B;" />
+<line x1="173.19" y1="142.92" x2="178.16" y2="137.94" style="stroke-width: 1.13; stroke: #C0392B;" />
+<line x1="173.19" y1="137.94" x2="178.16" y2="142.92" style="stroke-width: 1.13; stroke: #C0392B;" />
+<text x="132.87" y="44.49" text-anchor="middle" style="font-size: 5.69px; font-weight: bold;fill: #C0392B; font-family: &quot;Helvetica&quot;;" textLength="67.55px" lengthAdjust="spacingAndGlyphs">Artifactual breakpoints &amp;</text>
+<text x="132.87" y="50.64" text-anchor="middle" style="font-size: 5.69px; font-weight: bold;fill: #C0392B; font-family: &quot;Helvetica&quot;;" textLength="53.64px" lengthAdjust="spacingAndGlyphs">coordinate collision</text>
+<line x1="205.03" y1="140.43" x2="212.37" y2="103.74" style="stroke-width: 1.17; stroke: #7F8C8D; stroke-dasharray: 1.56,4.69; stroke-linecap: butt;" />
+<line x1="219.71" y1="140.43" x2="212.37" y2="103.74" style="stroke-width: 1.17; stroke: #7F8C8D; stroke-dasharray: 1.56,4.69; stroke-linecap: butt;" />
+<line x1="212.37" y1="103.74" x2="212.37" y2="69.49" style="stroke-width: 1.17; stroke: #7F8C8D; stroke-dasharray: 1.56,4.69; stroke-linecap: butt;" />
+<text x="212.37" y="143.70" text-anchor="middle" style="font-size: 9.10px; font-weight: bold;fill: #C0392B; font-family: &quot;Helvetica&quot;;" textLength="5.56px" lengthAdjust="spacingAndGlyphs">?</text>
+<text x="212.37" y="52.58" text-anchor="middle" style="font-size: 5.55px;fill: #566573; font-family: &quot;Helvetica&quot;;" textLength="18.81px" lengthAdjust="spacingAndGlyphs">Missing</text>
+<text x="212.37" y="58.58" text-anchor="middle" style="font-size: 5.55px;fill: #566573; font-family: &quot;Helvetica&quot;;" textLength="10.78px" lengthAdjust="spacingAndGlyphs">data</text>
+<line x1="43.58" y1="155.60" x2="43.58" y2="144.10" style="stroke-width: 0.75; stroke: #95A5A6; stroke-dasharray: 1.00,3.00; stroke-linecap: butt;" />
+<line x1="103.51" y1="155.60" x2="103.51" y2="144.10" style="stroke-width: 0.75; stroke: #95A5A6; stroke-dasharray: 1.00,3.00; stroke-linecap: butt;" />
+<line x1="162.95" y1="155.60" x2="162.95" y2="144.10" style="stroke-width: 0.75; stroke: #95A5A6; stroke-dasharray: 1.00,3.00; stroke-linecap: butt;" />
+<line x1="212.37" y1="155.60" x2="212.37" y2="144.10" style="stroke-width: 0.75; stroke: #95A5A6; stroke-dasharray: 1.00,3.00; stroke-linecap: butt;" />
+<rect x="260.07" y="35.73" width="222.61" height="70.45" style="stroke-width: 0.96; stroke: #D6EAF8; stroke-linecap: butt; stroke-linejoin: miter; fill: #FFFFFF;" />
+<text x="263.74" y="43.47" style="font-size: 6.54px; font-weight: bold;fill: #1B4F72; font-family: &quot;Helvetica&quot;;" textLength="140.78px" lengthAdjust="spacingAndGlyphs">Layer 1: Sequence Ancestry (tskit local trees)</text>
+<rect x="260.07" y="157.06" width="222.61" height="78.28" style="stroke-width: 0.96; stroke: #E5E8E8; stroke-linecap: butt; stroke-linejoin: miter; fill: #FFFFFF;" />
+<text x="263.74" y="164.75" style="font-size: 6.40px; font-weight: bold;fill: #1C2833; font-family: &quot;Helvetica&quot;;" textLength="198.19px" lengthAdjust="spacingAndGlyphs">Layer 2: Genome Architecture (oriented segments &amp; adjacencies)</text>
+<line x1="264.96" y1="128.20" x2="477.78" y2="128.20" style="stroke-width: 1.17; stroke: #1C2833; stroke-linecap: butt;" />
+<line x1="292.48" y1="122.08" x2="292.48" y2="105.69" style="stroke-width: 0.90; stroke: #1B4F72; stroke-dasharray: 4.78,4.78; stroke-linecap: butt;" />
+<line x1="292.48" y1="134.32" x2="292.48" y2="157.06" style="stroke-width: 0.90; stroke: #1B4F72; stroke-dasharray: 4.78,4.78; stroke-linecap: butt;" />
+<rect x="267.65" y="122.33" width="49.66" height="11.74" style="stroke-width: 1.17; stroke: #1B4F72; stroke-linecap: butt; stroke-linejoin: miter; fill: #D6EAF8;" />
+<text x="292.48" y="130.35" text-anchor="middle" style="font-size: 5.98px; font-weight: bold;fill: #1B4F72; font-family: &quot;Helvetica&quot;;" textLength="19.23px" lengthAdjust="spacingAndGlyphs">SEG_1</text>
+<polygon points="285.83,118.69 299.13,118.69 299.10,118.69 299.24,118.68 299.37,118.65 299.50,118.60 299.61,118.54 299.72,118.45 299.81,118.35 299.88,118.23 299.93,118.11 299.97,117.98 299.98,117.84 299.98,117.84 299.98,114.10 299.98,114.10 299.97,113.96 299.93,113.83 299.88,113.70 299.81,113.59 299.72,113.49 299.61,113.40 299.50,113.33 299.37,113.28 299.24,113.26 299.13,113.25 285.83,113.25 285.93,113.26 285.79,113.25 285.66,113.27 285.53,113.31 285.41,113.36 285.29,113.44 285.20,113.54 285.11,113.64 285.05,113.76 285.01,113.89 284.99,114.03 284.98,114.10 284.98,117.84 284.99,117.77 284.99,117.91 285.01,118.04 285.05,118.17 285.11,118.29 285.20,118.40 285.29,118.50 285.41,118.57 285.53,118.63 285.66,118.67 285.79,118.69 " style="stroke-width: 0.00; stroke: none; fill: #F8FBFD;" />
+<text x="292.48" y="117.65" text-anchor="middle" style="font-size: 4.69px; font-style: italic;fill: #1B4F72; font-family: &quot;Helvetica&quot;;" textLength="14.09px" lengthAdjust="spacingAndGlyphs">uid_01</text>
+<line x1="347.18" y1="122.08" x2="347.18" y2="105.69" style="stroke-width: 0.90; stroke: #D95F02; stroke-dasharray: 4.78,4.78; stroke-linecap: butt;" />
+<line x1="347.18" y1="134.32" x2="347.18" y2="157.06" style="stroke-width: 0.90; stroke: #D95F02; stroke-dasharray: 4.78,4.78; stroke-linecap: butt;" />
+<rect x="320.25" y="122.33" width="53.87" height="11.74" style="stroke-width: 1.17; stroke: #D95F02; stroke-linecap: butt; stroke-linejoin: miter; fill: #FDEBD0;" />
+<text x="347.18" y="130.35" text-anchor="middle" style="font-size: 5.98px; font-weight: bold;fill: #D95F02; font-family: &quot;Helvetica&quot;;" textLength="19.23px" lengthAdjust="spacingAndGlyphs">SEG_2</text>
+<polygon points="340.53,118.69 353.83,118.69 353.80,118.69 353.93,118.68 354.07,118.65 354.19,118.60 354.31,118.54 354.42,118.45 354.51,118.35 354.58,118.23 354.63,118.11 354.66,117.98 354.68,117.84 354.68,117.84 354.68,114.10 354.68,114.10 354.66,113.96 354.63,113.83 354.58,113.70 354.51,113.59 354.42,113.49 354.31,113.40 354.19,113.33 354.07,113.28 353.93,113.26 353.83,113.25 340.53,113.25 340.63,113.26 340.49,113.25 340.36,113.27 340.23,113.31 340.10,113.36 339.99,113.44 339.89,113.54 339.81,113.64 339.75,113.76 339.71,113.89 339.68,114.03 339.68,114.10 339.68,117.84 339.68,117.77 339.68,117.91 339.71,118.04 339.75,118.17 339.81,118.29 339.89,118.40 339.99,118.50 340.10,118.57 340.23,118.63 340.36,118.67 340.49,118.69 " style="stroke-width: 0.00; stroke: none; fill: #F8FBFD;" />
+<text x="347.18" y="117.65" text-anchor="middle" style="font-size: 4.69px; font-style: italic;fill: #D95F02; font-family: &quot;Helvetica&quot;;" textLength="14.09px" lengthAdjust="spacingAndGlyphs">uid_02</text>
+<line x1="402.93" y1="122.08" x2="402.93" y2="105.69" style="stroke-width: 0.90; stroke: #D95F02; stroke-dasharray: 4.78,4.78; stroke-linecap: butt;" />
+<line x1="402.93" y1="134.32" x2="402.93" y2="157.06" style="stroke-width: 0.90; stroke: #D95F02; stroke-dasharray: 4.78,4.78; stroke-linecap: butt;" />
+<rect x="377.05" y="122.33" width="51.76" height="11.74" style="stroke-width: 1.17; stroke: #D95F02; stroke-linecap: butt; stroke-linejoin: miter; fill: #FDEBD0;" />
+<text x="402.93" y="130.35" text-anchor="middle" style="font-size: 5.98px; font-weight: bold;fill: #D95F02; font-family: &quot;Helvetica&quot;;" textLength="19.23px" lengthAdjust="spacingAndGlyphs">SEG_3</text>
+<polygon points="396.27,118.69 409.58,118.69 409.55,118.69 409.68,118.68 409.82,118.65 409.94,118.60 410.06,118.54 410.17,118.45 410.26,118.35 410.33,118.23 410.38,118.11 410.41,117.98 410.42,117.84 410.42,117.84 410.42,114.10 410.42,114.10 410.41,113.96 410.38,113.83 410.33,113.70 410.26,113.59 410.17,113.49 410.06,113.40 409.94,113.33 409.82,113.28 409.68,113.26 409.58,113.25 396.27,113.25 396.38,113.26 396.24,113.25 396.11,113.27 395.98,113.31 395.85,113.36 395.74,113.44 395.64,113.54 395.56,113.64 395.50,113.76 395.45,113.89 395.43,114.03 395.43,114.10 395.43,117.84 395.43,117.77 395.43,117.91 395.45,118.04 395.50,118.17 395.56,118.29 395.64,118.40 395.74,118.50 395.85,118.57 395.98,118.63 396.11,118.67 396.24,118.69 " style="stroke-width: 0.00; stroke: none; fill: #F8FBFD;" />
+<text x="402.93" y="117.65" text-anchor="middle" style="font-size: 4.69px; font-style: italic;fill: #D95F02; font-family: &quot;Helvetica&quot;;" textLength="14.09px" lengthAdjust="spacingAndGlyphs">uid_03</text>
+<line x1="453.42" y1="122.08" x2="453.42" y2="105.69" style="stroke-width: 0.90; stroke: #1B9E77; stroke-dasharray: 4.78,4.78; stroke-linecap: butt;" />
+<line x1="453.42" y1="134.32" x2="453.42" y2="157.06" style="stroke-width: 0.90; stroke: #1B9E77; stroke-dasharray: 4.78,4.78; stroke-linecap: butt;" />
+<rect x="431.74" y="122.33" width="43.35" height="11.74" style="stroke-width: 1.17; stroke: #1B9E77; stroke-linecap: butt; stroke-linejoin: miter; fill: #D1F2EB;" />
+<text x="453.42" y="130.35" text-anchor="middle" style="font-size: 5.98px; font-weight: bold;fill: #1B9E77; font-family: &quot;Helvetica&quot;;" textLength="24.53px" lengthAdjust="spacingAndGlyphs">SEG_ins</text>
+<polygon points="446.76,118.69 460.07,118.69 460.04,118.69 460.17,118.68 460.30,118.65 460.43,118.60 460.55,118.54 460.66,118.45 460.75,118.35 460.82,118.23 460.87,118.11 460.90,117.98 460.91,117.84 460.91,117.84 460.91,114.10 460.91,114.10 460.90,113.96 460.87,113.83 460.82,113.70 460.75,113.59 460.66,113.49 460.55,113.40 460.43,113.33 460.30,113.28 460.17,113.26 460.07,113.25 446.76,113.25 446.87,113.26 446.73,113.25 446.60,113.27 446.47,113.31 446.34,113.36 446.23,113.44 446.13,113.54 446.05,113.64 445.99,113.76 445.94,113.89 445.92,114.03 445.92,114.10 445.92,117.84 445.92,117.77 445.92,117.91 445.94,118.04 445.99,118.17 446.05,118.29 446.13,118.40 446.23,118.50 446.34,118.57 446.47,118.63 446.60,118.67 446.73,118.69 " style="stroke-width: 0.00; stroke: none; fill: #F8FBFD;" />
+<text x="453.42" y="117.65" text-anchor="middle" style="font-size: 4.69px; font-style: italic;fill: #1B9E77; font-family: &quot;Helvetica&quot;;" textLength="14.09px" lengthAdjust="spacingAndGlyphs">uid_08</text>
+<polygon points="306.46,149.20 436.28,149.20 436.24,149.20 436.40,149.19 436.57,149.15 436.73,149.09 436.87,149.01 437.01,148.90 437.12,148.78 437.21,148.63 437.27,148.48 437.31,148.31 437.33,148.15 437.33,148.15 437.33,143.48 437.33,143.48 437.31,143.31 437.27,143.15 437.21,142.99 437.12,142.85 437.01,142.72 436.87,142.61 436.73,142.53 436.57,142.47 436.40,142.44 436.28,142.43 306.46,142.43 306.59,142.44 306.42,142.43 306.25,142.45 306.09,142.50 305.94,142.57 305.80,142.66 305.68,142.78 305.58,142.92 305.50,143.07 305.45,143.23 305.42,143.39 305.41,143.48 305.41,148.15 305.42,148.06 305.42,148.23 305.45,148.40 305.50,148.56 305.58,148.71 305.68,148.84 305.80,148.96 305.94,149.06 306.09,149.13 306.25,149.18 306.42,149.20 " style="stroke-width: 0.00; stroke: none; fill: #F8FBFD;" />
+<text x="371.37" y="147.91" text-anchor="middle" style="font-size: 5.83px; font-weight: bold;fill: #566573; font-family: &quot;Helvetica&quot;;" textLength="129.95px" lengthAdjust="spacingAndGlyphs">Split-Only Homology Axis (stable_uid anchors)</text>
+<line x1="272.30" y1="101.29" x2="278.41" y2="85.39" style="stroke-width: 1.17; stroke: #1B4F72; stroke-linecap: butt;" />
+<line x1="284.53" y1="101.29" x2="278.41" y2="85.39" style="stroke-width: 1.17; stroke: #1B4F72; stroke-linecap: butt;" />
+<line x1="278.41" y1="85.39" x2="291.26" y2="65.82" style="stroke-width: 1.17; stroke: #1B4F72; stroke-linecap: butt;" />
+<line x1="297.98" y1="101.29" x2="304.10" y2="85.39" style="stroke-width: 1.17; stroke: #1B4F72; stroke-linecap: butt;" />
+<line x1="310.22" y1="101.29" x2="304.10" y2="85.39" style="stroke-width: 1.17; stroke: #1B4F72; stroke-linecap: butt;" />
+<line x1="304.10" y1="85.39" x2="291.26" y2="65.82" style="stroke-width: 1.17; stroke: #1B4F72; stroke-linecap: butt;" />
+<line x1="278.41" y1="85.39" x2="278.41" y2="85.39" style="stroke-width: 1.17; stroke: #1B4F72; stroke-linecap: butt;" />
+<line x1="304.10" y1="85.39" x2="304.10" y2="85.39" style="stroke-width: 1.17; stroke: #1B4F72; stroke-linecap: butt;" />
+<line x1="291.26" y1="65.82" x2="291.26" y2="57.26" style="stroke-width: 1.17; stroke: #1B4F72; stroke-linecap: butt;" />
+<circle cx="272.30" cy="101.29" r="1.71" style="stroke-width: 0.55; stroke: #1B4F72; fill: #1B4F72;" />
+<circle cx="297.98" cy="101.29" r="1.71" style="stroke-width: 0.55; stroke: #1B4F72; fill: #1B4F72;" />
+<circle cx="284.53" cy="101.29" r="1.71" style="stroke-width: 0.55; stroke: #D95F02; fill: #D95F02;" />
+<circle cx="310.22" cy="101.29" r="1.71" style="stroke-width: 0.55; stroke: #D95F02; fill: #D95F02;" />
+<text x="291.26" y="53.52" text-anchor="middle" style="font-size: 5.26px;fill: #1B4F72; font-family: &quot;Helvetica&quot;;" textLength="29.48px" lengthAdjust="spacingAndGlyphs">T1 (colinear)</text>
+<line x1="334.68" y1="101.29" x2="343.24" y2="84.17" style="stroke-width: 1.28; stroke: #1B4F72; stroke-linecap: butt;" />
+<line x1="351.80" y1="101.29" x2="343.24" y2="84.17" style="stroke-width: 1.28; stroke: #1B4F72; stroke-linecap: butt;" />
+<line x1="343.24" y1="84.17" x2="373.82" y2="60.93" style="stroke-width: 1.28; stroke: #1B4F72; stroke-linecap: butt;" />
+<line x1="343.24" y1="84.17" x2="343.24" y2="84.17" style="stroke-width: 1.28; stroke: #1B4F72; stroke-linecap: butt;" />
+<line x1="393.39" y1="101.29" x2="401.95" y2="84.17" style="stroke-width: 1.39; stroke: #D95F02; stroke-linecap: butt;" />
+<line x1="410.51" y1="101.29" x2="401.95" y2="84.17" style="stroke-width: 1.39; stroke: #D95F02; stroke-linecap: butt;" />
+<line x1="401.95" y1="84.17" x2="373.82" y2="60.93" style="stroke-width: 1.39; stroke: #D95F02; stroke-linecap: butt;" />
+<line x1="373.82" y1="60.93" x2="373.82" y2="54.81" style="stroke-width: 1.28; stroke: #1C2833; stroke-linecap: butt;" />
+<circle cx="334.68" cy="101.29" r="1.71" style="stroke-width: 0.55; stroke: #1B4F72; fill: #1B4F72;" />
+<circle cx="351.80" cy="101.29" r="1.71" style="stroke-width: 0.55; stroke: #1B4F72; fill: #1B4F72;" />
+<circle cx="393.39" cy="101.29" r="1.71" style="stroke-width: 0.55; stroke: #D95F02; fill: #D95F02;" />
+<circle cx="410.51" cy="101.29" r="1.71" style="stroke-width: 0.55; stroke: #D95F02; fill: #D95F02;" />
+<line x1="384.70" y1="75.98" x2="391.31" y2="69.37" style="stroke-width: 1.28; stroke: #C0392B;" />
+<line x1="384.70" y1="69.37" x2="391.31" y2="75.98" style="stroke-width: 1.28; stroke: #C0392B;" />
+<line x1="383.33" y1="72.67" x2="392.68" y2="72.67" style="stroke-width: 1.28; stroke: #C0392B;" />
+<line x1="388.01" y1="77.34" x2="388.01" y2="68.00" style="stroke-width: 1.28; stroke: #C0392B;" />
+<text x="395.83" y="55.29" text-anchor="middle" style="font-size: 5.41px; font-weight: bold;fill: #C0392B; font-family: &quot;Helvetica&quot;;" textLength="52.08px" lengthAdjust="spacingAndGlyphs">Inv. event on branch</text>
+<line x1="443.53" y1="101.29" x2="453.93" y2="78.05" style="stroke-width: 1.28; stroke: #1B9E77; stroke-linecap: butt;" />
+<line x1="464.33" y1="101.29" x2="453.93" y2="78.05" style="stroke-width: 1.28; stroke: #1B9E77; stroke-linecap: butt;" />
+<line x1="453.93" y1="78.05" x2="453.93" y2="63.37" style="stroke-width: 1.28; stroke: #1B9E77; stroke-linecap: butt;" />
+<circle cx="443.53" cy="101.29" r="1.82" style="stroke-width: 0.55; stroke: #1B9E77; fill: #1B9E77;" />
+<circle cx="464.33" cy="101.29" r="1.82" style="stroke-width: 0.55; stroke: #1B9E77; fill: #1B9E77;" />
+<circle cx="435.46" cy="101.29" r="1.61" style="stroke-width: 0.55; stroke: #95A5A6;" />
+<circle cx="472.89" cy="101.29" r="1.61" style="stroke-width: 0.55; stroke: #95A5A6;" />
+<text x="454.54" y="57.98" text-anchor="middle" style="font-size: 5.41px; font-weight: bold;fill: #1B9E77; font-family: &quot;Helvetica&quot;;" textLength="28.62px" lengthAdjust="spacingAndGlyphs">T_ins (Z=1)</text>
+<text x="263.74" y="183.68" style="font-size: 5.98px; font-weight: bold;fill: #1B4F72; font-family: &quot;Helvetica&quot;;" textLength="11.59px" lengthAdjust="spacingAndGlyphs">Std:</text>
+<polygon points="285.75,186.91 329.79,186.91 334.68,181.53 329.79,176.15 285.75,176.15 " style="stroke-width: 1.17; stroke: #1B4F72; stroke-linecap: butt; fill: #D6EAF8;" />
+<text x="310.22" y="183.52" text-anchor="middle" style="font-size: 5.55px; font-weight: bold;fill: #1B4F72; font-family: &quot;Helvetica&quot;;" textLength="21.11px" lengthAdjust="spacingAndGlyphs">SEG_1+</text>
+<polygon points="339.57,186.91 383.60,186.91 388.49,181.53 383.60,176.15 339.57,176.15 " style="stroke-width: 1.17; stroke: #1B4F72; stroke-linecap: butt; fill: #D6EAF8;" />
+<text x="364.03" y="183.52" text-anchor="middle" style="font-size: 5.55px; font-weight: bold;fill: #1B4F72; font-family: &quot;Helvetica&quot;;" textLength="21.11px" lengthAdjust="spacingAndGlyphs">SEG_2+</text>
+<polygon points="393.39,186.91 437.42,186.91 442.31,181.53 437.42,176.15 393.39,176.15 " style="stroke-width: 1.17; stroke: #1B4F72; stroke-linecap: butt; fill: #D6EAF8;" />
+<text x="417.85" y="183.52" text-anchor="middle" style="font-size: 5.55px; font-weight: bold;fill: #1B4F72; font-family: &quot;Helvetica&quot;;" textLength="21.11px" lengthAdjust="spacingAndGlyphs">SEG_3+</text>
+<line x1="334.68" y1="181.53" x2="339.57" y2="181.53" style="stroke-width: 1.28; stroke: #1C2833; stroke-linecap: butt;" />
+<line x1="388.49" y1="181.53" x2="393.39" y2="181.53" style="stroke-width: 1.28; stroke: #1C2833; stroke-linecap: butt;" />
+<text x="263.74" y="219.64" style="font-size: 5.98px; font-weight: bold;fill: #D95F02; font-family: &quot;Helvetica&quot;;" textLength="22.69px" lengthAdjust="spacingAndGlyphs">Inv+Ins:</text>
+<polygon points="285.75,222.87 324.89,222.87 329.79,217.49 324.89,212.10 285.75,212.10 " style="stroke-width: 1.17; stroke: #1B4F72; stroke-linecap: butt; fill: #D6EAF8;" />
+<text x="307.77" y="219.43" text-anchor="middle" style="font-size: 5.41px; font-weight: bold;fill: #1B4F72; font-family: &quot;Helvetica&quot;;" textLength="20.52px" lengthAdjust="spacingAndGlyphs">SEG_1+</text>
+<polygon points="339.57,222.87 381.16,222.87 381.16,212.10 339.57,212.10 334.68,217.49 " style="stroke-width: 1.17; stroke: #D95F02; stroke-linecap: butt; fill: #FDEBD0;" />
+<text x="357.92" y="219.43" text-anchor="middle" style="font-size: 5.41px; font-weight: bold;fill: #D95F02; font-family: &quot;Helvetica&quot;;" textLength="19.17px" lengthAdjust="spacingAndGlyphs">SEG_3-</text>
+<polygon points="390.94,222.87 432.53,222.87 432.53,212.10 390.94,212.10 386.05,217.49 " style="stroke-width: 1.17; stroke: #D95F02; stroke-linecap: butt; fill: #FDEBD0;" />
+<text x="409.29" y="219.43" text-anchor="middle" style="font-size: 5.41px; font-weight: bold;fill: #D95F02; font-family: &quot;Helvetica&quot;;" textLength="19.17px" lengthAdjust="spacingAndGlyphs">SEG_2-</text>
+<polygon points="437.42,222.87 474.11,222.87 479.00,217.49 474.11,212.10 437.42,212.10 " style="stroke-width: 1.17; stroke: #1B9E77; stroke-linecap: butt; fill: #D1F2EB;" />
+<text x="458.21" y="219.43" text-anchor="middle" style="font-size: 5.41px; font-weight: bold;fill: #1B9E77; font-family: &quot;Helvetica&quot;;" textLength="25.31px" lengthAdjust="spacingAndGlyphs">SEG_ins+</text>
+<polyline points="329.79,212.10 330.00,211.97 331.07,211.29 332.78,210.22 334.46,209.17 335.98,208.29 337.41,207.53 337.69,207.39 339.15,206.74 340.55,206.18 341.84,205.71 343.11,205.27 344.53,204.83 346.06,204.43 346.35,204.36 347.92,204.04 349.41,203.81 350.77,203.65 352.11,203.50 353.59,203.39 355.18,203.34 355.47,203.34 357.07,203.37 358.57,203.48 359.93,203.62 361.27,203.78 362.74,204.00 364.30,204.30 364.59,204.36 366.14,204.76 367.58,205.19 368.88,205.63 370.15,206.08 371.53,206.62 372.98,207.27 373.25,207.39 374.69,208.13 376.18,208.99 377.82,210.01 379.56,211.10 380.81,211.89 381.15,212.10 381.16,212.10 " style="stroke-width: 1.17; stroke: #D95F02; stroke-linecap: butt;" />
+<text x="355.47" y="201.51" text-anchor="middle" style="font-size: 5.26px; font-style: italic;fill: #D95F02; font-family: &quot;Helvetica&quot;;" textLength="25.11px" lengthAdjust="spacingAndGlyphs">tail-tail adj.</text>
+<line x1="381.16" y1="217.49" x2="386.05" y2="217.49" style="stroke-width: 1.17; stroke: #1C2833; stroke-linecap: butt;" />
+<line x1="432.53" y1="217.49" x2="437.42" y2="217.49" style="stroke-width: 1.39; stroke: #1B9E77; stroke-linecap: butt;" />
+<text x="405.62" y="231.60" text-anchor="middle" style="font-size: 5.26px;fill: #566573; font-family: &quot;Helvetica&quot;;" textLength="97.23px" lengthAdjust="spacingAndGlyphs">Breakpoint-resolved head/tail adjacencies</text>
+</g>
+</g>
+
+</g>
+<text x="10.50" y="298.63" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#1C2833">B</text>
+<text x="24.50" y="298.63" font-family="Helvetica, Arial, sans-serif" font-size="9.0" font-weight="bold" fill="#1C2833">Suite Architecture, Assay Tier Funnel &amp; GL/GP Separation</text>
+<g transform="translate(20.438, 302.134) scale(0.491477) translate(-1.000, -1.000)">
+<g xmlns="http://www.w3.org/2000/svg" id="pB_graph0" class="graph" transform="scale(1 1) rotate(0) translate(4.32 281.81)">
+<title>Fig1B</title>
+<polygon fill="white" stroke="none" points="-2.88,2.88 -2.88,-280.37 950.52,-280.37 950.52,2.88 -2.88,2.88" />
+<g id="pB_clust1" class="cluster">
+<title>cluster_sqlite</title>
+<path fill="#f8f9f9" stroke="#bdc3c7" stroke-width="0.9" d="M20,-145.49C20,-145.49 255.92,-145.49 255.92,-145.49 261.92,-145.49 267.92,-151.49 267.92,-157.49 267.92,-157.49 267.92,-238.49 267.92,-238.49 267.92,-244.49 261.92,-250.49 255.92,-250.49 255.92,-250.49 20,-250.49 20,-250.49 14,-250.49 8,-244.49 8,-238.49 8,-238.49 8,-157.49 8,-157.49 8,-151.49 14,-145.49 20,-145.49" />
+<text xml:space="preserve" text-anchor="start" x="16" y="-239.13" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="8.80" fill="#1c2833">SQLite Provenance &amp; Tier Routing</text>
+</g>
+<g id="pB_clust2" class="cluster">
+<title>cluster_core</title>
+<path fill="#f4f8fb" stroke="#aed6f1" stroke-width="0.95" d="M359.67,-201.49C359.67,-201.49 707.97,-201.49 707.97,-201.49 713.97,-201.49 719.97,-207.49 719.97,-213.49 719.97,-213.49 719.97,-257.49 719.97,-257.49 719.97,-263.49 713.97,-269.49 707.97,-269.49 707.97,-269.49 359.67,-269.49 359.67,-269.49 353.67,-269.49 347.67,-263.49 347.67,-257.49 347.67,-257.49 347.67,-213.49 347.67,-213.49 347.67,-207.49 353.67,-201.49 359.67,-201.49" />
+<text xml:space="preserve" text-anchor="start" x="355.67" y="-258.13" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="8.80" fill="#1b4f72">Core Suite Modules</text>
+</g>
+<g id="pB_clust3" class="cluster">
+<title>cluster_epoch</title>
+<path fill="#fef9f3" stroke="#f5cba7" stroke-width="0.95" d="M793.72,-201.49C793.72,-201.49 844.68,-201.49 844.68,-201.49 850.68,-201.49 856.68,-207.49 856.68,-213.49 856.68,-213.49 856.68,-257.49 856.68,-257.49 856.68,-263.49 850.68,-269.49 844.68,-269.49 844.68,-269.49 793.72,-269.49 793.72,-269.49 787.72,-269.49 781.72,-263.49 781.72,-257.49 781.72,-257.49 781.72,-213.49 781.72,-213.49 781.72,-207.49 787.72,-201.49 793.72,-201.49" />
+<text xml:space="preserve" text-anchor="start" x="789.72" y="-258.13" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="8.80" fill="#d95f02">Epoch Cycle</text>
+</g>
+<g id="pB_clust4" class="cluster">
+<title>cluster_gl_gp</title>
+<path fill="#fafbfc" stroke="#d5dbdb" stroke-width="0.9" d="M331.92,-53.49C331.92,-53.49 573.13,-53.49 573.13,-53.49 579.13,-53.49 585.13,-59.49 585.13,-65.49 585.13,-65.49 585.13,-109.49 585.13,-109.49 585.13,-115.49 579.13,-121.49 573.13,-121.49 573.13,-121.49 331.92,-121.49 331.92,-121.49 325.92,-121.49 319.92,-115.49 319.92,-109.49 319.92,-109.49 319.92,-65.49 319.92,-65.49 319.92,-59.49 325.92,-53.49 331.92,-53.49" />
+<text xml:space="preserve" text-anchor="start" x="450.38" y="-59.88" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="8.80" fill="#1c2833">Evidence vs. Prior Separation</text>
+</g>
+<g id="pB_clust5" class="cluster">
+<title>cluster_inf</title>
+<path fill="#fef9f3" stroke="#f5cba7" stroke-width="0.95" d="M656.63,-71.49C656.63,-71.49 927.64,-71.49 927.64,-71.49 933.64,-71.49 939.64,-77.49 939.64,-83.49 939.64,-83.49 939.64,-127.49 939.64,-127.49 939.64,-133.49 933.64,-139.49 927.64,-139.49 927.64,-139.49 656.63,-139.49 656.63,-139.49 650.63,-139.49 644.63,-133.49 644.63,-127.49 644.63,-127.49 644.63,-83.49 644.63,-83.49 644.63,-77.49 650.63,-71.49 656.63,-71.49" />
+<text xml:space="preserve" text-anchor="start" x="795.14" y="-128.13" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="8.80" fill="#d95f02">Coupled Inference &amp; Benchmark</text>
+</g>
+
+<g id="pB_node1" class="node">
+<title>ent_ind</title>
+<path fill="#ffffff" stroke="#1c2833" d="M59.46,-207.49C59.46,-207.49 27,-207.49 27,-207.49 21,-207.49 15,-201.49 15,-195.49 15,-195.49 15,-183.49 15,-183.49 15,-177.49 21,-171.49 27,-171.49 27,-171.49 59.46,-171.49 59.46,-171.49 65.46,-171.49 71.46,-177.49 71.46,-183.49 71.46,-183.49 71.46,-195.49 71.46,-195.49 71.46,-201.49 65.46,-207.49 59.46,-207.49" />
+<text xml:space="preserve" text-anchor="start" x="21.48" y="-189.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="8.20">individuals</text>
+<text xml:space="preserve" text-anchor="start" x="24.48" y="-183.69" font-family="Helvetica,sans-Serif" font-size="6.00" fill="#566573">taxon, date a_u</text>
+</g>
+
+<g id="pB_node2" class="node">
+<title>ent_samp</title>
+<path fill="#ffffff" stroke="#1c2833" d="M140.17,-207.49C140.17,-207.49 108.46,-207.49 108.46,-207.49 102.46,-207.49 96.46,-201.49 96.46,-195.49 96.46,-195.49 96.46,-183.49 96.46,-183.49 96.46,-177.49 102.46,-171.49 108.46,-171.49 108.46,-171.49 140.17,-171.49 140.17,-171.49 146.17,-171.49 152.17,-177.49 152.17,-183.49 152.17,-183.49 152.17,-195.49 152.17,-195.49 152.17,-201.49 146.17,-207.49 140.17,-207.49" />
+<text xml:space="preserve" text-anchor="start" x="107.82" y="-189.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="8.20">samples</text>
+<text xml:space="preserve" text-anchor="start" x="102.94" y="-183.69" font-family="Helvetica,sans-Serif" font-size="6.00" fill="#566573">tissue, karyotype</text>
+</g>
+
+<g id="pB_edge1" class="edge">
+<title>ent_ind-&gt;ent_samp</title>
+<path fill="none" stroke="#566573" stroke-width="0.9" d="M71.89,-189.49C77.52,-189.49 83.51,-189.49 89.34,-189.49" />
+<polygon fill="#566573" stroke="#566573" stroke-width="0.9" points="89.21,-191.41 94.71,-189.49 89.21,-187.56 89.21,-191.41" />
+</g>
+
+<g id="pB_node3" class="node">
+<title>ent_lib</title>
+<path fill="none" stroke="none" d="M248.92,-226.11C248.92,-226.11 189.17,-226.11 189.17,-226.11 183.17,-226.11 177.17,-220.11 177.17,-214.11 177.17,-214.11 177.17,-164.86 177.17,-164.86 177.17,-158.86 183.17,-152.86 189.17,-152.86 189.17,-152.86 248.92,-152.86 248.92,-152.86 254.92,-152.86 260.92,-158.86 260.92,-164.86 260.92,-164.86 260.92,-214.11 260.92,-214.11 260.92,-220.11 254.92,-226.11 248.92,-226.11" />
+<polygon fill="white" stroke="none" points="177.17,-152.86 177.17,-226.11 260.92,-226.11 260.92,-152.86 177.17,-152.86" />
+<polygon fill="#eaecee" stroke="none" points="178.17,-210.86 178.17,-225.11 259.92,-225.11 259.92,-210.86 178.17,-210.86" />
+<polygon fill="none" stroke="#1c2833" points="178.17,-210.86 178.17,-225.11 259.92,-225.11 259.92,-210.86 178.17,-210.86" />
+<text xml:space="preserve" text-anchor="start" x="186.05" y="-216.46" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="7.00">libraries (Tiers 1–4)</text>
+<polygon fill="#d6eaf8" stroke="none" points="178.17,-196.61 178.17,-210.86 259.92,-210.86 259.92,-196.61 178.17,-196.61" />
+<polygon fill="none" stroke="#1c2833" points="178.17,-196.61 178.17,-210.86 259.92,-210.86 259.92,-196.61 178.17,-196.61" />
+<text xml:space="preserve" text-anchor="start" x="181.17" y="-202.21" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="7.00" fill="#1b4f72">T1:</text>
+<text xml:space="preserve" text-anchor="start" x="191.67" y="-202.21" font-family="Helvetica,sans-Serif" font-size="7.00"> Phased Assembly</text>
+<polygon fill="#ebf5fb" stroke="none" points="178.17,-182.36 178.17,-196.61 259.92,-196.61 259.92,-182.36 178.17,-182.36" />
+<polygon fill="none" stroke="#1c2833" points="178.17,-182.36 178.17,-196.61 259.92,-196.61 259.92,-182.36 178.17,-182.36" />
+<text xml:space="preserve" text-anchor="start" x="181.17" y="-187.96" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="7.00" fill="#2e86c1">T2:</text>
+<text xml:space="preserve" text-anchor="start" x="191.67" y="-187.96" font-family="Helvetica,sans-Serif" font-size="7.00"> Modern WGS</text>
+<polygon fill="#fadbd8" stroke="none" points="178.17,-168.11 178.17,-182.36 259.92,-182.36 259.92,-168.11 178.17,-168.11" />
+<polygon fill="none" stroke="#1c2833" points="178.17,-168.11 178.17,-182.36 259.92,-182.36 259.92,-168.11 178.17,-168.11" />
+<text xml:space="preserve" text-anchor="start" x="181.17" y="-173.71" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="7.00" fill="#c0392b">T3:</text>
+<text xml:space="preserve" text-anchor="start" x="191.67" y="-173.71" font-family="Helvetica,sans-Serif" font-size="7.00"> Historic / Herbarium</text>
+<polygon fill="#eaecee" stroke="none" points="178.17,-153.86 178.17,-168.11 259.92,-168.11 259.92,-153.86 178.17,-153.86" />
+<polygon fill="none" stroke="#1c2833" points="178.17,-153.86 178.17,-168.11 259.92,-168.11 259.92,-153.86 178.17,-153.86" />
+<text xml:space="preserve" text-anchor="start" x="181.17" y="-159.46" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="7.00" fill="#566573">T4:</text>
+<text xml:space="preserve" text-anchor="start" x="191.67" y="-159.46" font-family="Helvetica,sans-Serif" font-size="7.00"> Targeted / RADseq</text>
+<polygon fill="none" stroke="#1c2833" points="177.17,-152.86 177.17,-226.11 260.92,-226.11 260.92,-152.86 177.17,-152.86" />
+</g>
+
+<g id="pB_edge2" class="edge">
+<title>ent_samp-&gt;ent_lib</title>
+<path fill="none" stroke="#566573" stroke-width="0.9" d="M152.64,-189.49C158.36,-189.49 164.56,-189.49 170.78,-189.49" />
+<polygon fill="#566573" stroke="#566573" stroke-width="0.9" points="170.65,-191.41 176.15,-189.49 170.65,-187.56 170.65,-191.41" />
+</g>
+
+<g id="pB_node4" class="node">
+<title>mod_gm</title>
+<path fill="#d6eaf8" stroke="#1b4f72" d="M398.38,-244.49C398.38,-244.49 366.67,-244.49 366.67,-244.49 360.67,-244.49 354.67,-238.49 354.67,-232.49 354.67,-232.49 354.67,-220.49 354.67,-220.49 354.67,-214.49 360.67,-208.49 366.67,-208.49 366.67,-208.49 398.38,-208.49 398.38,-208.49 404.38,-208.49 410.38,-214.49 410.38,-220.49 410.38,-220.49 410.38,-232.49 410.38,-232.49 410.38,-238.49 404.38,-244.49 398.38,-244.49" />
+<text xml:space="preserve" text-anchor="start" x="361.15" y="-229.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="8.20">graphmark</text>
+<text xml:space="preserve" text-anchor="start" x="362.28" y="-223.69" font-family="Helvetica,sans-Serif" font-size="6.00">Multi-k cDBG &amp;</text>
+<text xml:space="preserve" text-anchor="start" x="361.15" y="-217.69" font-family="Helvetica,sans-Serif" font-size="6.00">CELF signatures</text>
+</g>
+
+<g id="pB_edge10" class="edge">
+<title>ent_lib:t1-&gt;mod_gm:nw</title>
+<path fill="none" stroke="#1b4f72" stroke-width="1.1" d="M260.92,-203.74C269.67,-203.74 268.35,-212.1 275.92,-216.49 305.47,-233.6 324.83,-265.54 348.27,-249.08" />
+<polygon fill="#1b4f72" stroke="#1b4f72" stroke-width="1.1" points="349.46,-250.6 352.4,-245.57 346.97,-247.67 349.46,-250.6" />
+</g>
+
+<g id="pB_edge11" class="edge">
+<title>ent_lib:t2-&gt;mod_gm:sw</title>
+<path fill="none" stroke="#2e86c1" stroke-width="1.05" d="M260.92,-189.49C301.52,-189.49 322.89,-179.33 350.76,-203.87" />
+<polygon fill="#2e86c1" stroke="#2e86c1" stroke-width="1.05" points="349.19,-205.03 354.51,-207.4 351.83,-202.23 349.19,-205.03" />
+</g>
+
+<g id="pB_node8" class="node">
+<title>gl_store</title>
+<polygon fill="#fef3c7" stroke="#b7791f" stroke-width="1.15" points="438.13,-114.49 326.92,-114.49 326.92,-78.49 438.13,-78.49 438.13,-114.49" />
+<text xml:space="preserve" text-anchor="start" x="333.4" y="-99.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="8.20">Immutable Data-Only GL</text>
+<text xml:space="preserve" text-anchor="start" x="357.78" y="-93.69" font-family="Helvetica,sans-Serif" font-size="6.00" fill="#1c2833">Damage-aware E_l</text>
+<text xml:space="preserve" text-anchor="start" x="361.15" y="-87.69" font-family="Helvetica,sans-Serif" font-size="6.00" fill="#1c2833">store (read-only)</text>
+</g>
+
+<g id="pB_edge12" class="edge">
+<title>ent_lib:t3-&gt;gl_store:nw</title>
+<path fill="none" stroke="#c0392b" stroke-width="1.05" stroke-dasharray="5,2" d="M260.92,-175.24C298.15,-175.24 298.11,-146.18 321.3,-119.44" />
+<polygon fill="#c0392b" stroke="#c0392b" stroke-width="1.05" points="322.5,-120.99 324.84,-115.65 319.68,-118.36 322.5,-120.99" />
+<text xml:space="preserve" text-anchor="middle" x="293.92" y="-174.57" font-family="Helvetica,sans-Serif" font-size="6.90">fast stream</text>
+</g>
+
+<g id="pB_edge13" class="edge">
+<title>ent_lib:t4-&gt;gl_store:sw</title>
+<path fill="none" stroke="#566573" stroke-width="0.9" stroke-dasharray="1,5" d="M260.92,-160.99C276.83,-160.99 266.69,-141.45 275.92,-128.49 293.06,-104.41 303.52,-62.97 322.82,-74.4" />
+<polygon fill="#566573" stroke="#566573" stroke-width="0.9" points="321.36,-75.7 326.86,-77.64 323.77,-72.69 321.36,-75.7" />
+</g>
+
+<g id="pB_node5" class="node">
+<title>mod_cbc</title>
+<path fill="#d6eaf8" stroke="#1b4f72" d="M556.24,-244.49C556.24,-244.49 522.28,-244.49 522.28,-244.49 516.28,-244.49 510.28,-238.49 510.28,-232.49 510.28,-232.49 510.28,-220.49 510.28,-220.49 510.28,-214.49 516.28,-208.49 522.28,-208.49 522.28,-208.49 556.24,-208.49 556.24,-208.49 562.24,-208.49 568.24,-214.49 568.24,-220.49 568.24,-220.49 568.24,-232.49 568.24,-232.49 568.24,-238.49 562.24,-244.49 556.24,-244.49" />
+<text xml:space="preserve" text-anchor="start" x="532.13" y="-229.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="8.20">cbc</text>
+<text xml:space="preserve" text-anchor="start" x="516.76" y="-223.69" font-family="Helvetica,sans-Serif" font-size="6.00">Colinear blocks &amp;</text>
+<text xml:space="preserve" text-anchor="start" x="520.13" y="-217.69" font-family="Helvetica,sans-Serif" font-size="6.00">split-only UIDs</text>
+</g>
+
+<g id="pB_edge3" class="edge">
+<title>mod_gm-&gt;mod_cbc</title>
+<path fill="none" stroke="#1b4f72" stroke-width="0.9" d="M410.83,-226.49C436.61,-226.49 475.39,-226.49 503.4,-226.49" />
+<polygon fill="#1b4f72" stroke="#1b4f72" stroke-width="0.9" points="503.05,-228.41 508.55,-226.49 503.05,-224.56 503.05,-228.41" />
+<text xml:space="preserve" text-anchor="middle" x="469.26" y="-228.18" font-family="Helvetica,sans-Serif" font-size="6.90">cDBG / sigs</text>
+</g>
+
+<g id="pB_node6" class="node">
+<title>mod_arrg</title>
+<path fill="#d6eaf8" stroke="#1b4f72" d="M700.97,-244.49C700.97,-244.49 664.76,-244.49 664.76,-244.49 658.76,-244.49 652.76,-238.49 652.76,-232.49 652.76,-232.49 652.76,-220.49 652.76,-220.49 652.76,-214.49 658.76,-208.49 664.76,-208.49 664.76,-208.49 700.97,-208.49 700.97,-208.49 706.97,-208.49 712.97,-214.49 712.97,-220.49 712.97,-220.49 712.97,-232.49 712.97,-232.49 712.97,-238.49 706.97,-244.49 700.97,-244.49" />
+<text xml:space="preserve" text-anchor="start" x="674.99" y="-229.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="8.20">arrg</text>
+<text xml:space="preserve" text-anchor="start" x="659.24" y="-223.69" font-family="Helvetica,sans-Serif" font-size="6.00">Coupled tskit ARG</text>
+<text xml:space="preserve" text-anchor="start" x="665.24" y="-217.69" font-family="Helvetica,sans-Serif" font-size="6.00">&amp; adjacencies</text>
+</g>
+
+<g id="pB_edge4" class="edge">
+<title>mod_cbc-&gt;mod_arrg</title>
+<path fill="none" stroke="#1b4f72" stroke-width="0.9" d="M568.57,-226.49C590.85,-226.49 622.04,-226.49 646.05,-226.49" />
+<polygon fill="#1b4f72" stroke="#1b4f72" stroke-width="0.9" points="645.76,-228.41 651.26,-226.49 645.76,-224.56 645.76,-228.41" />
+<text xml:space="preserve" text-anchor="middle" x="614.88" y="-228.18" font-family="Helvetica,sans-Serif" font-size="6.90">blocks / UIDs</text>
+</g>
+
+<g id="pB_edge16" class="edge">
+<title>mod_cbc:sw-&gt;gl_store:ne</title>
+<path fill="none" stroke="#566573" stroke-width="0.9" d="M511.28,-208.49C475.27,-172.48 474.73,-153.76 441.77,-119.24" />
+<polygon fill="#566573" stroke="#566573" stroke-width="0.9" points="443.3,-118.05 438.08,-115.46 440.55,-120.74 443.3,-118.05" />
+<text xml:space="preserve" text-anchor="middle" x="469.26" y="-183.39" font-family="Helvetica,sans-Serif" font-size="6.90">blocks</text>
+</g>
+
+<g id="pB_node7" class="node">
+<title>mod_epoch</title>
+<path fill="#fdebd0" stroke="#d95f02" d="M837.68,-244.49C837.68,-244.49 800.72,-244.49 800.72,-244.49 794.72,-244.49 788.72,-238.49 788.72,-232.49 788.72,-232.49 788.72,-220.49 788.72,-220.49 788.72,-214.49 794.72,-208.49 800.72,-208.49 800.72,-208.49 837.68,-208.49 837.68,-208.49 843.68,-208.49 849.68,-214.49 849.68,-220.49 849.68,-220.49 849.68,-232.49 849.68,-232.49 849.68,-238.49 843.68,-244.49 837.68,-244.49" />
+<text xml:space="preserve" text-anchor="start" x="806.82" y="-229.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="8.20">epoch</text>
+<text xml:space="preserve" text-anchor="start" x="795.2" y="-223.69" font-family="Helvetica,sans-Serif" font-size="6.00">Content-hash DAG</text>
+<text xml:space="preserve" text-anchor="start" x="800.45" y="-217.69" font-family="Helvetica,sans-Serif" font-size="6.00">fast / slow lane</text>
+</g>
+
+<g id="pB_edge8" class="edge">
+<title>mod_arrg:e-&gt;mod_epoch:w</title>
+<path fill="none" stroke="#566573" stroke-width="0.9" d="M713.97,-226.49C744.44,-226.49 753.66,-226.49 781.15,-226.49" />
+<polygon fill="#566573" stroke="#566573" stroke-width="0.9" points="780.85,-228.41 786.35,-226.49 780.85,-224.56 780.85,-228.41" />
+<text xml:space="preserve" text-anchor="middle" x="750.84" y="-228.18" font-family="Helvetica,sans-Serif" font-size="6.90">epoch</text>
+</g>
+
+<g id="pB_edge9" class="edge">
+<title>mod_arrg:se-&gt;mod_epoch:sw</title>
+<path fill="none" stroke="#d95f02" stroke-width="0.9" stroke-dasharray="5,2" d="M718.76,-204.06C741.49,-184.79 767.49,-186.26 789.72,-208.49" />
+<polygon fill="#d95f02" stroke="#d95f02" stroke-width="0.9" points="717.7,-202.42 714.97,-207.56 720.31,-205.25 717.7,-202.42" />
+<text xml:space="preserve" text-anchor="middle" x="750.84" y="-198.76" font-family="Helvetica,sans-Serif" font-size="6.90">dirty window</text>
+</g>
+
+<g id="pB_node9" class="node">
+<title>gp_layer</title>
+<path fill="none" stroke="none" d="M566.13,-114.49C566.13,-114.49 512.38,-114.49 512.38,-114.49 506.38,-114.49 500.38,-108.49 500.38,-102.49 500.38,-102.49 500.38,-90.49 500.38,-90.49 500.38,-84.49 506.38,-78.49 512.38,-78.49 512.38,-78.49 566.13,-78.49 566.13,-78.49 572.13,-78.49 578.13,-84.49 578.13,-90.49 578.13,-90.49 578.13,-102.49 578.13,-102.49 578.13,-108.49 572.13,-114.49 566.13,-114.49" />
+<polygon fill="white" stroke="none" points="500.38,-81.24 500.38,-111.74 578.13,-111.74 578.13,-81.24 500.38,-81.24" />
+<polygon fill="#ebdef0" stroke="none" points="501.38,-96.49 501.38,-110.74 577.13,-110.74 577.13,-96.49 501.38,-96.49" />
+<polygon fill="none" stroke="#6c3483" points="501.38,-96.49 501.38,-110.74 577.13,-110.74 577.13,-96.49 501.38,-96.49" />
+<text xml:space="preserve" text-anchor="start" x="504.38" y="-102.09" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="7.00">Swappable GP Layer</text>
+<polygon fill="none" stroke="#6c3483" points="501.38,-82.24 501.38,-96.49 523.88,-96.49 523.88,-82.24 501.38,-82.24" />
+<text xml:space="preserve" text-anchor="start" x="506.63" y="-86.84" font-family="Helvetica,sans-Serif" font-size="7.00">Flat</text>
+<polygon fill="none" stroke="#6c3483" points="523.88,-82.24 523.88,-96.49 546.38,-96.49 546.38,-82.24 523.88,-82.24" />
+<text xml:space="preserve" text-anchor="start" x="529.13" y="-86.84" font-family="Helvetica,sans-Serif" font-size="7.00">Pop</text>
+<polygon fill="none" stroke="#6c3483" points="546.38,-82.24 546.38,-96.49 577.13,-96.49 577.13,-82.24 546.38,-82.24" />
+<text xml:space="preserve" text-anchor="start" x="551.63" y="-86.84" font-family="Helvetica,sans-Serif" font-size="7.00">ARRG</text>
+<polygon fill="none" stroke="#6c3483" points="500.38,-81.24 500.38,-111.74 578.13,-111.74 578.13,-81.24 500.38,-81.24" />
+</g>
+
+<g id="pB_edge17" class="edge">
+<title>mod_arrg:sw-&gt;gp_layer:ne</title>
+<path fill="none" stroke="#6c3483" stroke-width="0.9" stroke-dasharray="5,2" d="M653.76,-208.49C612.62,-167.35 599.64,-157.63 560.48,-118.7" />
+<polygon fill="#6c3483" stroke="#6c3483" stroke-width="0.9" points="562.31,-117.81 557.06,-115.29 559.59,-120.53 562.31,-117.81" />
+<text xml:space="preserve" text-anchor="middle" x="614.88" y="-193.05" font-family="Helvetica,sans-Serif" font-size="6.90">ARRG GP</text>
+</g>
+
+<g id="pB_node10" class="node">
+<title>mod_arrgls</title>
+<path fill="#fdebd0" stroke="#d95f02" d="M702.09,-114.49C702.09,-114.49 663.63,-114.49 663.63,-114.49 657.63,-114.49 651.63,-108.49 651.63,-102.49 651.63,-102.49 651.63,-90.49 651.63,-90.49 651.63,-84.49 657.63,-78.49 663.63,-78.49 663.63,-78.49 702.09,-78.49 702.09,-78.49 708.09,-78.49 714.09,-84.49 714.09,-90.49 714.09,-90.49 714.09,-102.49 714.09,-102.49 714.09,-108.49 708.09,-114.49 702.09,-114.49" />
+<text xml:space="preserve" text-anchor="start" x="670.11" y="-99.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="8.20">arrg-ls</text>
+<text xml:space="preserve" text-anchor="start" x="658.11" y="-93.69" font-family="Helvetica,sans-Serif" font-size="6.00">Lumpable CTMC &amp;</text>
+<text xml:space="preserve" text-anchor="start" x="670.86" y="-87.69" font-family="Helvetica,sans-Serif" font-size="6.00">LOO gate</text>
+</g>
+
+<g id="pB_edge18" class="edge">
+<title>mod_arrg:s-&gt;mod_arrgls:n</title>
+<path fill="none" stroke="#d95f02" stroke-width="0.9" d="M680.47,-125.35C671.13,-142.51 637.08,-132.71 624.61,-157.36 622.96,-160.63 622.96,-162.34 624.61,-165.61 637.08,-190.27 671.13,-180.47 680.47,-197.63" />
+<polygon fill="#d95f02" stroke="#d95f02" stroke-width="0.9" points="683.26,-121.6 682.57,-115.82 679.5,-120.77 683.26,-121.6" />
+<polygon fill="#d95f02" stroke="#d95f02" stroke-width="0.9" points="679.5,-202.2 682.57,-207.16 683.26,-201.37 679.5,-202.2" />
+<text xml:space="preserve" text-anchor="middle" x="645.24" y="-159.06" font-family="Helvetica,sans-Serif" font-size="6.90">phase / post.</text>
+</g>
+
+<g id="pB_node11" class="node">
+<title>mod_rmap</title>
+<path fill="#fdebd0" stroke="#d95f02" d="M834.2,-114.49C834.2,-114.49 804.2,-114.49 804.2,-114.49 798.2,-114.49 792.2,-108.49 792.2,-102.49 792.2,-102.49 792.2,-90.49 792.2,-90.49 792.2,-84.49 798.2,-78.49 804.2,-78.49 804.2,-78.49 834.2,-78.49 834.2,-78.49 840.2,-78.49 846.2,-84.49 846.2,-90.49 846.2,-90.49 846.2,-102.49 846.2,-102.49 846.2,-108.49 840.2,-114.49 834.2,-114.49" />
+<text xml:space="preserve" text-anchor="start" x="809.07" y="-99.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="8.20">rmap</text>
+<text xml:space="preserve" text-anchor="start" x="799.7" y="-93.69" font-family="Helvetica,sans-Serif" font-size="6.00">Structure-cond.</text>
+<text xml:space="preserve" text-anchor="start" x="806.07" y="-87.69" font-family="Helvetica,sans-Serif" font-size="6.00">r_0(x)κ(x)</text>
+</g>
+
+<g id="pB_edge19" class="edge">
+<title>mod_arrg:s-&gt;mod_rmap:nw</title>
+<path fill="none" stroke="#d95f02" stroke-width="0.9" d="M683.12,-200.74C687.38,-147.15 743.58,-156.85 786.32,-119.07" />
+<polygon fill="#d95f02" stroke="#d95f02" stroke-width="0.9" points="681.2,-200.56 682.91,-206.13 685.05,-200.7 681.2,-200.56" />
+<polygon fill="#d95f02" stroke="#d95f02" stroke-width="0.9" points="787.51,-120.59 790.2,-115.42 784.88,-117.79 787.51,-120.59" />
+<text xml:space="preserve" text-anchor="middle" x="750.84" y="-151.91" font-family="Helvetica,sans-Serif" font-size="6.90">exposure / r(x)</text>
+</g>
+
+<g id="pB_node12" class="node">
+<title>mod_sim</title>
+<path fill="#d1f2eb" stroke="#1b9e77" d="M920.64,-114.49C920.64,-114.49 889.68,-114.49 889.68,-114.49 883.68,-114.49 877.68,-108.49 877.68,-102.49 877.68,-102.49 877.68,-90.49 877.68,-90.49 877.68,-84.49 883.68,-78.49 889.68,-78.49 889.68,-78.49 920.64,-78.49 920.64,-78.49 926.64,-78.49 932.64,-84.49 932.64,-90.49 932.64,-90.49 932.64,-102.49 932.64,-102.49 932.64,-108.49 926.64,-114.49 920.64,-114.49" />
+<text xml:space="preserve" text-anchor="start" x="884.16" y="-99.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="8.20">sim-bench</text>
+<text xml:space="preserve" text-anchor="start" x="884.16" y="-93.69" font-family="Helvetica,sans-Serif" font-size="6.00">7-seg simulation</text>
+<text xml:space="preserve" text-anchor="start" x="890.16" y="-87.69" font-family="Helvetica,sans-Serif" font-size="6.00">ground truth</text>
+</g>
+
+<g id="pB_edge20" class="edge">
+<title>mod_arrg:se-&gt;mod_sim:nw</title>
+<path fill="none" stroke="#1b9e77" stroke-width="0.9" stroke-dasharray="1,5" d="M718.29,-203.58C735.73,-180.77 714.9,-160.66 727.97,-130.49 743.87,-93.76 745.95,-76.21 781.72,-58.24 811.48,-43.28 829.31,-39.24 856.68,-58.24 878.6,-73.45 858.81,-133.36 877.68,-114.49" />
+<polygon fill="#1b9e77" stroke="#1b9e77" stroke-width="0.9" points="717.06,-202.07 714.87,-207.47 719.95,-204.61 717.06,-202.07" />
+<text xml:space="preserve" text-anchor="middle" x="819.2" y="-59.93" font-family="Helvetica,sans-Serif" font-size="6.90">truth</text>
+</g>
+
+
+<g id="pB_edge14" class="edge">
+<title>gl_store:s-&gt;mod_arrgls:sw</title>
+<path fill="none" stroke="#566573" stroke-width="0.9" d="M382.53,-77.49C382.53,40.33 560.93,7.69 647.8,-73.81" />
+<polygon fill="#566573" stroke="#566573" stroke-width="0.9" points="646.36,-75.1 651.65,-77.54 649.04,-72.33 646.36,-75.1" />
+<text xml:space="preserve" text-anchor="middle" x="539.26" y="-32.38" font-family="Helvetica,sans-Serif" font-size="6.90">GL</text>
+</g>
+
+<g id="pB_edge15" class="edge">
+<title>gp_layer:e-&gt;mod_arrgls:w</title>
+<path fill="none" stroke="#6c3483" stroke-width="0.9" stroke-dasharray="5,2" d="M579.09,-96.49C608.53,-96.49 617.52,-96.49 643.93,-96.49" />
+<polygon fill="#6c3483" stroke="#6c3483" stroke-width="0.9" points="643.77,-98.41 649.27,-96.49 643.77,-94.56 643.77,-98.41" />
+<text xml:space="preserve" text-anchor="middle" x="614.88" y="-98.18" font-family="Helvetica,sans-Serif" font-size="6.90">GP</text>
+</g>
+
+
+</g>
+
+</g>
+</svg>

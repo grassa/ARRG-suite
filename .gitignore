@@ -1,0 +1,36 @@
+# External reference tools & downloaded test databases
+code/arrg_refs/
+code/arrg-suite/target/
+code/arrg-suite/test_data/
+code/binary_path.txt
+code/setup_arrg_refs.sh
+code/setup_arrg_refs.v2.sh
+
+# Draft brainstorming & scratch notes
+brainstorming.pdf
+brainstorming.rtf
+*_conversation_note.txt
+manuscript/arrg_whitepaper.tex
+manuscript/arrg_whitepaper.pdf
+manuscript/figure_brainstorming.md
+manuscript/figures_project/iterations/
+manuscript/figures_project/intermediate/
+manuscript/figures_project/review_site/
+
+# Build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# OS & Python artifacts
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+*.egg-info/
+.pytest_cache/

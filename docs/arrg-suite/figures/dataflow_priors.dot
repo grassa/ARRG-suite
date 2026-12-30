@@ -1,0 +1,167 @@
+digraph arrg_dataflow_priors {
+  graph [
+    rankdir=LR,
+    splines=true,
+    nodesep=0.33,
+    ranksep=0.52,
+    pad="0.25",
+    bgcolor="white",
+    fontname="Helvetica",
+    fontsize=11,
+    compound=true
+  ];
+  node [
+    fontname="Helvetica",
+    fontsize=10,
+    shape=box,
+    style="rounded,filled",
+    color="#2C3E50",
+    fillcolor="#F8FAFC",
+    margin="0.13,0.08"
+  ];
+  edge [
+    fontname="Helvetica",
+    fontsize=8.2,
+    color="#1B4F72"
+  ];
+
+  subgraph cluster_inputs {
+    label="1. Multi-Tier Sequencing & Auxiliary Inputs";
+    style="rounded,filled";
+    color="#CBD5E1";
+    fillcolor="#F8FAFC";
+    fontsize=11;
+
+    sra_remote [label="Remote SRA / ENA Runs\n(SRR / ERR / DRR via HTTPS Range\nor fasterq-dump --stdout fallback)", fillcolor="#E8F8F5", color="#0E6251"];
+    t1 [label="Tier 1: Phased Assemblies\n(PanSN FASTA/GFA) + --repeat-fasta\n+ Organellar / Contaminant Sidecars", fillcolor="#EBF5FB", color="#1B4F72"];
+    t24 [label="Tier 2 & 4: Modern WGS, Capture,\nPacBio HiFi / ONT & Hi-C HAIRS\n(FASTQ / .gz / .zst / BAM / SAM)", fillcolor="#EBF5FB", color="#1B4F72"];
+    t3 [label="Tier 3: Damaged Herbarium Reads\n(5' C->T / 3' G->A) + Plastid Bycatch", fillcolor="#FEF9E7", color="#9A7D0A"];
+    t5 [label="Tier 5: External Ref VCF/gVCF\n+ Callable BED Mask", fillcolor="#F4ECF7", color="#6C3483"];
+    aux [label="Pedigrees (Self/Trio/F2), GFF3,\nF2 Genetic Maps & 1..M Outgroups", fillcolor="#EAFAF1", color="#1E8449"];
+  }
+
+  subgraph cluster_prep {
+    label="2. Zero-Temp-Disk Front End (arrg-prep)";
+    style="rounded,filled";
+    color="#5DADE2";
+    fillcolor="#EBF5FB";
+    fontsize=11;
+
+    prep_meta [label="ENA / NCBI SDL Metadata\n& Auto-Preset Resolver\n(2-color poly-G, ancient, HiFi, ONT)", fillcolor="#D6EAF8", color="#1B4F72"];
+    prep_trim [label="Synthetic Trimmer & Chimera Split\nPE Overlap Trim / Ancient Merge,\nBanded Edit-Dist & Palindrome Cut", fillcolor="#D6EAF8", color="#1B4F72"];
+    prep_tax [label="Native mmap Kraken2 (.k2d)\nSpaced-Seed LCA + Non-Model Safe\nDecontaminate / Multi-Bucket Router", fillcolor="#D1F2EB", color="#0E6251"];
+    k2_db [shape=cylinder, label="Pre-built Kraken2 DB\nopts / taxo / hash.k2d\n(32- or 40-bit cells)", fillcolor="#E2E8F0", color="#334155"];
+    prep_out [label="Front-End Sidecars & Partitions\n.kreport.tsv, .qc.json,\noptional <clade>.fq.zst", fillcolor="#FEF9E7", color="#9A7D0A"];
+  }
+
+  subgraph cluster_catalog {
+    label="3. Discovery, Knot Quarantine & Evidence Scoring";
+    style="rounded,filled";
+    color="#93C5FD";
+    fillcolor="#F0F7FF";
+    fontsize=11;
+
+    kmer [label="arrg-kmer\n2-bit cDBG (ggcat / in-mem)\n& Frozen MPHF + Streaming Scanner", fillcolor="#D6EAF8", color="#1B4F72"];
+    cbc [label="arrg-cbc\nSnarl KNOT Contraction, SFS QC,\n1D DP Blocks, PAF Crosswalk & LCP", fillcolor="#D6EAF8", color="#1B4F72"];
+    graphmark [label="arrg-graphmark\nLazy k-Escalation, CELF Signatures,\nBeta-Binomial & Block GL + Tier 5", fillcolor="#D6EAF8", color="#1B4F72"];
+    polarize [label="arrg-polarize\n1..M Outgroup Syntenic Chain,\nHKY85 ML + EM EB-SFS & SV Polarity", fillcolor="#D1F2EB", color="#0E6251"];
+    gate_adm [shape=doubleoctagon, label="Epoch Admission Gate\nKDE nu_l > tau_nu OR Junction Conflict\n(Tier 5 Slow-Lane Ban)", fillcolor="#FEF5E7", color="#B9770E"];
+  }
+
+  subgraph cluster_stores {
+    label="4. Hybrid Immutable Evidence vs. Swappable Prior Stores";
+    style="rounded,filled";
+    color="#94A3B8";
+    fillcolor="#F1F5F9";
+    fontsize=11;
+
+    sqlite [shape=cylinder, label="registry.sqlite (WAL)\nIndividuals / Samples / Libraries,\ncontam_rate, Pedigree, Epoch SHA-256", fillcolor="#E2E8F0", color="#334155"];
+    gl_store [shape=cylinder, label="genotypes_gl.parquet\nStrictly Evidence-Only GLs\n(Block-Compacted, Zero Priors/GT)", fillcolor="#D4E6F1", color="#1B4F72"];
+    post_store [shape=cylinder, label="Swappable Posteriors & Phase\nposteriors_{flat,pop,arrg_ls}.parquet\n+ color_phase_overlay.parquet", fillcolor="#D1F2EB", color="#0E6251"];
+    arrg_store [shape=cylinder, label="ARRG State Bundle\nancestry.trees (tskit C99)\n+ 5 Structural Parquet Tables", fillcolor="#D5F5E3", color="#1E8449"];
+  }
+
+  subgraph cluster_coupled {
+    label="5. Anti-Circular Bidirectional Coupling & Epoch EM Loop";
+    style="rounded,filled";
+    color="#6EE7B7";
+    fillcolor="#ECFDF5";
+    fontsize=11;
+
+    gate_loo [shape=doubleoctagon, label="Anti-Circularity Gate\nFamily-LOO Panel H_{-fam(i)}\n& Smooth Reliability Weight alpha_i", fillcolor="#FEF5E7", color="#B9770E"];
+    arrg_ls [label="arrg-ls\nLumpable CTMC FB, PBWT Pruning,\nLander-Green Trio & Dual-Decomp", fillcolor="#D1F2EB", color="#0E6251"];
+    arrg_tree [label="arrg-tree\nActive Z=1 Carriers, Soft-GL Painting,\nHeterochronous Dating & MCMC", fillcolor="#D5F5E3", color="#1E8449"];
+    arrg_rec [label="arrg-reconcile\nDollo/BD PAV, DeCoSTAR DP,\n& Herbarium-Bounded Event Ages", fillcolor="#D5F5E3", color="#1E8449"];
+    arrg_rmap [label="arrg-rmap\n5-Source r0(x)*kappa(x)*eta Solver,\nNCO Meiosis HMM & Identifiability", fillcolor="#D5F5E3", color="#1E8449"];
+    epoch_dag [label="arrg-epoch\n4-Tier SHA-256 G_dep Scheduler\n& Split-Only AxisLedger", fillcolor="#E8DAEF", color="#5B2C6F"];
+  }
+
+  subgraph cluster_outputs {
+    label="6. Automated Flat Files, Bulk Exports & Downstream Design";
+    style="rounded,filled";
+    color="#CBD5E1";
+    fillcolor="#F8FAFC";
+    fontsize=11;
+
+    flat_out [label="Automatic Flat Files\ncrosswalk.paf.gz, consensus.fa.gz/.agp,\nrate_map.hapmap.tsv, rearrangements.bedpe,\nsummary/*.tsv, epoch_manifest.json", fillcolor="#EBF5FB", color="#1B4F72"];
+    bulk_out [label="On-Demand Exports & Liftover\nVCF v4.3 / BCF, GFA v1.1,\nPLINK2 GWAS + grm.bin, arrg liftover", fillcolor="#EBF5FB", color="#1B4F72"];
+    design_out [label="Experimental Design & SDK\narrg design (EIG/USD & CELF Assays),\narrg_py.open_epoch, sim-bench", fillcolor="#EAFAF1", color="#1E8449"];
+  }
+
+  // Front-end zero-disk streaming edges
+  sra_remote -> prep_meta [label="API JSON + HTTPS\nRange ring-buf", color="#0E6251", penwidth=1.8];
+  prep_meta -> prep_trim [label="Resolved preset", color="#1B4F72", penwidth=1.6];
+  t24 -> prep_trim [label="Local / stdin stream", color="#1B4F72", penwidth=1.6];
+  t3 -> prep_trim [label="Ancient merge\n(no 5'/3' Q-clip)", color="#9A7D0A", penwidth=1.6];
+  prep_trim -> prep_tax [label="Clean ReadBatch\n(RAM channel)", color="#1B4F72", penwidth=1.8];
+  k2_db -> prep_tax [label="mmap read-only", color="#334155", style=dashed, penwidth=1.5];
+  prep_tax -> prep_out [label="Non-endo clades\n& reports", color="#9A7D0A", penwidth=1.5];
+  prep_tax -> sqlite [label="contam_rate", color="#0E6251", style=dashed, penwidth=1.4];
+  prep_tax -> kmer [label="Endogenous stream\n(zero temp FASTQ)", color="#0E6251", penwidth=2.0];
+
+  // Forward immutable evidence edges (solid navy)
+  t1 -> kmer [label="H1/H2/PS_k colors\n+ sidecar tags", color="#1B4F72", penwidth=1.8];
+  kmer -> cbc [label="Cleaned cDBG + colors", color="#1B4F72", penwidth=1.8];
+  cbc -> graphmark [label="Blocks, knots, LCP & PAF", color="#1B4F72", penwidth=1.8];
+  cbc -> polarize [label="LCP + CBC intervals", color="#1B4F72", penwidth=1.8];
+  aux -> polarize [label="1..M Outgroups", color="#1B4F72", penwidth=1.8];
+  t5 -> graphmark [label="Callable BED + PL/AD\n(0.0 outside mask)", color="#6C3483", penwidth=1.8];
+  kmer -> gate_adm [label="Nuclear nu_l & junctions", color="#1B4F72", penwidth=1.8];
+  t5 -> gate_adm [label="Fast-Lane only", color="#6C3483", penwidth=1.6];
+  graphmark -> gl_store [label="Evidence-only GL", color="#1B4F72", penwidth=2.0];
+  polarize -> gl_store [style=invis];
+  polarize -> arrg_tree [label="ancestral_prob + SV polarity", color="#1B4F72", penwidth=1.6];
+  aux -> sqlite [label="Pedigree & metadata", color="#1B4F72", penwidth=1.6];
+  sqlite -> gate_loo [label="H_{-fam(i)} exclusion", color="#1B4F72", penwidth=1.6];
+
+  // Coupled inference & bidirectional prior flow (dashed teal)
+  gl_store -> gate_loo [label="Immutable GL", color="#1B4F72", penwidth=1.8];
+  gate_loo -> arrg_ls [label="LOO panel + alpha_i", color="#0E6251", style=dashed, penwidth=1.7];
+  arrg_ls -> post_store [label="Exclusive pi_ARRG, GP,\nsoft phase overlay", color="#0E6251", style=dashed, penwidth=1.8];
+  post_store -> kmer [label="Mutable phase overlay\n(no cDBG rebuild)", color="#0E6251", style=dashed, penwidth=1.5];
+  post_store -> arrg_tree [label="Soft dosage & phase", color="#0E6251", style=dashed, penwidth=1.6];
+  arrg_tree -> arrg_store [label="Stitched .trees", color="#1E8449", penwidth=1.8];
+  arrg_tree -> arrg_rec [label="Local trees + exposures", color="#1E8449", penwidth=1.6];
+  gl_store -> arrg_rec [label="Depth & junction GL", color="#1B4F72", penwidth=1.5];
+  arrg_rec -> arrg_store [label="Z, C, G, E_c, adj", color="#1E8449", penwidth=1.8];
+  arrg_store -> arrg_ls [label="Karyotype classes G_k,\nZ_{i,s} masks", color="#0E6251", style=dashed, penwidth=1.7];
+  arrg_ls -> arrg_rmap [label="LAI jumps & ROH", color="#0E6251", style=dashed, penwidth=1.6];
+  arrg_tree -> arrg_rmap [label="E[N_rec], E[L_c]", color="#0E6251", style=dashed, penwidth=1.6];
+  aux -> arrg_rmap [label="F2 maps & crosses", color="#1B4F72", penwidth=1.6];
+  arrg_rmap -> arrg_ls [label="Rate draws r0*kappa*eta", color="#0E6251", style=dashed, penwidth=1.7];
+  arrg_rmap -> arrg_tree [label="Structure-aware r(x)", color="#0E6251", style=dashed, penwidth=1.6];
+
+  // Dependency DAG & Slow-Lane invalidation edges (dotted amber)
+  gate_adm -> epoch_dag [label="Slow-Lane trigger\n(nu > tau_nu or conflict)", color="#B7791F", style=dotted, penwidth=1.9];
+  epoch_dag -> cbc [label="Dirty component\nre-segment (split-only)", color="#B7791F", style=dotted, penwidth=1.7];
+  epoch_dag -> arrg_ls [label="B_dirty parallel E-step", color="#B7791F", style=dotted, penwidth=1.7];
+  epoch_dag -> arrg_rec [label="C_dirty bp clusters", color="#B7791F", style=dotted, penwidth=1.7];
+  epoch_dag -> arrg_rmap [label="Drift > tol update", color="#B7791F", style=dotted, penwidth=1.7];
+
+  // Outputs
+  arrg_store -> flat_out [color="#1B4F72", penwidth=1.6];
+  post_store -> bulk_out [color="#1B4F72", penwidth=1.6];
+  arrg_store -> bulk_out [color="#1B4F72", penwidth=1.6];
+  arrg_store -> design_out [color="#1B4F72", penwidth=1.6];
+  arrg_rmap -> design_out [color="#1B4F72", penwidth=1.6];
+}

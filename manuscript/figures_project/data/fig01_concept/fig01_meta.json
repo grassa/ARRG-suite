@@ -1,0 +1,51 @@
+{
+  "toy_segments": [
+    {
+      "id": "SEG_1",
+      "uid": "uid_01",
+      "left": 0,
+      "right": 25,
+      "role": "colinear"
+    },
+    {
+      "id": "SEG_2",
+      "uid": "uid_02",
+      "left": 25,
+      "right": 52,
+      "role": "inverted"
+    },
+    {
+      "id": "SEG_3",
+      "uid": "uid_03",
+      "left": 52,
+      "right": 78,
+      "role": "inverted"
+    },
+    {
+      "id": "SEG_ins",
+      "uid": "uid_08",
+      "left": 78,
+      "right": 100,
+      "role": "insertion"
+    }
+  ],
+  "modules": {
+    "core": [
+      "graphmark",
+      "cbc",
+      "arrg",
+      "sim-bench"
+    ],
+    "coupling": [
+      "epoch",
+      "arrg-ls",
+      "rmap"
+    ]
+  },
+  "tiers": [
+    "Tier 1: Phased Assembly",
+    "Tier 2: Modern WGS",
+    "Tier 3: Historic / Herbarium",
+    "Tier 4: Targeted / RADseq"
+  ]
+}

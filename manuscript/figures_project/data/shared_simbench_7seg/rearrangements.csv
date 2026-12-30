@@ -1,0 +1,4 @@
+event_id,event_type,bp_cluster,left_kb,right_kb,t_map_gen,t_ci_low,t_ci_high,post_support,notes
+EV_INV_23,inversion,BC_1,150.0,480.0,420.0,290.0,560.0,0.96,Inv origin; bounded >=180 by H7
+EV_INS_45,insertion,BC_2,620.0,1050.0,260.0,195.0,340.0,0.94,Single-origin insertion (Dollo)
+EV_TRX_67,translocation,BC_3,760.0,1000.0,610.0,430.0,790.0,0.91,Reciprocal translocation chr1<->chr2

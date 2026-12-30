@@ -1,0 +1,11 @@
+{
+  "N_total": 120,
+  "N_stage1": 55,
+  "M_max": 8,
+  "selected_count": 8,
+  "gamma_red": 0.55,
+  "celf_total_evals": 133,
+  "naive_total_evals": 412,
+  "celf_final_F": 5.9711,
+  "qip_exact_F": 6.0428
+}

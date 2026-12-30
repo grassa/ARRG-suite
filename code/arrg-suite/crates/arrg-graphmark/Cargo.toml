@@ -1,0 +1,21 @@
+[package]
+name = "arrg-graphmark"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+arrg-core.workspace = true
+arrg-kmer.workspace = true
+arrg-store.workspace = true
+flate2.workspace = true
+indexmap.workspace = true
+noodles.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+approx.workspace = true
+tempfile.workspace = true

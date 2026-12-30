@@ -1,0 +1,16 @@
+epoch_stage,seg_label,left_kb,right_kb,role,tag
+E_n-1 (Parent Epoch),SEG_1,0,150,colinear,grp_none
+E_n-1 (Parent Epoch),SEG_2,150,320,inverted,grp_none
+E_n-1 (Parent Epoch),SEG_3,320,480,inverted,grp_none
+E_n-1 (Parent Epoch),SEG_4,480,620,colinear,grp_none
+E_n Step 1: Split-Only,SEG_1,0,150,colinear,grp_none
+E_n Step 1: Split-Only,SEG_2,150,320,inverted,grp_none
+E_n Step 1: Split-Only,SEG_3a,320,405,inverted,split_a
+E_n Step 1: Split-Only,SEG_3b,405,480,inverted,split_b
+E_n Step 1: Split-Only,SEG_4,480,620,colinear,grp_none
+E_n Step 2: Merge + Append,SEG_1,0,150,colinear,group_12
+E_n Step 2: Merge + Append,SEG_2,150,320,inverted,group_12
+E_n Step 2: Merge + Append,SEG_3a,320,405,inverted,split_a
+E_n Step 2: Merge + Append,SEG_3b,405,480,inverted,split_b
+E_n Step 2: Merge + Append,SEG_4,480,620,colinear,grp_none
+E_n Step 2: Merge + Append,SEG_ins,620,670,insertion,appended
