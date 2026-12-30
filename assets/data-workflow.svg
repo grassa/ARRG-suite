@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">ARRG-suite End-to-End Data Processing Workflow</title>
+  <desc id="desc">Data flows from SRA/ENA streams and local Tier 1-5 inputs through arrg-prep, build-catalog, ingest, polarize, epoch orchestration, validation, and exports.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1 L9 5 L1 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1 L9 5 L1 9 z" fill="#0F766E"/>
+    </marker>
+    <style>
+      .s { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+      .m { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
+      .box-t { font-size: 12px; font-weight: 700; fill: #FFFFFF; text-anchor: middle; }
+      .box-b { font-size: 10.2px; fill: #334155; text-anchor: middle; }
+      .box-m { font-size: 9.8px; fill: #0F766E; text-anchor: middle; font-weight: 600; }
+    </style>
+  </defs>
+
+  <rect width="960" height="360" fill="#F8FAFC"/>
+  <rect x="12" y="12" width="936" height="336" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
+
+  <text x="34" y="42" class="s" font-size="16" font-weight="700" fill="#1E293B">Data-Processing Workflow: From Raw Reads &amp; Assemblies to Validated ARRG Exports</text>
+  <text x="34" y="60" class="s" font-size="11.5" fill="#475569">Streaming zero-temp-disk preprocessing feeds a hybrid SQLite + ZSTD Parquet + vendored C99 tskit workspace.</text>
+
+  <!-- Stage 1: Inputs -->
+  <g transform="translate(34,96)">
+    <rect width="128" height="164" rx="7" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4"/>
+    <rect width="128" height="28" rx="7" fill="#334155"/>
+    <rect y="18" width="128" height="10" fill="#334155"/>
+    <text x="64" y="19" class="s box-t">1. Inputs</text>
+    <text x="64" y="48" class="s box-b" font-weight="600">SRA / ENA runs</text>
+    <text x="64" y="64" class="s box-b">Tier 1 Assemblies</text>
+    <text x="64" y="80" class="s box-b">Tier 2 Modern WGS</text>
+    <text x="64" y="96" class="s box-b">Tier 3 Historic/aDNA</text>
+    <text x="64" y="112" class="s box-b">Tier 4 Capture/Markers</text>
+    <text x="64" y="128" class="s box-b">Tier 5 VCF/gVCF+BED</text>
+    <text x="64" y="148" class="m box-m">1..M Outgroups</text>
+  </g>
+
+  <!-- Arrow 1->2 -->
+  <line x1="162" y1="178" x2="188" y2="178" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- Stage 2: arrg-prep -->
+  <g transform="translate(190,96)">
+    <rect width="126" height="164" rx="7" fill="#F8FAFC" stroke="#0F766E" stroke-width="1.4"/>
+    <rect width="126" height="28" rx="7" fill="#0F766E"/>
+    <rect y="18" width="126" height="10" fill="#0F766E"/>
+    <text x="63" y="19" class="m box-t">2. arrg-prep</text>
+    <text x="63" y="50" class="s box-b">HTTPS Range stream</text>
+    <text x="63" y="68" class="s box-b">SDL metadata preset</text>
+    <text x="63" y="86" class="s box-b">Poly-G / overlap trim</text>
+    <text x="63" y="104" class="s box-b">Long-read chimera</text>
+    <text x="63" y="122" class="s box-b">mmap Kraken 2 (.k2d)</text>
+    <text x="63" y="148" class="m box-m">zero temp FASTQ</text>
+  </g>
+
+  <!-- Arrow 2->3 -->
+  <line x1="316" y1="178" x2="342" y2="178" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- Stage 3: build-catalog -->
+  <g transform="translate(344,96)">
+    <rect width="128" height="164" rx="7" fill="#F8FAFC" stroke="#1E293B" stroke-width="1.4"/>
+    <rect width="128" height="28" rx="7" fill="#1E293B"/>
+    <rect y="18" width="128" height="10" fill="#1E293B"/>
+    <text x="64" y="19" class="m box-t">3. build-catalog</text>
+    <text x="64" y="50" class="s box-b">Colored cDBG</text>
+    <text x="64" y="68" class="s box-b">Knot contraction</text>
+    <text x="64" y="86" class="s box-b">Colinear blocks (DP)</text>
+    <text x="64" y="104" class="s box-b">Split-only axis</text>
+    <text x="64" y="122" class="s box-b">Static MPHF + sidecars</text>
+    <text x="64" y="148" class="m box-m">arrg-kmer · cbc</text>
+  </g>
+
+  <!-- Arrow 3->4 -->
+  <line x1="472" y1="178" x2="498" y2="178" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- Stage 4: ingest + polarize -->
+  <g transform="translate(500,96)">
+    <rect width="130" height="76" rx="7" fill="#F8FAFC" stroke="#1B4F72" stroke-width="1.4"/>
+    <rect width="130" height="26" rx="7" fill="#1B4F72"/>
+    <rect y="16" width="130" height="10" fill="#1B4F72"/>
+    <text x="65" y="17" class="m box-t">4a. ingest</text>
+    <text x="65" y="45" class="s box-b">CELF signatures · GLs</text>
+    <text x="65" y="62" class="m box-m">arrg-graphmark</text>
+  </g>
+  <g transform="translate(500,184)">
+    <rect width="130" height="76" rx="7" fill="#F8FAFC" stroke="#B45309" stroke-width="1.4"/>
+    <rect width="130" height="26" rx="7" fill="#B45309"/>
+    <rect y="16" width="130" height="10" fill="#B45309"/>
+    <text x="65" y="17" class="m box-t">4b. polarize</text>
+    <text x="65" y="45" class="s box-b">HKY85 · EM SFS · SV</text>
+    <text x="65" y="62" class="m box-m">arrg-polarize</text>
+  </g>
+
+  <!-- Arrow 4->5 -->
+  <path d="M630 134 H646 V178 H656" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>
+  <path d="M630 222 H646 V178" fill="none" stroke="#475569" stroke-width="1.8"/>
+
+  <!-- Stage 5: epoch -->
+  <g transform="translate(658,96)">
+    <rect width="134" height="164" rx="7" fill="#F8FAFC" stroke="#0F766E" stroke-width="1.4"/>
+    <rect width="134" height="28" rx="7" fill="#0F766E"/>
+    <rect y="18" width="134" height="10" fill="#0F766E"/>
+    <text x="67" y="19" class="m box-t">5. epoch</text>
+    <text x="67" y="50" class="s box-b">LS copying &amp; phasing</text>
+    <text x="67" y="68" class="s box-b">Local block ARGs</text>
+    <text x="67" y="86" class="s box-b">Dollo / DeCoSTAR</text>
+    <text x="67" y="104" class="s box-b">5-source rmap fit</text>
+    <text x="67" y="122" class="s box-b">SHA-256 DAG commit</text>
+    <text x="67" y="148" class="m box-m">ls · tree · reconcile</text>
+  </g>
+
+  <!-- Arrow 5->6 -->
+  <line x1="792" y1="178" x2="816" y2="178" stroke="#0F766E" stroke-width="1.8" marker-end="url(#arr-t)"/>
+
+  <!-- Stage 6: Outputs -->
+  <g transform="translate(818,96)">
+    <rect width="108" height="164" rx="7" fill="#F8FAFC" stroke="#1E293B" stroke-width="1.4"/>
+    <rect width="108" height="28" rx="7" fill="#1E293B"/>
+    <rect y="18" width="108" height="10" fill="#1E293B"/>
+    <text x="54" y="19" class="s box-t">6. Outputs</text>
+    <text x="54" y="50" class="m box-b">ancestry.trees</text>
+    <text x="54" y="68" class="m box-b">VCF v4.3 / BCF</text>
+    <text x="54" y="86" class="m box-b">GFA v1.1 / PAF</text>
+    <text x="54" y="104" class="m box-b">PLINK2 / GWAS</text>
+    <text x="54" y="122" class="m box-b">BED / AGP</text>
+    <text x="54" y="148" class="m box-m">arrg validate</text>
+  </g>
+
+  <!-- Persistence Strip -->
+  <rect x="34" y="284" width="892" height="44" rx="6" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="480" y="303" class="s" font-size="11" font-weight="700" fill="#1E293B" text-anchor="middle">Workspace Persistence Layer (arrg-store)</text>
+  <text x="480" y="319" class="m" font-size="10.2" fill="#475569" text-anchor="middle">SQLite WAL Registry  ·  ZSTD Arrow/Parquet Tables (evidence-only GLs)  ·  Vendored C99 tskit / kastore  ·  SHA-256 Artifact Digests</text>
+</svg>

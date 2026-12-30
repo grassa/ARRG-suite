@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">ARRG-suite Anti-Circular Inference Architecture</title>
+  <desc id="desc">Evidence-only genotype likelihoods feed family-LOO gated copying and phasing, active-carrier local ARGs, Dollo/DeCoSTAR structural reconciliation, and the 5-source recombination map, all coordinated by a 4-tier SHA-256 dependency DAG.</desc>
+  <defs>
+    <marker id="ar-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1 L9 5 L1 9 z" fill="#334155"/>
+    </marker>
+    <marker id="ar-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1 L9 5 L1 9 z" fill="#0F766E"/>
+    </marker>
+    <marker id="ar-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1 L9 5 L1 9 z" fill="#B45309"/>
+    </marker>
+    <style>
+      .s { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+      .m { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
+      .h { font-size: 11.5px; font-weight: 700; fill: #FFFFFF; text-anchor: middle; }
+      .b { font-size: 10px; fill: #334155; text-anchor: middle; }
+      .lbl { font-size: 9.5px; font-weight: 600; fill: #475569; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect width="960" height="440" fill="#F8FAFC"/>
+  <rect x="12" y="12" width="936" height="416" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="34" y="42" class="s" font-size="16" font-weight="700" fill="#1E293B">Anti-Circular Inference Architecture &amp; 4-Tier Epoch DAG</text>
+  <text x="34" y="60" class="s" font-size="11.5" fill="#475569">Immutable data-only likelihoods remain strictly separated from iterative population and structural priors.</text>
+
+  <!-- Frozen Evidence Zone -->
+  <rect x="34" y="84" width="218" height="260" rx="8" fill="#F1F5F9" stroke="#94A3B8" stroke-dasharray="5 3"/>
+  <text x="143" y="106" class="s" font-size="11" font-weight="700" fill="#334155" text-anchor="middle">IMMUTABLE EVIDENCE ZONE</text>
+
+  <g transform="translate(52,122)">
+    <rect width="182" height="64" rx="6" fill="#FFFFFF" stroke="#1B4F72" stroke-width="1.5"/>
+    <rect width="182" height="22" rx="6" fill="#1B4F72"/>
+    <rect y="14" width="182" height="8" fill="#1B4F72"/>
+    <text x="91" y="15" class="m h">library_evidence (GLs)</text>
+    <text x="91" y="39" class="s b">Beta-Binomial &amp; Tier 3 GLs</text>
+    <text x="91" y="54" class="s b">Zero prior leakage (validated)</text>
+  </g>
+  <g transform="translate(52,202)">
+    <rect width="182" height="58" rx="6" fill="#FFFFFF" stroke="#B45309" stroke-width="1.5"/>
+    <rect width="182" height="22" rx="6" fill="#B45309"/>
+    <rect y="14" width="182" height="8" fill="#B45309"/>
+    <text x="91" y="15" class="m h">arrg-polarize (Priors)</text>
+    <text x="91" y="39" class="s b">1..M outgroups · HKY85</text>
+    <text x="91" y="52" class="s b">EM unfolded SFS + SV polarity</text>
+  </g>
+  <g transform="translate(52,276)">
+    <rect width="182" height="52" rx="6" fill="#FFFFFF" stroke="#475569" stroke-width="1.3"/>
+    <text x="91" y="21" class="m" font-size="10.5" font-weight="700" fill="#1E293B" text-anchor="middle">Pedigree · Ages · Maps</text>
+    <text x="91" y="38" class="s b">Independent metadata priors</text>
+  </g>
+
+  <!-- Iterative Coupled Inference Zone -->
+  <rect x="280" y="84" width="646" height="260" rx="8" fill="#F8FAFC" stroke="#0F766E" stroke-width="1.3"/>
+  <text x="603" y="106" class="s" font-size="11" font-weight="700" fill="#0F766E" text-anchor="middle">CROSS-FITTED COORDINATE-ASCENT EM (arrg-epoch)</text>
+
+  <!-- arrg-ls -->
+  <g transform="translate(310,126)">
+    <rect width="194" height="82" rx="6" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6"/>
+    <rect width="194" height="24" rx="6" fill="#0F766E"/>
+    <rect y="15" width="194" height="9" fill="#0F766E"/>
+    <text x="97" y="16" class="m h">arrg-ls (Copying &amp; Phase)</text>
+    <text x="97" y="42" class="s b">Lumpable CTMC kernels</text>
+    <text x="97" y="57" class="s b">Family-LOO &amp; reliability gate g_u</text>
+    <text x="97" y="72" class="s b">Lander-Green + dual decomp.</text>
+  </g>
+
+  <!-- arrg-tree -->
+  <g transform="translate(560,126)">
+    <rect width="184" height="82" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.6"/>
+    <rect width="184" height="24" rx="6" fill="#1E293B"/>
+    <rect y="15" width="184" height="9" fill="#1E293B"/>
+    <text x="92" y="16" class="m h">arrg-tree (Local ARGs)</text>
+    <text x="92" y="42" class="s b">Active carriers only (Z=1)</text>
+    <text x="92" y="57" class="s b">Heterochronous dating</text>
+    <text x="92" y="72" class="s b">Native / tsinfer / SINGER</text>
+  </g>
+
+  <!-- arrg-reconcile -->
+  <g transform="translate(560,242)">
+    <rect width="184" height="82" rx="6" fill="#FFFFFF" stroke="#B45309" stroke-width="1.6"/>
+    <rect width="184" height="24" rx="6" fill="#B45309"/>
+    <rect y="15" width="184" height="9" fill="#B45309"/>
+    <text x="92" y="16" class="m h">arrg-reconcile</text>
+    <text x="92" y="42" class="s b">Dollo / birth-death PAV &amp; CNV</text>
+    <text x="92" y="57" class="s b">DeCoSTAR extremity DP</text>
+    <text x="92" y="72" class="s b">Herbarium-bounded ages</text>
+  </g>
+
+  <!-- arrg-rmap -->
+  <g transform="translate(310,242)">
+    <rect width="194" height="82" rx="6" fill="#FFFFFF" stroke="#1B4F72" stroke-width="1.6"/>
+    <rect width="194" height="24" rx="6" fill="#1B4F72"/>
+    <rect y="15" width="194" height="9" fill="#1B4F72"/>
+    <text x="97" y="16" class="m h">arrg-rmap (Rate Map)</text>
+    <text x="97" y="42" class="s b">5-source r0(x) · kappa(x) · eta</text>
+    <text x="97" y="57" class="s b">Meiosis HMM + selfing</text>
+    <text x="97" y="72" class="s b">Schur-complement diagnostics</text>
+  </g>
+
+  <!-- Outputs & Validator column -->
+  <g transform="translate(792,150)">
+    <rect width="116" height="148" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1.5"/>
+    <rect width="116" height="24" rx="6" fill="#334155"/>
+    <rect y="15" width="116" height="9" fill="#334155"/>
+    <text x="58" y="16" class="s h">Epoch Snapshot</text>
+    <text x="58" y="44" class="m b">ancestry.trees</text>
+    <text x="58" y="61" class="m b">phase_post</text>
+    <text x="58" y="78" class="m b">events.parquet</text>
+    <text x="58" y="95" class="m b">rate_map</text>
+    <text x="58" y="112" class="m b">crosswalk.paf</text>
+    <line x1="14" y1="122" x2="102" y2="122" stroke="#E2E8F0"/>
+    <text x="58" y="138" class="m" font-size="9.5" font-weight="700" fill="#0F766E" text-anchor="middle">validate --strict</text>
+  </g>
+
+  <!-- Arrows -->
+  <line x1="234" y1="154" x2="308" y2="154" stroke="#334155" stroke-width="1.7" marker-end="url(#ar-d)"/>
+  <path d="M234 230 H268 V178 H308" fill="none" stroke="#B45309" stroke-width="1.5" marker-end="url(#ar-a)"/>
+  <path d="M234 302 H268 V284 H308" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#ar-d)"/>
+
+  <line x1="504" y1="167" x2="558" y2="167" stroke="#0F766E" stroke-width="1.8" marker-end="url(#ar-t)"/>
+  <text x="531" y="159" class="m lbl">haplos</text>
+
+  <line x1="652" y1="208" x2="652" y2="240" stroke="#B45309" stroke-width="1.8" marker-end="url(#ar-a)"/>
+  <text x="688" y="228" class="m lbl" fill="#B45309">trees</text>
+
+  <line x1="558" y1="283" x2="506" y2="283" stroke="#B45309" stroke-width="1.8" marker-end="url(#ar-a)"/>
+  <text x="532" y="275" class="m lbl" fill="#B45309">SVs (Z,E)</text>
+
+  <line x1="407" y1="240" x2="407" y2="210" stroke="#0F766E" stroke-width="1.8" marker-end="url(#ar-t)"/>
+  <text x="434" y="228" class="m lbl" fill="#0F766E">r(x)</text>
+
+  <path d="M744 167 H790" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#ar-d)"/>
+  <path d="M744 283 H770 V224 H790" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#ar-d)"/>
+
+  <!-- 4-Tier DAG Bar -->
+  <rect x="34" y="362" width="892" height="50" rx="6" fill="#1E293B"/>
+  <text x="54" y="383" class="m" font-size="10.5" font-weight="700" fill="#14B8A6">SHA-256 4-TIER DAG:</text>
+  <rect x="200" y="370" width="160" height="32" rx="4" fill="#334155"/>
+  <text x="280" y="384" class="m" font-size="9.5" font-weight="700" fill="#F8FAFC" text-anchor="middle">Tier 0 · Inputs &amp; Prep</text>
+  <text x="280" y="396" class="s" font-size="9" fill="#CBD5E1" text-anchor="middle">raw reads, metadata</text>
+
+  <rect x="382" y="370" width="160" height="32" rx="4" fill="#334155"/>
+  <text x="462" y="384" class="m" font-size="9.5" font-weight="700" fill="#F8FAFC" text-anchor="middle">Tier 1 · Catalog &amp; Axis</text>
+  <text x="462" y="396" class="s" font-size="9" fill="#CBD5E1" text-anchor="middle">slow lane (novelty gate)</text>
+
+  <rect x="564" y="370" width="160" height="32" rx="4" fill="#0F766E"/>
+  <text x="644" y="384" class="m" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Tier 2 · Evidence &amp; SFS</text>
+  <text x="644" y="396" class="s" font-size="9" fill="#CCFBF1" text-anchor="middle">fast lane (frozen GLs)</text>
+
+  <rect x="746" y="370" width="160" height="32" rx="4" fill="#B45309"/>
+  <text x="826" y="384" class="m" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Tier 3 · Coupled Epoch</text>
+  <text x="826" y="396" class="s" font-size="9" fill="#FEF3C7" text-anchor="middle">LS · tree · reconcile · rmap</text>
+</svg>
