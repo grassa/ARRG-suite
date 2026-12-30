@@ -1,0 +1,5 @@
+individual_id	taxon	population	ploidy	sex_or_mating_type	is_outgroup
+ind1	ExampleTaxon	popA	2		false
+ind2	ExampleTaxon	popA	2		false
+ind3	ExampleTaxon	popA	2		false
+og1	OutgroupTaxon	out	1		true

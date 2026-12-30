@@ -1,0 +1,5 @@
+library_id	sample_id	assay_tier	data_path	prep_type	mu_depth	error_rate	overdispersion_phi	contam_rate	is_tier5_external
+lib1	s1	haplotype_assembly	data/ind1.fa	hifi	30.0	0.001	0.01	0.0	false
+lib2	s2	haplotype_assembly	data/ind2.fa	hifi	30.0	0.001	0.01	0.0	false
+lib3	s3	historic_wgs	data/ind3_herbarium.fa	aDNA	6.0	0.01	0.05	0.01	false
+lib_og1	s_og1	haplotype_assembly	data/og1.fa	ref	30.0	0.001	0.01	0.0	false

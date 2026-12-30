@@ -1,0 +1,121 @@
+site_name: ARRG-suite
+site_description: Coupled inference of sequence ancestry and genome architecture in structurally dynamic populations.
+site_author: Christopher J. Grassa
+site_url: https://grassa.github.io/ARRG-suite/
+repo_url: https://github.com/grassa/ARRG-suite
+repo_name: grassa/ARRG-suite
+edit_uri: edit/main/docs/
+copyright: >-
+  Copyright &copy; 2026 Christopher J. Grassa (Semivara LLC, St. Augustine, FL).
+  Free for non-commercial use with attribution; commercial use requires a separate license.
+
+docs_dir: docs
+exclude_docs: |
+  arrg-suite/arrg_suite_manual.md
+  arrg-suite/arrg_suite_manual.tex
+  arrg-suite/figures/dataflow_priors.dot
+
+theme:
+  name: material
+  logo: assets/logo.svg
+  favicon: assets/favicon.svg
+  language: en
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.view
+    - toc.follow
+
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - footnotes
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.arithmatex:
+      generic: true
+
+nav:
+  - Home: index.md
+  - Getting Started:
+      - Installation: getting-started/installation.md
+      - Quickstart: getting-started/quickstart.md
+      - Your First Cohort: getting-started/first-cohort.md
+      - Example Dataset: getting-started/example-dataset.md
+  - Concepts:
+      - Overview: concepts/overview.md
+      - Sequence Ancestry: concepts/sequence-ancestry.md
+      - Genome Architecture: concepts/genome-architecture.md
+      - Split-Only Homology Axis: concepts/homology-axis.md
+      - The ARRG Model: concepts/arrg.md
+      - Inference Framework: concepts/inference-framework.md
+      - Terminology Glossary: concepts/glossary.md
+  - Workflows:
+      - Streaming Preprocessing: workflows/preprocessing.md
+      - Graph & Catalog Construction: workflows/graph-construction.md
+      - Marker Discovery & Genotyping: workflows/genotyping.md
+      - Multi-Outgroup Polarization: workflows/polarization.md
+      - Ancestry & Phasing Inference: workflows/ancestry-inference.md
+      - Structural Reconciliation & rmap: workflows/structural-reconciliation.md
+      - Epochs, Validation & Export: workflows/export-validation.md
+  - Architecture:
+      - Overview: architecture/overview.md
+      - Workspace Crates & Packages: architecture/crates.md
+      - Data Model: architecture/data-model.md
+      - Storage & Formats: architecture/storage.md
+      - Execution Engine & DAG: architecture/execution-engine.md
+  - Validation:
+      - Overview & Maturity Matrix: validation/overview.md
+      - Simulation Design: validation/simulation-design.md
+      - Benchmark Stages & Regimes: validation/benchmark-stages.md
+      - Reliability & Anti-Circularity: validation/reliability.md
+      - Known Limitations: validation/limitations.md
+  - Reference:
+      - CLI Reference: reference/cli.md
+      - Cohort Configuration: reference/configuration.md
+      - File Formats: reference/file-formats.md
+      - Python API: reference/python-api.md
+      - Manuals & Whitepaper: reference/manuals.md
+  - Development:
+      - Contributing: development/contributing.md
+      - Testing & QA: development/testing.md
+      - Roadmap: development/roadmap.md

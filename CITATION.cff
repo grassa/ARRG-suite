@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use ARRG-suite in your research, please cite it using the metadata below."
+title: "ARRG-suite: Coupled Inference of Sequence Ancestry and Genome Architecture"
+abstract: >-
+  ARRG-suite is a Rust, C99 (tskit/kastore), and Python framework for reconstructing
+  sequence ancestry and structural genome evolution in complex, structurally dynamic,
+  and heterochronous populations via an Ancestral Recombination and Rearrangement Graph (ARRG).
+version: "0.2.0"
+date-released: "2026-12-30"
+type: software
+authors:
+  - family-names: Grassa
+    given-names: Christopher J.
+    email: c.j.grassa@gmail.com
+    affiliation: "Semivara LLC, St. Augustine, FL, USA"
+repository-code: "https://github.com/grassa/ARRG-suite"
+url: "https://grassa.github.io/ARRG-suite/"
+license-url: "https://github.com/grassa/ARRG-suite/blob/main/LICENSE"
+keywords:
+  - population-genetics
+  - bioinformatics
+  - pangenomics
+  - structural-variation
+  - ancestral-recombination-graph
+  - genomics
+  - phylogenetics
+  - rust
+  - tskit
+  - heterochronous-data
+references:
+  - type: unpublished
+    title: "ARRG-suite Technical Whitepaper (Version 2)"
+    authors:
+      - family-names: Grassa
+        given-names: Christopher J.
+        affiliation: "Semivara LLC, St. Augustine, FL, USA"
+    url: "https://github.com/grassa/ARRG-suite/blob/main/manuscript/arrg_whitepaper_version2.pdf"

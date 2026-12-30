@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">Linear Reference vs Split-Only Homology Axis</title>
+  <desc id="desc">Comparison showing how a single linear reference distorts inversions, drops novel insertions, and collapses repeats, whereas ARRG preserves stable segment identities and contracts repeat knots into DARK_SPAN macro-adjacencies.</desc>
+  <defs>
+    <style>
+      .s { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+      .m { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
+      .seg { font-size: 11px; font-weight: 700; fill: #FFFFFF; text-anchor: middle; dominant-baseline: central; }
+    </style>
+  </defs>
+
+  <rect width="960" height="400" fill="#F8FAFC"/>
+  <rect x="12" y="12" width="936" height="376" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="34" y="42" class="s" font-size="16" font-weight="700" fill="#1E293B">Why Stable Segment IDs Replace a Single Linear Reference</text>
+
+  <!-- LEFT PANEL: Linear Reference -->
+  <rect x="34" y="64" width="430" height="296" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <rect x="34" y="64" width="430" height="34" rx="8" fill="#FEF3C7" stroke="#D97706"/>
+  <rect x="34" y="86" width="430" height="12" fill="#FEF3C7"/>
+  <text x="50" y="86" class="s" font-size="12.5" font-weight="700" fill="#92400E">Single Linear Reference Coordinate System</text>
+
+  <text x="52" y="124" class="m" font-size="10.5" fill="#475569">Reference (1D axis: pos 0 → N)</text>
+  <rect x="52" y="134" width="82" height="26" rx="4" fill="#1E293B"/><text x="93" y="147" class="m seg">A</text>
+  <rect x="138" y="134" width="82" height="26" rx="4" fill="#64748B"/><text x="179" y="147" class="m seg">Repeat</text>
+  <rect x="224" y="134" width="82" height="26" rx="4" fill="#0F766E"/><text x="265" y="147" class="m seg">B</text>
+  <rect x="310" y="134" width="82" height="26" rx="4" fill="#1B4F72"/><text x="351" y="147" class="m seg">C</text>
+  <line x1="52" y1="170" x2="392" y2="170" stroke="#94A3B8" stroke-width="1.2"/>
+  <text x="52" y="182" class="m" font-size="9.5" fill="#64748B">0</text>
+  <text x="222" y="182" class="m" font-size="9.5" fill="#64748B" text-anchor="middle">coordinate collisions</text>
+  <text x="392" y="182" class="m" font-size="9.5" fill="#64748B" text-anchor="end">N</text>
+
+  <!-- Failure bullets -->
+  <g transform="translate(52,208)">
+    <rect width="394" height="36" rx="5" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <circle cx="16" cy="18" r="5" fill="#B45309"/>
+    <text x="30" y="15" class="s" font-size="11" font-weight="700" fill="#1E293B">Dropped non-reference sequence</text>
+    <text x="30" y="29" class="s" font-size="10.2" fill="#475569">Lineage-specific insertions (e.g. D) vanish from variant calls and ARGs.</text>
+  </g>
+  <g transform="translate(52,254)">
+    <rect width="394" height="36" rx="5" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <circle cx="16" cy="18" r="5" fill="#B45309"/>
+    <text x="30" y="15" class="s" font-size="11" font-weight="700" fill="#1E293B">Collapsed paralogs &amp; repeat tangles</text>
+    <text x="30" y="29" class="s" font-size="10.2" fill="#475569">Heterozygous excess &amp; spurious LD corrupt local genealogies and SFS.</text>
+  </g>
+  <g transform="translate(52,300)">
+    <rect width="394" height="36" rx="5" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <circle cx="16" cy="18" r="5" fill="#B45309"/>
+    <text x="30" y="15" class="s" font-size="11" font-weight="700" fill="#1E293B">Coordinate invalidation on rebuild</text>
+    <text x="30" y="29" class="s" font-size="10.2" fill="#475569">Adding a new assembly forces global re-indexing and breaks prior liftover.</text>
+  </g>
+
+  <!-- RIGHT PANEL: ARRG Split-Only Homology Axis -->
+  <rect x="496" y="64" width="430" height="296" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <rect x="496" y="64" width="430" height="34" rx="8" fill="#CCFBF1" stroke="#0F766E"/>
+  <rect x="496" y="86" width="430" height="12" fill="#CCFBF1"/>
+  <text x="512" y="86" class="s" font-size="12.5" font-weight="700" fill="#0F766E">ARRG Split-Only Homology Axis (arrg-cbc)</text>
+
+  <text x="514" y="124" class="m" font-size="10.5" fill="#475569">Canonical segments + quarantined repeat knot</text>
+  <rect x="514" y="134" width="70" height="26" rx="4" fill="#1E293B"/><text x="549" y="147" class="m seg">A</text>
+  <!-- Quarantined repeat knot -->
+  <rect x="594" y="130" width="60" height="34" rx="6" fill="#E2E8F0" stroke="#64748B" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <text x="624" y="144" class="m" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">KNOT</text>
+  <text x="624" y="156" class="m" font-size="8.5" fill="#475569" text-anchor="middle">DARK_SPAN</text>
+  <line x1="584" y1="147" x2="594" y2="147" stroke="#64748B" stroke-width="2" stroke-dasharray="2 2"/>
+  <line x1="654" y1="147" x2="664" y2="147" stroke="#64748B" stroke-width="2" stroke-dasharray="2 2"/>
+
+  <rect x="664" y="134" width="64" height="26" rx="4" fill="#0F766E"/><text x="696" y="147" class="m seg">B</text>
+  <line x1="728" y1="147" x2="740" y2="147" stroke="#0F766E" stroke-width="2.5"/>
+  <rect x="740" y="134" width="64" height="26" rx="4" fill="#1B4F72"/><text x="772" y="147" class="m seg">C</text>
+  <line x1="804" y1="147" x2="816" y2="147" stroke="#0F766E" stroke-width="2.5"/>
+  <rect x="816" y="134" width="64" height="26" rx="4" fill="#B45309"/><text x="848" y="147" class="m seg">D</text>
+
+  <text x="624" y="182" class="m" font-size="9" fill="#475569" text-anchor="middle">quarantined</text>
+  <text x="734" y="182" class="m" font-size="9" fill="#0F766E" text-anchor="middle">TIGHT</text>
+  <text x="848" y="182" class="m" font-size="9" fill="#B45309" text-anchor="middle">Z∈{0,1}</text>
+
+  <!-- Advantage bullets -->
+  <g transform="translate(514,208)">
+    <rect width="394" height="36" rx="5" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <circle cx="16" cy="18" r="5" fill="#0F766E"/>
+    <text x="30" y="15" class="s" font-size="11" font-weight="700" fill="#1E293B">Stable non-reference segments (D)</text>
+    <text x="30" y="29" class="s" font-size="10.2" fill="#475569">All pangenomic segments receive canonical UIDs and active-carrier trees.</text>
+  </g>
+  <g transform="translate(514,254)">
+    <rect width="394" height="36" rx="5" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <circle cx="16" cy="18" r="5" fill="#0F766E"/>
+    <text x="30" y="15" class="s" font-size="11" font-weight="700" fill="#1E293B">Explicit TIGHT vs DARK_SPAN adjacencies</text>
+    <text x="30" y="29" class="s" font-size="10.2" fill="#475569">Repeats are contracted cleanly instead of distorting unique homology.</text>
+  </g>
+  <g transform="translate(514,300)">
+    <rect width="394" height="36" rx="5" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <circle cx="16" cy="18" r="5" fill="#0F766E"/>
+    <text x="30" y="15" class="s" font-size="11" font-weight="700" fill="#1E293B">Split-only coordinate ledger across epochs</text>
+    <text x="30" y="29" class="s" font-size="10.2" fill="#475569">New breakpoints only subdivide segments, enabling exact PAF crosswalks.</text>
+  </g>
+</svg>

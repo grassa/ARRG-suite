@@ -1,0 +1,5 @@
+sample_id	individual_id	collection_age_gen	age_sd_gen	tissue	voucher_id
+s1	ind1	0.0	0.0	leaf	V001
+s2	ind2	0.0	0.0	leaf	V002
+s3	ind3	120.0	5.0	herbarium	V003
+s_og1	og1	0.0	0.0	leaf	V_OG1

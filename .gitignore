@@ -18,6 +18,7 @@ manuscript/figures_project/intermediate/
 manuscript/figures_project/review_site/
 
 # Build artifacts
+site/
 *.aux
 *.log
 *.out

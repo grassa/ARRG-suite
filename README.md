@@ -1,149 +1,156 @@
-# arrg-suite
+<p align="center">
+  <img src="docs/assets/logo.svg" alt="ARRG-suite logo" width="68" height="68" />
+</p>
 
-**Coupled Inference of Sequence Ancestry and Genome Architecture via an Ancestral Recombination and Rearrangement Graph (ARRG)**
+<h1 align="center">ARRG-suite</h1>
 
-`arrg-suite` is a high-performance bioinformatics framework (13 Rust crates with vendored C99 `tskit`/`kastore` bindings plus Python SDK and simulation benchmarks) built for structurally dynamic, pangenomic, and heterochronous cohorts—especially plants, herbarium collections, polyploids, and non-model taxa.
+<p align="center"><strong>Ancestry meets genome architecture.</strong></p>
 
-Rather than forcing rearranged genomes onto a single linear reference axis, `arrg-suite` separates **sequence ancestry** (local `tskit` genealogies over a split-only homology axis anchored by stable segment UIDs) from **genome architecture** (copy number $C$, presence/absence $Z$, ordered/oriented karyotypes $G$, breakpoint adjacencies, and branch-placed structural events $\mathcal{E}$), while coupling them through anti-circular Bayesian inference.
+<p align="center">
+  <a href="https://github.com/grassa/ARRG-suite/actions/workflows/docs.yml"><img src="https://github.com/grassa/ARRG-suite/actions/workflows/docs.yml/badge.svg" alt="Docs QA & Pages" /></a>
+  <a href="https://grassa.github.io/ARRG-suite/"><img src="https://img.shields.io/badge/docs-grassa.github.io%2FARRG--suite-0F766E" alt="Documentation Site" /></a>
+  <img src="https://img.shields.io/badge/version-0.2.0-1E293B" alt="Version 0.2.0" />
+  <img src="https://img.shields.io/badge/license-Non--Commercial%20%2B%20Commercial-B45309" alt="License" />
+</p>
 
----
-
-## Architecture & Modules
-
-| Module | Layer | Role |
-|---|---|---|
-| `arrg-prep` | Front end (`arrg-prep` CLI & `arrg prep`) | Zero-temp-disk SRA/ENA HTTPS Range streaming (with `fasterq-dump --stdout` fallback), ENA/NCBI SDL metadata auto-presets (modern WGS, capture, ancient/herbarium, PacBio HiFi, ONT), 2-color poly-G & overlap trimming/merging, long-read chimera/palindrome splitting, and native read-only `mmap` Kraken 2 (`.k2d`) taxonomic decontamination & multi-bucket partitioning |
-| `arrg-core` | Core | Shared domain IDs, split-only homology intervals, enums, math primitives, Parquet/SQLite schemas, and `TreeEngine` interface |
-| `arrg-store` | Storage & FFI | Vendored C99 `tskit` + `kastore` FFI, SQLite WAL provenance registry, ZSTD Arrow/Parquet I/O & compactor, deterministic validator, and exporters (PAF, FASTA, AGP, BEDPE, HapMap, VCF v4.3/BCF, GFA v1.1, PLINK2) |
-| `arrg-kmer` | Indexing | 2-bit canonical $k$-mers, ntHash, minimizers, PTRHash-inspired pilot-table static MPHF + organellar/contaminant sidecars, plain/gz/Zstd/stdin/FIFO streaming scanner with parallel merge, and `ggcat`/in-memory colored cDBG bridge |
-| `arrg-cbc` | Graph blocks | Snarl/knot detection & contraction (`--repeat-fasta`), SFS-safe bubble LRT & paralog quarantine, 1D DP colinear block segmentation, 12-col PAF crosswalk, `TIGHT`/`DARK_SPAN` macro-adjacencies, and Linear Consensus Path (LCP) solver |
-| `arrg-graphmark` | Genotyping | Knot-quarantined lazy $k$-escalation, 2-stage CELF submodular signature selector, Beta-Binomial & decorrelated Tier 3 signature-block GL models, ploidy/aneuploidy LRT, and Tier 5 callable-masked VCF/gVCF+BED ingester |
-| `arrg-polarize` | Polarization | Multi-outgroup ($1\dots M$) synteny-chained allele scoring, ambiguity-bitmask Felsenstein pruning, closed-form JC69/K80/HKY85 CTMC, Nelder-Mead ML branch lengths, EM Empirical Bayes unfolded SFS prior, and structural SV polarity |
-| `arrg-ls` | Copying & Phasing | Cancellation-free lumpable CTMC kernels, haploid/diploid/polyploid forward-backward copying, PBWT donor pruning, family-LOO & reliability gates, Lander-Green pedigree HMM, and dual-decomposition diploid phasing |
-| `arrg-tree` | Local ARGs | Active $Z=1$ carrier filtering, soft-GL painting, heterochronous dating, breakpoint SINGER-style MCMC rethreading, and cross-block stitching into `ancestry.trees` |
-| `arrg-reconcile` | Reconciliation | Felsenstein Dollo/birth-death PAV/CNV solver, DeCoSTAR extremity DP, herbarium-bounded rearrangement event ages, coordinate liftover, and EIG/USD experimental design |
-| `arrg-rmap` | Recombination | 5-source structure-conditioned recombination map ($r_0(x)\kappa(x)\eta$), 2-state+NCO meiosis HMM, Haldane-Waddington selfing transitions, and Schur-complement identifiability diagnostics |
-| `arrg-epoch` | Orchestration | 4-tier content-addressed SHA-256 dependency DAG ($\mathcal{G}_{\mathrm{dep}}$), LOO KDE novelty admission gate, split-only coordinate ledger, and cross-fitted coordinate-ascent EM coordinator |
-| `arrg-cli` | CLI (`arrg`) | Unified 16-subcommand binary wrapping the full suite (`init`, `prep`, `register`, `build-catalog`, `ingest`, `polarize`, `ls`, `tree`, `reconcile`, `rmap`, `epoch`, `liftover`, `design`, `export`, `validate`, `status`) |
-| `python/arrg_py` | Python SDK | Epoch bundle loader (`tskit.TreeSequence` + `pyarrow`/`pandas`) and `tsinfer`/`tsdate`/`SINGER` adapters |
-| `python/sim_bench` | Benchmarking | `msprime` + structural rearrangement simulator, Tier 1–5 + outgroup assay synthesizer, and pre-specified Stages A–E / Regimes R5–R8 validation harness |
+**ARRG-suite** is a computational framework for reconstructing sequence ancestry and structural genome evolution in complex populations. Built as a 13-crate Rust workspace with vendored C99 `tskit`/`kastore` bindings and Python SDK/simulation packages, it targets population genomics, pangenomics, structural variation, non-model organisms, polyploid/aneuploid populations, and heterochronous collections (herbarium vouchers and ancient DNA).
 
 ---
 
-## Repository Layout
+## Conceptual Schematic
 
 ```text
-ARRG/
-├── README.md
-├── LICENSE
-├── THIRD_PARTY_NOTICES.md
-├── code/
-│   └── arrg-suite/                 # Self-contained Rust + C99 + Python workspace
-│       ├── Cargo.toml
-│       ├── crates/                 # 13 Rust crates (arrg-prep .. arrg-cli)
-│       ├── vendor/tskit-c/         # Vendored C99 tskit + kastore sources
-│       └── python/                 # arrg_py SDK & sim_bench harness
-├── docs/
-│   └── arrg-suite/                 # Reference manual (v0.2.0)
-│       ├── arrg_suite_manual.pdf
-│       ├── arrg_suite_manual.html
-│       ├── arrg_suite_manual.md
-│       ├── arrg_suite_manual.tex
-│       ├── references.bib
-│       └── figures/dataflow_priors.{dot,svg,pdf}
-└── manuscript/
-    ├── arrg_whitepaper_version2.tex
-    ├── arrg_whitepaper_version2.pdf
-    ├── extensions.md
-    └── figures_project/suite/      # Publication figures (SVG/PDF/PNG)
+  LAYER 1: GENOME ARCHITECTURE   (order, orientation, Z, C, adjacencies, events E)
+  ──────────────────────────────────────────────────────────────────────────────
+    G1:  [ +S1 ] ── [ +S2 ] ── [ +S3 ] ── [ +S4 ] ── [ +S5 ]         (C=1, Z=1)
+    G2:  [ +S1 ] ── [ -S3 ] ── [ -S2 ] ── [ +S4 ] ── [ +S5a ][ +S5b ] (inv, dup)
+    G3:  [ +S1 ] ── [ +S2 ] ── [ +S3 ] ─── (Z=0) ─── [ +S5 ]         (S4 absent)
+                             ▲                 ▲
+          r(x)=r0(x)·κ(x)·η  │                 │  Dollo / DeCoSTAR
+                             ▼                 ▼
+  LAYER 2: SEQUENCE ANCESTRY     (split-only homology axis & local tskit trees)
+  ──────────────────────────────────────────────────────────────────────────────
+          │  Tree 1  │  Tree 2  │  Tree 3  │  Tree 4   │  Tree 5  │
+          │          │  ◆ E:inv │          │ (G3 iso.) │  ◆ E:dup │
+    Axis: [  SEG_1   ][  SEG_2   ][  SEG_3   ][  SEG_4   ][  SEG_5   ]
 ```
+
+See the full editable vector diagrams in [`docs/assets/`](docs/assets/) and the conceptual guide at [grassa.github.io/ARRG-suite/concepts/overview/](https://grassa.github.io/ARRG-suite/concepts/overview/).
 
 ---
 
-## Installation
+## Why ARRG Exists
+
+Projecting structurally heterogeneous populations onto a single linear reference drops lineage-specific sequence, collapses paralogs into false heterozygosity, distorts local site-frequency spectra and linkage disequilibrium, and invalidates coordinates whenever new assemblies arrive.
+
+ARRG-suite separates **sequence ancestry** (local `tskit` genealogies over active carriers $Z=1$ on a split-only homology axis anchored by stable segment UIDs) from **genome architecture** (presence/absence $Z$, copy number $C$, ordered/oriented karyotypes $G$, `TIGHT`/`DARK_SPAN` adjacencies, and branch-placed events $\mathcal{E}$), while coupling them through anti-circular Bayesian inference.
+
+---
+
+## Capabilities & Maturity Matrix
+
+| Scientific Task | CLI / Module | Status |
+|---|---|---|
+| Zero-temp-disk SRA/ENA streaming, metadata presets, trimming, chimera split & `mmap` Kraken 2 `.k2d` decontamination | `arrg-prep` / `arrg ingest --sra` | Real-data smoke-tested (`k2_viral`, 15 GB PlusPFP) |
+| Reference-free colored cDBG, repeat knot contraction, paralog quarantine & split-only homology axis | `arrg build-catalog` (`arrg-kmer`, `arrg-cbc`) | Implemented (unit-tested) |
+| Marker discovery, 2-stage CELF signatures, arbitrary-ploidy Beta-Binomial & Tier 3 GLs, Tier 5 VCF/BED ingest | `arrg ingest` (`arrg-graphmark`) | Implemented (unit-tested) |
+| Multi-outgroup ($1\dots M$) HKY85/K80/JC69 pruning, EM unfolded SFS & SV polarity | `arrg polarize` (`arrg-polarize`) | Implemented (unit-tested)* |
+| Structure-aware Li–Stephens copying, family-LOO/reliability gates, pedigree HMM & diploid phasing | `arrg ls` (`arrg-ls`) | Implemented (unit-tested) |
+| Local block ARG inference (`Z=1` active carriers, heterochronous ages) & `tskit` stitching | `arrg tree` (`arrg-tree`, `arrg_py`) | Experimental / integration-tested |
+| Dollo/birth-death PAV/CNV, DeCoSTAR extremity DP, herbarium age bounds, liftover & EIG/USD design | `arrg reconcile`, `liftover`, `design` | Experimental / integration-tested |
+| 5-source structure-conditioned recombination map $r_0(x)\kappa(x)\eta$ & Schur diagnostics | `arrg rmap` (`arrg-rmap`) | Implemented (unit-tested) |
+| 4-tier SHA-256 epoch DAG, strict validation & bulk export (VCF v4.3, GFA v1.1, PLINK2/GWAS) | `arrg epoch`, `validate`, `export` | Implemented (unit-tested) |
+| Multi-tier synthetic simulation & Stages A–E / Regimes R5–R8 benchmark harness | `python/sim_bench` | Pre-specified (empirical tables `[TBD]`) |
+
+*\*Minor float-rounding edge case (`1.0000000000000002` in `ancestral_prob_json`) documented in [Known Limitations](docs/validation/limitations.md).*
+
+---
+
+## Installation & Quickstart
 
 ### Prerequisites
-- Rust toolchain (`rustc >= 1.80`, `cargo`)
-- C99 compiler (`gcc` or `clang`) for vendored `tskit`/`kastore` (`SQLite`, `Zstd`, and `rustls` TLS compile automatically with zero OpenSSL dependency)
-- Optional runtime tools: pre-built Kraken 2 `.k2d` database (`k2_pluspfp_16gb`, `k2_viral`, etc.), `minimap2` (for `arrg polarize`), `ggcat` (for `--use-ggcat`), and `fasterq-dump` (only as a VDB-only SRA fallback)
-- Optional Python 3.11+ for `arrg_py` and `sim_bench` (`tskit`, `msprime`, `pyarrow`, `pandas`, `numpy`, `scipy`)
+- Rust toolchain (`rustc >= 1.80`, `cargo`) and C99 compiler (`clang` or `gcc`) — SQLite, Zstd, and `rustls` compile with zero OpenSSL dependency
+- Optional: Kraken 2 `.k2d` database, `minimap2`, `ggcat`, `fasterq-dump`, Python 3.11+ (`tskit`, `msprime`, `pyarrow`, `pandas`, `numpy`, `scipy`)
 
 ### Build & Test
 ```bash
-cd code/arrg-suite
+git clone https://github.com/grassa/ARRG-suite.git
+cd ARRG-suite/code/arrg-suite
 cargo build --release --bin arrg --bin arrg-prep
 cargo test --workspace
-
-# Executables:
-#   code/arrg-suite/target/release/arrg
-#   code/arrg-suite/target/release/arrg-prep
 ```
 
 ---
 
-## Quickstart
+## Reproducible Example Workflow
 
-### Zero-Temp-Disk SRA → Trim → Kraken 2 → ARRG
+Run the bundled, zero-download mini cohort fixture (4 individuals including 1 dated herbarium sample and 1 outgroup, 1 pedigree edge):
+
 ```bash
-# 1. Inspect remote run metadata & auto-selected trimming preset
-arrg-prep meta --sra ERR3239334
-
-# 2. Initialize workspace & register cohort TSVs
-arrg init --workspace ./cohort.arrg
-arrg register --workspace ./cohort.arrg \
-  --individuals inds.tsv --samples samps.tsv --libraries libs.tsv
-
-# 3. Build cDBG, contract knots, segment blocks & compile MPHF catalog
-arrg build-catalog --workspace ./cohort.arrg --k 31 \
-  --organellar-fasta cp_mt.fa --threads 16
-
-# 4. Stream remote SRA reads straight into ARRG Parquet (zero intermediate FASTQ)
-arrg ingest --workspace ./cohort.arrg --library-id LIB1 \
-  --sra ERR3239334 --kraken-db /path/to/kraken2_db --target-taxid 3483 \
-  --partition viruses=10239=./partitions/viruses.fq.zst \
-  --kreport ./logs/LIB1.kreport.tsv --qc-json ./logs/LIB1.qc.json \
-  --threads 16
-
-# 5. Multi-outgroup polarization, epoch update, validation & exports
-arrg polarize --workspace ./cohort.arrg --outgroup og1.fa.gz --outgroup og2.fa.gz
-arrg epoch --workspace ./cohort.arrg --threads 16
-arrg validate --workspace ./cohort.arrg
-arrg export vcf --workspace ./cohort.arrg --output cohort.vcf.gz --prior-family arrg_ls
+cd ../..
+./examples/mini_cohort/run_example.sh /tmp/arrg_mini_cohort_out
 ```
 
-Standalone `arrg-prep` can also be used independently of ARRG:
-```bash
-arrg-prep run --sra SRR10971019 --preset auto \
-  --kraken-db /path/to/kraken2_db --target-taxid 3483 \
-  --out-endogenous ./clean.fq.zst --kreport ./run.kreport.tsv --qc-json ./run.qc.json
+Measured reference run (`arrg 0.2.0`, macOS arm64, 2 threads): completes `init`, `register`, `epoch`, `validate --strict`, `status --json`, `liftover`, `design`, and `export` (`vcf`, `gfa`, `gwas`) in **`0.079 s`** with `"valid": true, "violations": []`. See [`examples/mini_cohort/README.md`](examples/mini_cohort/README.md) for inputs, outputs, and scope caveats.
+
+---
+
+## Architecture Overview
+
+```text
+ARRG-suite/
+├── code/arrg-suite/      # 13 Rust crates (60.9k LOC, 122 tests) + vendored C99 tskit/kastore + Python SDK
+├── examples/mini_cohort/ # Self-contained runnable workstation fixture
+├── docs/                 # MkDocs Material site + downloadable Reference Manual v0.2.0 + editable SVGs
+├── manuscript/           # Technical whitepaper v2 (LaTeX/PDF) + publication figures
+└── scripts/check_docs.py # Automated documentation link, SVG, nav & CLI-sync QA checker
 ```
+
+Full crate-by-crate breakdown: [docs/architecture/crates.md](docs/architecture/crates.md).
 
 ---
 
 ## Documentation
 
-- **Reference Manual (v0.2.0, 5 Parts + Appendices A–E):**
-  - [PDF Manual](docs/arrg-suite/arrg_suite_manual.pdf)
-  - [Interactive HTML5 Manual](docs/arrg-suite/arrg_suite_manual.html) (sidebar TOC, MathJax equations, inline SVG dataflow diagram)
-  - [Markdown Manual](docs/arrg-suite/arrg_suite_manual.md)
-  - [LaTeX Source](docs/arrg-suite/arrg_suite_manual.tex) & [BibTeX](docs/arrg-suite/references.bib)
-- **Technical Whitepaper:**
-  - [Whitepaper PDF](manuscript/arrg_whitepaper_version2.pdf) & [LaTeX Source](manuscript/arrg_whitepaper_version2.tex)
+- **Documentation Website (MkDocs Material):** [https://grassa.github.io/ARRG-suite/](https://grassa.github.io/ARRG-suite/)
+- **Reference Manual (`v0.2.0`, 5 Parts + Appendices A–E):** [PDF](docs/arrg-suite/arrg_suite_manual.pdf) · [Interactive HTML5](docs/arrg-suite/arrg_suite_manual.html) · [LaTeX](docs/arrg-suite/arrg_suite_manual.tex) · [BibTeX](docs/arrg-suite/references.bib)
+- **CLI & Python Reference:** [CLI](docs/reference/cli.md) · [Configuration](docs/reference/configuration.md) · [File Formats](docs/reference/file-formats.md) · [Python API](docs/reference/python-api.md)
 
 ---
 
-## Author & Correspondence
+## Validation & Benchmarking
 
-- **Christopher J. Grassa** *(Corresponding Author)* — Semivara LLC, St. Augustine, FL, USA (`c.j.grassa@gmail.com`)
-
-## Acknowledgments & AI Assistance Disclosure
-
-Antigravity (Google DeepMind's agentic AI coding and documentation assistant) assisted with software implementation, testing, and documentation drafting under the author's direction. The author reviewed all code and text and retains sole responsibility for the scientific design, correctness, and content of this repository.
+- Rust workspace: **122/122 tests passing** (`cargo test --workspace --offline`).
+- Python SDK & `sim_bench`: `code/arrg-suite/python/` implements Stages A–E (ancestry concordance, structural F1, phasing/GL calibration, incremental vs. clean-rebuild equivalence, bidirectional depth sweeps) and Regimes R5–R8 (panel mismatch, map identifiability, herbarium age bounds).
+- Full multi-seed empirical endpoint tables remain `[TBD]` in the whitepaper — see [Validation & Maturity](docs/validation/overview.md) and [Known Limitations](docs/validation/limitations.md).
 
 ---
 
-## License
+## Scientific Background & Whitepaper
 
-`arrg-suite` is **free for non-commercial use with attribution** (academic, educational, personal, and non-profit research). Commercial use requires a separate written license agreement from **Semivara LLC** — contact Christopher J. Grassa (`c.j.grassa@gmail.com`). See [LICENSE](LICENSE) for full terms.
+- [Technical Whitepaper PDF (`arrg_whitepaper_version2.pdf`)](manuscript/arrg_whitepaper_version2.pdf)
+- [LaTeX Source (`arrg_whitepaper_version2.tex`)](manuscript/arrg_whitepaper_version2.tex) & [Figures](manuscript/figures_project/suite/)
 
-Vendored `tskit`/`kastore` C sources (`code/arrg-suite/vendor/tskit-c/`, MIT License) and linked third-party Rust/Python packages retain their respective permissive upstream licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the complete audit.
+---
+
+## Contributing & Development
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [Testing & QA](docs/development/testing.md), and the [Roadmap](docs/development/roadmap.md).
+
+---
+
+## Citation
+
+Machine-readable citation metadata is available in [CITATION.cff](CITATION.cff):
+
+> Grassa, C. J. (2026). *ARRG-suite: Coupled Inference of Sequence Ancestry and Genome Architecture via an Ancestral Recombination and Rearrangement Graph* (Version 0.2.0). Semivara LLC, St. Augustine, FL. https://github.com/grassa/ARRG-suite
+
+---
+
+## License & Acknowledgments
+
+**Author & Correspondence:** Christopher J. Grassa — Semivara LLC, St. Augustine, FL, USA (`c.j.grassa@gmail.com`).
+
+**License:** `arrg-suite` is **free for non-commercial use with attribution** (academic, educational, personal, and non-profit research). **Commercial use is not permitted under the non-commercial license** and requires a separate written agreement from Semivara LLC — contact Christopher J. Grassa (`c.j.grassa@gmail.com`). See [LICENSE](LICENSE) for full terms. Vendored `tskit`/`kastore` C sources (`code/arrg-suite/vendor/tskit-c/`, MIT License) and third-party Rust/Python packages retain their respective upstream licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+**AI Assistance Disclosure:** Antigravity (Google DeepMind's agentic AI coding and documentation assistant) assisted with software implementation, testing, and documentation drafting under the author's direction. The author reviewed all code and text and retains sole responsibility for the scientific design, correctness, and content of this repository.
