@@ -1,0 +1,95 @@
+ARRG-Suite Non-Commercial License with Attribution
+(Dual Commercial Licensing Available)
+
+Copyright (c) 2026 Christopher J. Grassa, Semivara LLC (St. Augustine, FL, USA)
+
+Authors:
+  Christopher J. Grassa (Corresponding Author)
+    Semivara LLC, St. Augustine, FL, USA
+    Email: c.j.grassa@gmail.com
+  Antigravity (AI Coding & Documentation Assistant)
+
+==============================================================================
+1. Non-Commercial Use Grant (Free with Attribution)
+==============================================================================
+
+Subject to the terms and conditions of this License, Semivara LLC hereby grants
+you a worldwide, royalty-free, non-exclusive, non-transferable license to use,
+copy, modify, and redistribute the original portions of arrg-suite (including
+source code, compiled binaries, documentation, manuals, and manuscript assets,
+collectively the "Software") solely for Non-Commercial Purposes.
+
+"Non-Commercial Purposes" means academic research, educational instruction,
+personal study, and non-profit scientific research that is not primarily
+intended for or directed toward commercial advantage, monetary compensation,
+or for-profit operational use.
+
+This grant is strictly conditioned upon all of the following requirements:
+
+  (a) Notice Retention: You must retain this LICENSE file, all copyright
+      notices, and THIRD_PARTY_NOTICES.md intact in all copies and
+      substantial portions of the Software.
+
+  (b) Attribution: You must give prominent, appropriate credit in any
+      publication, presentation, software interface, documentation, or
+      derivative work using or incorporating the Software, citing:
+        - arrg-suite (Ancestral Recombination and Rearrangement Graph Suite)
+        - Christopher J. Grassa, Semivara LLC, St. Augustine, FL, USA
+          (Correspondence: c.j.grassa@gmail.com)
+        - Antigravity
+
+  (c) Modifications: Any modified files or derivative works redistributed
+      under this License must carry prominent notices stating that you
+      changed the files and must remain licensed solely for Non-Commercial
+      Purposes under these same terms.
+
+==============================================================================
+2. Commercial Use Restriction and Commercial Licensing
+==============================================================================
+
+Any use of the Software that is not solely for Non-Commercial Purposes is
+prohibited without a separate written commercial license agreement executed
+with Semivara LLC. Prohibited commercial uses without a separate agreement
+include, without limitation:
+
+  - internal production or R&D use by a for-profit organization;
+  - commercial plant/animal breeding, seed, or biotech genomics pipelines;
+  - fee-for-service bioinformatics, diagnostics, or consulting services;
+  - hosting the Software as a paid or ad-supported SaaS/cloud offering;
+  - bundling, sublicensing, or redistributing the Software in a commercial
+    product.
+
+To inquire about commercial licensing, please contact:
+
+  Christopher J. Grassa
+  Semivara LLC
+  St. Augustine, FL, USA
+  Email: c.j.grassa@gmail.com
+
+==============================================================================
+3. Third-Party Components
+==============================================================================
+
+This License governs only the original portions of arrg-suite owned by
+Semivara LLC / Christopher J. Grassa. Vendored third-party libraries (including
+the C99 tskit and kastore sources in code/arrg-suite/vendor/tskit-c/, MIT
+License) and linked Rust/Python dependencies remain governed exclusively by
+their respective upstream licenses as documented in THIRD_PARTY_NOTICES.md.
+Nothing in this License restricts any rights granted to you by those upstream
+licenses with respect to those third-party components independently.
+
+==============================================================================
+4. Disclaimer of Warranty and Limitation of Liability
+==============================================================================
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT. IN NO EVENT
+SHALL CHRISTOPHER J. GRASSA, SEMIVARA LLC, OR ANY CONTRIBUTOR BE LIABLE FOR
+ANY CLAIM, DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES, OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
+OR OTHER DEALINGS IN THE SOFTWARE.
+
+Note: This license does not constitute legal advice. For enforceable
+jurisdiction-specific commercial terms, consult qualified legal counsel.

@@ -35,7 +35,8 @@ Rather than forcing rearranged genomes onto a single linear reference axis, `arr
 ```text
 ARRG/
 ├── README.md
-├── LICENSE-MIT / LICENSE-APACHE
+├── LICENSE
+├── THIRD_PARTY_NOTICES.md
 ├── code/
 │   └── arrg-suite/                 # Self-contained Rust + C99 + Python workspace
 │       ├── Cargo.toml
@@ -131,6 +132,15 @@ arrg-prep run --sra SRR10971019 --preset auto \
 
 ---
 
+## Authors & Correspondence
+
+- **Christopher J. Grassa** *(Corresponding Author)* — Semivara LLC, St. Augustine, FL, USA (`c.j.grassa@gmail.com`)
+- **Antigravity** *(AI Coding & Documentation Assistant)*
+
+---
+
 ## License
 
-Dual-licensed under the [MIT License](LICENSE-MIT) or the [Apache License, Version 2.0](LICENSE-APACHE), at your option. Vendored `tskit`/`kastore` C sources in `code/arrg-suite/vendor/tskit-c/` remain under their original MIT license.
+`arrg-suite` is **free for non-commercial use with attribution** (academic, educational, personal, and non-profit research). Commercial use requires a separate written license agreement from **Semivara LLC** — contact Christopher J. Grassa (`c.j.grassa@gmail.com`). See [LICENSE](LICENSE) for full terms.
+
+Vendored `tskit`/`kastore` C sources (`code/arrg-suite/vendor/tskit-c/`, MIT License) and linked third-party Rust/Python packages retain their respective permissive upstream licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the complete audit.

@@ -2,6 +2,9 @@
 
 *Coupled Inference of Sequence Ancestry and Genome Architecture — From Raw SRA Streams to Reconciled Graphs — v0.2.0*
 
+**Authors:** Christopher J. Grassa *(Corresponding Author: Semivara LLC, St. Augustine, FL, USA; `c.j.grassa@gmail.com`)* and Antigravity  
+**License:** Free for non-commercial use with attribution; commercial licensing via Semivara LLC (see `LICENSE` and `THIRD_PARTY_NOTICES.md`).
+
 ## Table of Contents
 
 - **Part I — Foundations, Dataflow & Deployment**

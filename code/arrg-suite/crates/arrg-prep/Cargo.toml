@@ -2,7 +2,8 @@
 name = "arrg-prep"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license-file.workspace = true
+authors.workspace = true
 description = "Zero-temp-disk SRA/ENA streaming fetcher, synthetic trimmer, long-read chimera splitter, and native Kraken2 .k2d classifier/partitioner"
 
 [lib]
