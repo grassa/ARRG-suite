@@ -1661,10 +1661,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#observed-code-packaging-defects" class="md-nav__link">
+  <a href="#observed-packaging-tooling-caveats" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Observed Code &amp; Packaging Defects
+        Observed Packaging &amp; Tooling Caveats
       
     </span>
   </a>
@@ -2098,10 +2098,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#observed-code-packaging-defects" class="md-nav__link">
+  <a href="#observed-packaging-tooling-caveats" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Observed Code &amp; Packaging Defects
+        Observed Packaging &amp; Tooling Caveats
       
     </span>
   </a>
@@ -2155,12 +2155,11 @@
 <li>** Toy quickstart scope:** <code>examples/mini_cohort/</code> uses a 72 bp repetitive synthetic sequence purely as a functional smoke test; it does not demonstrate biological accuracy, complex structural rearrangements, or streaming SRA/Kraken 2 performance.</li>
 <li><strong>External optional tools:</strong> <code>--use-ggcat</code> requires external <code>ggcat</code>; <code>arrg tree --engine singer</code> requires external <code>SINGER</code> (currently mock-tested only); <code>arrg polarize</code> optionally invokes <code>minimap2</code>; VDB-only SRA runs fall back to <code>fasterq-dump</code>.</li>
 </ul>
-<h2 id="observed-code-packaging-defects">Observed Code &amp; Packaging Defects<a class="headerlink" href="#observed-code-packaging-defects" title="Permanent link">&para;</a></h2>
+<h2 id="observed-packaging-tooling-caveats">Observed Packaging &amp; Tooling Caveats<a class="headerlink" href="#observed-packaging-tooling-caveats" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong><code>arrg-polarize</code> floating-point rounding edge case:</strong> On a 156 bp synthetic sequence tested during Phase 0–6 verification, <code>arrg-polarize</code> emitted <code>ancestral_prob_json</code> values of <code>1.0000000000000002</code> (<span class="arithmatex">\(\sim 2.2 \times 10^{-16}\)</span> above <code>1.0</code>). Because <code>arrg-store/src/validate.rs</code> checks <code>[0.0, 1.0]</code> with zero upper-bound tolerance, <code>arrg epoch</code> aborted at the strict release gate. Fix deferred (outside documentation-only scope).</li>
 <li><strong>No <code>pyproject.toml</code> for Python packages:</strong> <code>arrg_py</code> and <code>sim_bench</code> cannot yet be <code>pip install</code>ed and require <code>PYTHONPATH=code/arrg-suite/python</code>.</li>
-<li><strong><code>tsinfer.SampleData</code> deprecation warning:</strong> <code>code/arrg-suite/python/arrg_py/adapters.py:369</code> uses deprecated <code>tsinfer.SampleData</code> under newer <code>tsinfer</code> releases (tests still pass).</li>
 <li><strong>Manual build scripts outside repository:</strong> The compiled monolithic manual artifacts under <code>docs/arrg-suite/</code> (<code>v0.2.0</code>) are preserved as authoritative downloads, while their upstream generator scripts currently live outside this git tree.</li>
+<li><strong>Resolved in <code>v0.2.0</code> patch:</strong> The previously noted <code>arrg-polarize</code> / <code>arrg-store</code> floating-point rounding defect (<code>1.0000000000000002</code> failing strict <code>[0, 1]</code> validation) and <code>tsinfer.SampleData</code> deprecation warning in <code>arrg_py/adapters.py</code> have been fixed and covered by unit tests.</li>
 </ul>
 <h2 id="scope-licensing-boundaries">Scope &amp; Licensing Boundaries<a class="headerlink" href="#scope-licensing-boundaries" title="Permanent link">&para;</a></h2>
 <ul>

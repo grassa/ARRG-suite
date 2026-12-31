@@ -2038,9 +2038,7 @@
 <p>Planned improvements prioritized by scientific credibility and developer experience (no timelines promised):</p>
 <ol>
 <li><strong>Archived multi-seed <code>sim_bench</code> benchmarks:</strong> Run full multi-seed <code>ci</code> (105 kb) and <code>flagship</code> (1.05 Mb) Stage A–E and Regime R5–R8 evaluations, archive JSON reports with seeds/provenance, and replace <code>[TBD]</code> entries in <code>manuscript/arrg_whitepaper_version2.tex</code>.</li>
-<li><strong>Fix <code>arrg-polarize</code> / <code>validate.rs</code> float-rounding edge case:</strong> Clamp or tolerate floating-point epsilon (<code>1e-12</code>) in <code>ancestral_prob_json</code> so values like <code>1.0000000000000002</code> do not abort strict epoch release gates.</li>
 <li><strong>Python packaging (<code>pyproject.toml</code>):</strong> Package <code>arrg_py</code> and <code>sim_bench</code> for clean <code>pip install -e</code> usage and eliminate manual <code>PYTHONPATH</code> configuration.</li>
-<li><strong>Update <code>tsinfer.SampleData</code> usage:</strong> Migrate <code>arrg_py/adapters.py</code> to the non-deprecated <code>tsinfer</code> API to remove deprecation warnings.</li>
 <li><strong>Real-cohort empirical validation:</strong> Publish reproducible empirical benchmarks across structurally dynamic, heterochronous, and polyploid cohorts, including measured throughput/memory curves for <code>arrg-prep</code> streaming vs. legacy <code>sra-tools</code> + <code>bbduk</code> + <code>kraken2</code> pipelines.</li>
 <li><strong>Optional Rust/Python software CI:</strong> Extend <code>.github/workflows/</code> beyond documentation QA once benchmark fixtures and CI caching budgets are configured.</li>
 </ol>

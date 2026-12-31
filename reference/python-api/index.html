@@ -2184,7 +2184,7 @@
 </tr>
 <tr>
 <td><code>TsinferTsdateAdapter</code></td>
-<td>Python <code>TreeEngine</code> adapter running <code>tsinfer</code> + <code>tsdate</code> on active-carrier local blocks <em>(emits <code>tsinfer.SampleData</code> deprecation warning under newer <code>tsinfer</code>)</em></td>
+<td>Python <code>TreeEngine</code> adapter running <code>tsinfer</code> + <code>tsdate</code> on active-carrier local blocks (uses <code>tsinfer.VariantData</code> via in-memory <code>zarr</code> when available, with <code>SampleData</code> fallback)</td>
 </tr>
 <tr>
 <td><code>SingerSubprocessAdapter</code></td>

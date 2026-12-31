@@ -1166,10 +1166,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#known-precision-caveat" class="md-nav__link">
+  <a href="#numerical-precision" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Known Precision Caveat
+        Numerical Precision
       
     </span>
   </a>
@@ -2109,10 +2109,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#known-precision-caveat" class="md-nav__link">
+  <a href="#numerical-precision" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Known Precision Caveat
+        Numerical Precision
       
     </span>
   </a>
@@ -2167,8 +2167,8 @@
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--threads<span class="w"> </span><span class="m">8</span>
 </span></code></pre></div>
 <p>Alternatively, pass <code>--outgroups og1.fa,og2.fa,og3.fa</code> or precomputed <code>--paf</code> alignments matching your outgroups.</p>
-<h2 id="known-precision-caveat">Known Precision Caveat<a class="headerlink" href="#known-precision-caveat" title="Permanent link">&para;</a></h2>
-<p>During Phase 0–6 live testing on a 156 bp synthetic sequence, <code>arrg-polarize</code> produced an <code>ancestral_prob_json</code> entry of <code>1.0000000000000002</code> (<span class="arithmatex">\(\sim 2 \times 10^{-16}\)</span> above <code>1.0</code>), which fails strict <code>[0.0, 1.0]</code> validation in <code>arrg-store</code>. This rounding defect is documented transparently in <a href="../../validation/limitations/">Known Limitations</a> for a future patch.</p>
+<h2 id="numerical-precision">Numerical Precision<a class="headerlink" href="#numerical-precision" title="Permanent link">&para;</a></h2>
+<p>Posterior probability simplices written to <code>ancestral_prob_json</code> are explicitly re-normalized and clamped to <code>[0.0, 1.0]</code> prior to serialization, preventing IEEE-754 rounding drift above <code>1.0</code> during strict workspace validation.</p>
 
 
 
