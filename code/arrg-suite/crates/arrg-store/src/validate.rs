@@ -59,8 +59,10 @@ fn find_trees_path(ws: &Path) -> Option<PathBuf> {
     None
 }
 
+const PROB_EPS: f64 = 1e-12;
+
 fn check_prob_01(val: f64, label: &str, violations: &mut Vec<String>) {
-    if !val.is_finite() || !(0.0..=1.0).contains(&val) {
+    if !val.is_finite() || val < -PROB_EPS || val > 1.0 + PROB_EPS {
         violations.push(format!("{} is not a valid probability in [0, 1]: {}", label, val));
     }
 }
@@ -722,5 +724,18 @@ mod tests {
         .unwrap();
         let err2 = validate_workspace(dir.path()).unwrap_err().to_string();
         assert!(err2.contains("Z=0 isolated-sample violation"), "got: {}", err2);
+    }
+
+    #[test]
+    fn test_check_prob_01_ieee754_rounding_tolerance() {
+        let mut violations = Vec::new();
+        check_prob_01(1.0000000000000002, "m_eps_hi", &mut violations);
+        check_prob_01(-1e-15, "m_eps_lo", &mut violations);
+        assert!(violations.is_empty(), "unexpected violations: {violations:?}");
+
+        check_prob_01(1.001, "m_bad_hi", &mut violations);
+        check_prob_01(-0.001, "m_bad_lo", &mut violations);
+        check_prob_01(f64::NAN, "m_nan", &mut violations);
+        assert_eq!(violations.len(), 3, "expected 3 violations, got: {violations:?}");
     }
 }

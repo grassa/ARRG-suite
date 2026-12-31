@@ -365,57 +365,60 @@ class TsinferTsdateAdapter:
                 n_haps, ages, local_len, self.config.min_branch_gen
             )
 
-        # Build tsinfer SampleData with polarized ancestral alleles on active Z=1 carriers
-        with tsinfer.SampleData(sequence_length=local_len) as sample_data:
-            for age in ages:
-                sample_data.add_individual(ploidy=1, time=age)
+        # Collect polarized sites on active Z=1 carriers using VariantData (non-deprecated)
+        # with automatic fallback to SampleData if zarr is unavailable.
+        site_positions: list[float] = []
+        site_genotypes: list[np.ndarray] = []
+        site_alleles: list[list[str]] = []
+        site_ancestral_labels: list[str] = []
+        max_alleles = 0
+        last_pos = 0.0
+        n_sites_added = 0
+        n_inference_sites = 0
+        for m_idx, pos in enumerate(positions):
+            local_pos = pos - iv_left
+            if local_pos <= last_pos:
+                local_pos = last_pos + 1e-4
+            if local_pos >= local_len:
+                continue
 
-            last_pos = 0.0
-            n_sites_added = 0
-            n_inference_sites = 0
-            for m_idx, pos in enumerate(positions):
-                local_pos = pos - iv_left
-                if local_pos <= last_pos:
-                    local_pos = last_pos + 1e-4
-                if local_pos >= local_len:
-                    continue
+            # Determine allele count from hap_probs / anc_probs
+            n_alleles = max(len(hap_probs[h][m_idx]) for h in range(n_haps))
+            if n_alleles < 2:
+                continue
 
-                # Determine allele count from hap_probs / anc_probs
-                n_alleles = max(len(hap_probs[h][m_idx]) for h in range(n_haps))
-                if n_alleles < 2:
-                    continue
+            geno = np.full(n_haps, tskit.MISSING_DATA, dtype=np.int8)
+            for h in range(n_haps):
+                p_vec = _normalize_probs(hap_probs[h][m_idx])
+                if np.max(p_vec) - np.min(p_vec) > 1e-9:
+                    geno[h] = int(np.argmax(p_vec))
 
-                geno = np.full(n_haps, tskit.MISSING_DATA, dtype=np.int8)
-                for h in range(n_haps):
-                    p_vec = _normalize_probs(hap_probs[h][m_idx])
-                    if np.max(p_vec) - np.min(p_vec) > 1e-9:
-                        geno[h] = int(np.argmax(p_vec))
+            non_missing = geno[geno >= 0]
+            if non_missing.size < 2 or np.unique(non_missing).size < 2:
+                continue
 
-                non_missing = geno[geno >= 0]
-                if non_missing.size < 2 or np.unique(non_missing).size < 2:
-                    continue
+            anc_idx: int = 0
+            if m_idx < len(anc_probs) and len(anc_probs[m_idx]) > 0:
+                ap = _normalize_probs(anc_probs[m_idx])
+                if np.max(ap) - np.min(ap) > 1e-9:
+                    anc_idx = int(np.argmax(ap))
+                else:
+                    anc_idx = tskit.MISSING_DATA
 
-                anc_idx: int = 0
-                if m_idx < len(anc_probs) and len(anc_probs[m_idx]) > 0:
-                    ap = _normalize_probs(anc_probs[m_idx])
-                    if np.max(ap) - np.min(ap) > 1e-9:
-                        anc_idx = int(np.argmax(ap))
-                    else:
-                        anc_idx = tskit.MISSING_DATA
-
-                alleles = [str(a) for a in range(n_alleles)]
-                sample_data.add_site(
-                    position=local_pos,
-                    genotypes=geno,
-                    alleles=alleles,
-                    ancestral_allele=anc_idx,
-                )
-                last_pos = local_pos
-                n_sites_added += 1
-                if anc_idx != tskit.MISSING_DATA:
-                    derived_count = int(np.sum((geno >= 0) & (geno != anc_idx)))
-                    if 2 <= derived_count < non_missing.size:
-                        n_inference_sites += 1
+            alleles = [str(a) for a in range(n_alleles)]
+            site_positions.append(local_pos)
+            site_genotypes.append(geno)
+            site_alleles.append(alleles)
+            site_ancestral_labels.append(
+                "" if anc_idx == tskit.MISSING_DATA else alleles[anc_idx]
+            )
+            max_alleles = max(max_alleles, n_alleles)
+            last_pos = local_pos
+            n_sites_added += 1
+            if anc_idx != tskit.MISSING_DATA:
+                derived_count = int(np.sum((geno >= 0) & (geno != anc_idx)))
+                if 2 <= derived_count < non_missing.size:
+                    n_inference_sites += 1
 
         if n_sites_added == 0:
             return _build_coalescent_fallback_ts(
@@ -435,6 +438,53 @@ class TsinferTsdateAdapter:
                 n_haps, ages, local_len, self.config.min_branch_gen
             )
             return ts_inferred
+
+        try:
+            import zarr  # type: ignore[import-untyped]
+
+            root = zarr.group()
+            root.create_dataset(
+                "variant_position", data=np.asarray(site_positions, dtype=np.float64)
+            )
+            allele_mat = np.full((n_sites_added, max_alleles), "", dtype=object)
+            for s_idx, al_list in enumerate(site_alleles):
+                for a_idx, label in enumerate(al_list):
+                    allele_mat[s_idx, a_idx] = label
+            root.create_dataset(
+                "variant_allele",
+                data=allele_mat,
+                object_codec=zarr.codecs.VLenUTF8(),
+            )
+            gt_arr = np.stack(site_genotypes, axis=0)[:, :, np.newaxis]
+            root.create_dataset("call_genotype", data=gt_arr.astype(np.int8))
+            root.create_dataset(
+                "sample_id",
+                data=np.asarray([str(h) for h in haps], dtype=object),
+                object_codec=zarr.codecs.VLenUTF8(),
+            )
+            sample_data: Any = tsinfer.VariantData(
+                root,
+                ancestral_state=np.asarray(site_ancestral_labels, dtype=object),
+                individuals_time=np.asarray(ages, dtype=np.float64),
+                sequence_length=local_len,
+            )
+        except ImportError:
+            with tsinfer.SampleData(sequence_length=local_len) as sample_data:
+                for age in ages:
+                    sample_data.add_individual(ploidy=1, time=age)
+                for s_idx in range(n_sites_added):
+                    anc_label = site_ancestral_labels[s_idx]
+                    anc_val = (
+                        tskit.MISSING_DATA
+                        if anc_label == ""
+                        else site_alleles[s_idx].index(anc_label)
+                    )
+                    sample_data.add_site(
+                        position=site_positions[s_idx],
+                        genotypes=site_genotypes[s_idx],
+                        alleles=site_alleles[s_idx],
+                        ancestral_allele=anc_val,
+                    )
 
         ts_inferred = tsinfer.infer(sample_data, **infer_kwargs)
         ts_het = _apply_heterochronous_times(

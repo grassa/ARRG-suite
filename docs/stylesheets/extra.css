@@ -12,8 +12,10 @@
   --md-primary-fg-color: #1e293b;
   --md-primary-fg-color--light: #334155;
   --md-primary-fg-color--dark: #0f172a;
+  --md-primary-bg-color: #f8fafc;
   --md-accent-fg-color: #0f766e;
   --md-accent-fg-color--transparent: rgba(15, 118, 110, 0.12);
+  --md-typeset-a-color: #0f766e;
   --md-default-bg-color: #fcfdfe;
 }
 
@@ -21,8 +23,60 @@
   --md-primary-fg-color: #0f172a;
   --md-primary-fg-color--light: #1e293b;
   --md-primary-fg-color--dark: #020617;
-  --md-accent-fg-color: #14b8a6;
-  --md-accent-fg-color--transparent: rgba(20, 184, 166, 0.14);
+  --md-primary-bg-color: #f8fafc;
+  --md-accent-fg-color: #5eead4;
+  --md-accent-fg-color--transparent: rgba(45, 212, 191, 0.18);
+  --md-typeset-a-color: #2dd4bf;
+}
+
+/* Dark-mode link, navigation, and sidebar TOC contrast */
+[data-md-color-scheme="slate"] .md-typeset a {
+  color: #2dd4bf;
+}
+
+[data-md-color-scheme="slate"] .md-typeset a:hover,
+[data-md-color-scheme="slate"] .md-typeset a:focus {
+  color: #5eead4;
+}
+
+[data-md-color-scheme="slate"] .md-typeset a.headerlink {
+  color: #64748b;
+}
+
+[data-md-color-scheme="slate"] .md-typeset a.headerlink:hover,
+[data-md-color-scheme="slate"] .md-typeset a.headerlink:focus {
+  color: #5eead4;
+}
+
+[data-md-color-scheme="slate"] .md-nav__link--active,
+[data-md-color-scheme="slate"] .md-nav__item .md-nav__link--active,
+[data-md-color-scheme="slate"] .md-nav--secondary .md-nav__link--active {
+  color: #2dd4bf;
+  font-weight: 600;
+}
+
+[data-md-color-scheme="slate"] .md-nav__link:hover,
+[data-md-color-scheme="slate"] .md-nav__link:focus {
+  color: #5eead4;
+}
+
+[data-md-color-scheme="slate"] .arrg-tagline {
+  color: #2dd4bf;
+}
+
+[data-md-color-scheme="slate"] .arrg-badge-stable {
+  color: #5eead4;
+  background: rgba(20, 184, 166, 0.22);
+}
+
+[data-md-color-scheme="slate"] .arrg-badge-exp {
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.22);
+}
+
+[data-md-color-scheme="slate"] .arrg-badge-prespec {
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, 0.22);
 }
 
 .md-typeset h1 {

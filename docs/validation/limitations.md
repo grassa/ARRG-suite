@@ -8,12 +8,11 @@ This page candidly documents current scientific, engineering, and packaging limi
 - ** Toy quickstart scope:** `examples/mini_cohort/` uses a 72 bp repetitive synthetic sequence purely as a functional smoke test; it does not demonstrate biological accuracy, complex structural rearrangements, or streaming SRA/Kraken 2 performance.
 - **External optional tools:** `--use-ggcat` requires external `ggcat`; `arrg tree --engine singer` requires external `SINGER` (currently mock-tested only); `arrg polarize` optionally invokes `minimap2`; VDB-only SRA runs fall back to `fasterq-dump`.
 
-## Observed Code & Packaging Defects
+## Observed Packaging & Tooling Caveats
 
-- **`arrg-polarize` floating-point rounding edge case:** On a 156 bp synthetic sequence tested during Phase 0–6 verification, `arrg-polarize` emitted `ancestral_prob_json` values of `1.0000000000000002` ($\sim 2.2 \times 10^{-16}$ above `1.0`). Because `arrg-store/src/validate.rs` checks `[0.0, 1.0]` with zero upper-bound tolerance, `arrg epoch` aborted at the strict release gate. Fix deferred (outside documentation-only scope).
 - **No `pyproject.toml` for Python packages:** `arrg_py` and `sim_bench` cannot yet be `pip install`ed and require `PYTHONPATH=code/arrg-suite/python`.
-- **`tsinfer.SampleData` deprecation warning:** `code/arrg-suite/python/arrg_py/adapters.py:369` uses deprecated `tsinfer.SampleData` under newer `tsinfer` releases (tests still pass).
 - **Manual build scripts outside repository:** The compiled monolithic manual artifacts under `docs/arrg-suite/` (`v0.2.0`) are preserved as authoritative downloads, while their upstream generator scripts currently live outside this git tree.
+- **Resolved in `v0.2.0` patch:** The previously noted `arrg-polarize` / `arrg-store` floating-point rounding defect (`1.0000000000000002` failing strict `[0, 1]` validation) and `tsinfer.SampleData` deprecation warning in `arrg_py/adapters.py` have been fixed and covered by unit tests.
 
 ## Scope & Licensing Boundaries
 

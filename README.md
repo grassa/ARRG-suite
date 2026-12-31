@@ -54,15 +54,13 @@ ARRG-suite separates **sequence ancestry** (local `tskit` genealogies over activ
 | Zero-temp-disk SRA/ENA streaming, metadata presets, trimming, chimera split & `mmap` Kraken 2 `.k2d` decontamination | `arrg-prep` / `arrg ingest --sra` | Real-data smoke-tested (`k2_viral`, 15 GB PlusPFP) |
 | Reference-free colored cDBG, repeat knot contraction, paralog quarantine & split-only homology axis | `arrg build-catalog` (`arrg-kmer`, `arrg-cbc`) | Implemented (unit-tested) |
 | Marker discovery, 2-stage CELF signatures, arbitrary-ploidy Beta-Binomial & Tier 3 GLs, Tier 5 VCF/BED ingest | `arrg ingest` (`arrg-graphmark`) | Implemented (unit-tested) |
-| Multi-outgroup ($1\dots M$) HKY85/K80/JC69 pruning, EM unfolded SFS & SV polarity | `arrg polarize` (`arrg-polarize`) | Implemented (unit-tested)* |
+| Multi-outgroup ($1\dots M$) HKY85/K80/JC69 pruning, EM unfolded SFS & SV polarity | `arrg polarize` (`arrg-polarize`) | Implemented (unit-tested) |
 | Structure-aware Li–Stephens copying, family-LOO/reliability gates, pedigree HMM & diploid phasing | `arrg ls` (`arrg-ls`) | Implemented (unit-tested) |
 | Local block ARG inference (`Z=1` active carriers, heterochronous ages) & `tskit` stitching | `arrg tree` (`arrg-tree`, `arrg_py`) | Experimental / integration-tested |
 | Dollo/birth-death PAV/CNV, DeCoSTAR extremity DP, herbarium age bounds, liftover & EIG/USD design | `arrg reconcile`, `liftover`, `design` | Experimental / integration-tested |
 | 5-source structure-conditioned recombination map $r_0(x)\kappa(x)\eta$ & Schur diagnostics | `arrg rmap` (`arrg-rmap`) | Implemented (unit-tested) |
 | 4-tier SHA-256 epoch DAG, strict validation & bulk export (VCF v4.3, GFA v1.1, PLINK2/GWAS) | `arrg epoch`, `validate`, `export` | Implemented (unit-tested) |
 | Multi-tier synthetic simulation & Stages A–E / Regimes R5–R8 benchmark harness | `python/sim_bench` | Pre-specified (empirical tables `[TBD]`) |
-
-*\*Minor float-rounding edge case (`1.0000000000000002` in `ancestral_prob_json`) documented in [Known Limitations](docs/validation/limitations.md).*
 
 ---
 
@@ -120,7 +118,7 @@ Full crate-by-crate breakdown: [docs/architecture/crates.md](docs/architecture/c
 
 ## Validation & Benchmarking
 
-- Rust workspace: **122/122 tests passing** (`cargo test --workspace --offline`).
+- Rust workspace: **124/124 tests passing** (`cargo test --workspace --offline`).
 - Python SDK & `sim_bench`: `code/arrg-suite/python/` implements Stages A–E (ancestry concordance, structural F1, phasing/GL calibration, incremental vs. clean-rebuild equivalence, bidirectional depth sweeps) and Regimes R5–R8 (panel mismatch, map identifiability, herbarium age bounds).
 - Full multi-seed empirical endpoint tables remain `[TBD]` in the whitepaper — see [Validation & Maturity](docs/validation/overview.md) and [Known Limitations](docs/validation/limitations.md).
 

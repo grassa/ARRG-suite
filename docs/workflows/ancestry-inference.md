@@ -35,7 +35,7 @@ arrg tree --workspace ./cohort.arrg \
 | `--engine` | Status | Requirements |
 |---|---|---|
 | `native` | Implemented (Unit-Tested) | None (pure Rust built-in) |
-| `tsinfer` | Experimental / Integration-Tested | Python `arrg_py` + `tsinfer`/`tsdate` (`SampleData` deprecation warning noted) |
+| `tsinfer` | Experimental / Integration-Tested | Python `arrg_py` + `tsinfer`/`tsdate` (`VariantData` via in-memory `zarr`, with `SampleData` fallback) |
 | `singer` | Experimental / Mock-Tested | External `SINGER` binary on `PATH` |
 
 See [Python API](../reference/python-api.md) for direct `TsinferTsdateAdapter` and `SingerSubprocessAdapter` usage.

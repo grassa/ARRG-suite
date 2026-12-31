@@ -24,6 +24,6 @@ arrg polarize --workspace ./cohort.arrg \
 
 Alternatively, pass `--outgroups og1.fa,og2.fa,og3.fa` or precomputed `--paf` alignments matching your outgroups.
 
-## Known Precision Caveat
+## Numerical Precision
 
-During Phase 0–6 live testing on a 156 bp synthetic sequence, `arrg-polarize` produced an `ancestral_prob_json` entry of `1.0000000000000002` ($\sim 2 \times 10^{-16}$ above `1.0`), which fails strict `[0.0, 1.0]` validation in `arrg-store`. This rounding defect is documented transparently in [Known Limitations](../validation/limitations.md) for a future patch.
+Posterior probability simplices written to `ancestral_prob_json` are explicitly re-normalized and clamped to `[0.0, 1.0]` prior to serialization, preventing IEEE-754 rounding drift above `1.0` during strict workspace validation.

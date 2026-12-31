@@ -9,7 +9,7 @@ Both Python packages reside in `code/arrg-suite/python/` (currently imported via
 | `open_epoch(workspace, epoch_id=None, lazy=True)` | Load the latest committed (or specified) epoch as an `ArrgBundle` |
 | `ArrgBundle` | Holds `tskit.TreeSequence` (`ancestry.trees`), Parquet tables (`pyarrow`/`pandas`), `EpochInfo`, and `.validate()` returning `ValidationReport` |
 | `ArrgCli` | Subprocess wrapper around the compiled `arrg` binary with automatic release/debug/env discovery |
-| `TsinferTsdateAdapter` | Python `TreeEngine` adapter running `tsinfer` + `tsdate` on active-carrier local blocks *(emits `tsinfer.SampleData` deprecation warning under newer `tsinfer`)* |
+| `TsinferTsdateAdapter` | Python `TreeEngine` adapter running `tsinfer` + `tsdate` on active-carrier local blocks (uses `tsinfer.VariantData` via in-memory `zarr` when available, with `SampleData` fallback) |
 | `SingerSubprocessAdapter` | Python `TreeEngine` adapter invoking an external `SINGER` binary (raises `SingerUnavailableError` if absent) |
 | `get_adapter` / `run_adapter_cli` | Adapter factory and CLI entrypoint invoked by `arrg tree --engine` |
 | `TABLE_SCHEMAS` / `PARQUET_TABLE_FILES` / `LIBRARY_EVIDENCE_SCHEMA` | Canonical schema constants |

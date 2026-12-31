@@ -1285,25 +1285,39 @@ pub fn polarize_sites_parallel(
 
                 let lse = logsumexp(&log_post);
                 let mut ancestral_probs = BTreeMap::new();
-                let mut best_idx = 0usize;
-                let mut best_prob = -1.0f64;
 
                 for j in 0..num_alleles {
                     let p = if lse.is_finite() && log_post[j].is_finite() {
-                        (log_post[j] - lse).exp()
+                        (log_post[j] - lse).exp().clamp(0.0, 1.0)
                     } else {
                         1.0 / num_alleles as f64
                     };
-                    if p > best_prob {
-                        best_prob = p;
-                        best_idx = j;
-                    }
                     *ancestral_probs
                         .entry(site.allele_labels[j].clone())
                         .or_insert(0.0) += p;
                 }
 
-                let ancestral_allele = site.allele_labels[best_idx].clone();
+                // Re-normalize and clamp so IEEE-754 rounding can never emit p > 1.0 or p < 0.0
+                let prob_sum: f64 = ancestral_probs.values().sum();
+                if prob_sum.is_finite() && prob_sum > 0.0 {
+                    for v in ancestral_probs.values_mut() {
+                        *v = (*v / prob_sum).clamp(0.0, 1.0);
+                    }
+                } else {
+                    let u = 1.0 / ancestral_probs.len().max(1) as f64;
+                    for v in ancestral_probs.values_mut() {
+                        *v = u;
+                    }
+                }
+
+                let mut ancestral_allele = site.allele_labels[0].clone();
+                let mut best_prob = -1.0f64;
+                for (label, &p) in &ancestral_probs {
+                    if p > best_prob {
+                        best_prob = p;
+                        ancestral_allele = label.clone();
+                    }
+                }
                 let ancestral_prob_json =
                     serde_json::to_string(&ancestral_probs).unwrap_or_else(|_| "{}".to_string());
 
@@ -1674,5 +1688,56 @@ mod tests {
             serde_json::from_str(rec.ancestral_prob_json.as_ref().unwrap()).unwrap();
         let sum_p: f64 = probs.values().sum();
         assert!((sum_p - 1.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn test_ancestral_prob_simplex_strictly_clamped_under_extreme_scores() {
+        // Test case where log_post[j] - lse can round slightly above 0.0 -> exp() = 1.0000000000000002
+        let tree = OutgroupTree::from_newick(
+            "(F:0.01,O1:0.01);",
+            "F",
+            Some(&["O1".into()]),
+        )
+        .unwrap();
+        let model = SubstModel::hky85([0.25, 0.25, 0.25, 0.25]).unwrap();
+        let phylo = FittedPhyloParams {
+            branch_lengths: vec![0.001; tree.num_branches()],
+            kappa: 2.0,
+            log_likelihood: -1.0,
+            iterations: 1,
+        };
+        let sfs = UnfoldedSfs {
+            phi_by_n: BTreeMap::new(),
+            iterations: 1,
+            final_log_likelihood: -1.0,
+        };
+        let mut sites = Vec::new();
+        for i in 0..50 {
+            sites.push(PolarizeSiteInput {
+                marker_id: MarkerId::new(format!("m_{i}")),
+                allele_labels: vec!["A".into(), "T".into()],
+                allele_states: vec![0, 3],
+                focal_allele_counts: vec![10.0 - (i % 2) as f64, (i % 2) as f64],
+                soft_sfs_bins: None,
+                outgroup_masks: vec![1u64 << 0], // strongly supports allele A
+                outgroup_tip_vectors: None,
+                site_weight: 1.0,
+            });
+        }
+        let results = polarize_sites_parallel(&tree, &model, &phylo, &sfs, &sites);
+        for res in results {
+            let parsed: BTreeMap<String, f64> =
+                serde_json::from_str(&res.ancestral_prob_json).unwrap();
+            let sum: f64 = parsed.values().sum();
+            assert!((sum - 1.0).abs() < 1e-12, "sum={sum}");
+            for (k, &p) in &parsed {
+                assert!(
+                    (0.0..=1.0).contains(&p),
+                    "marker {} allele {k} out of [0, 1]: {p}",
+                    res.marker_id
+                );
+            }
+            assert!((0.0..=1.0).contains(&res.best_posterior_prob));
+        }
     }
 }
